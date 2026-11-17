@@ -1,4 +1,5 @@
-import type { GuessEntity, GuessResult } from './types/game';
+import type { GuessEntity, GuessResult } from "./types/game";
+import Dexie from "dexie";
 
 type CardSearchCache = {
   version: number;
@@ -7,37 +8,31 @@ type CardSearchCache = {
   history: GuessResult[];
 };
 
+const db = new Dexie("search_cards");
+db.version(1).stores({cards: "id, name, artUrl"});
+
+//? IndexedDB
 export async function getGuessEntities(): Promise<CardSearchCache> {
-  //? fetch to get version
-  // if (!response.ok) {
-  // 	throw
-  // }
+	const response = await fetch("/api/dle/classic/init");
+	if (!response.ok) {
+		throw new Error("Error: couldn't fetch cards for search bar");
+	}
 
-  // const cached = localStorage.getItem("search_cards");
-  // if (cached) {
-  // 	const guesses = JSON.parse(cached);
+	const game_info = await response.json();
 
-  // 	//! maybe to change if multiple routes
+	const guesses: CardSearchCache = {
+		version: 1,
+		cards: game_info.pool,
+		session: game_info.session,
+		history: game_info.guessResultList
+	}
+	
+	// await db.table("cards").bulkPut(guesses.cards);
+	console.log("Cards received:", guesses.cards.length);
 
-  // 	//? check guesses.version against fetch version
-  // 	return guesses;
-  // }
+	await db.table("cards").bulkPut(guesses.cards);
 
-  const response = await fetch('/api/dle/classic/init');
-  if (!response.ok) {
-    throw new Error("Error: couldn't fetch cards for search bar");
-  }
+	console.log("Cards stored:", await db.table("cards").count());
 
-  const game_info = await response.json();
-
-  const guesses: CardSearchCache = {
-    version: 1,
-    cards: game_info.pool,
-    session: game_info.session,
-    history: game_info.guessResultList,
-  };
-
-  localStorage.setItem('search_cards', JSON.stringify(guesses.cards));
-
-  return guesses;
+	return guesses;
 }
