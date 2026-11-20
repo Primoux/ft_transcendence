@@ -26,6 +26,13 @@ enum Role {
     ADMIN
     OWNER
 }
+
+enum Category{
+    WIN
+    GUESS
+    OTHER
+}
+
 enum GameStatus {
   IN_PROGRESS
   WON
@@ -143,7 +150,9 @@ model Friendship {
 }
 
 model Achievement {
-  id          String  @id @default(cuid(2))
+  id          String @id
+  category    Category @default(OTHER)
+  targetValue Int?
   title       String
   description String
   icon        String
