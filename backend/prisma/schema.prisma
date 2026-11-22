@@ -77,10 +77,12 @@ model User {
   emailVerifiedAt   DateTime?
   twoFactorEnabledAt  DateTime?
   role              Role               @default(USER)
-  otpVerifications OtpVerification[]
 
-  sentFriendships     Friendship[]      @relation("SentFriendships")
-  receivedFriendships Friendship[]      @relation("ReceivedFriendships")
+  otpVerifications    OtpVerification[]
+  sentFriendships     Friendship[] @relation("SentFriendships")
+  receivedFriendships Friendship[] @relation("ReceivedFriendships")
+  sentMessages        Message[] @relation("SentMessages")
+  receivedMessages    Message[] @relation("ReceivedMessages")
   authSessions        AuthSession[]
   sessions            GameSession[]
   oauthAccounts       OAuthAccount[]
@@ -88,8 +90,8 @@ model User {
 }
 
 model OtpVerification {
-  loginTokenHash String? @unique   
-  type      OtpType 
+  loginTokenHash String? @unique
+  type      OtpType
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   email     String? // new email, if it's being changed
@@ -140,6 +142,21 @@ model Friendship {
   receiver   User   @relation("ReceivedFriendships", fields: [receiverId], references: [id], onDelete: Cascade)
 
   @@unique([senderId, receiverId])
+}
+
+model Message {
+    id         String   @id @default(cuid(2))
+    createdAt  DateTime @default(now())
+    content    String
+
+    senderId   String
+    sender     User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+    receiverId String
+    receiver   User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+    @@index([senderId, receiverId, createdAt])
+    @@index([receiverId, senderId, createdAt])
 }
 
 model Achievement {
