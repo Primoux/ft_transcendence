@@ -6,6 +6,7 @@ import { changeUsernameSchema, changePasswordSchema } from '../utils/validation/
 import { userRepository, gameSessionRepository, authRepository, friendshipRepository } from '../data/repositories/index.ts';
 import { avatarUpload } from '../middleware/uploadMiddleware.ts'
 import { normalizeAvatar, saveAvatar, deleteAvatar, InvalidImageError } from "../services/avatars.ts"
+import { deleteAccount } from "../services/accounts.ts"
 
 const router = express.Router();
 
@@ -205,6 +206,25 @@ router.patch("/me/avatar", avatarUpload, async (req, res) => {
 
     res.json(user)
   })
+
+/**
+ * Deletes the logged-in user's own account, the same way staff do.
+ * The owner can't: the app must always keep its single owner.
+ */
+router.delete("/me", async (req, res) => {
+  const me = await userRepository.findById(req.userId!);
+  if (!me) {
+    return res.status(404).json({ error: "no such user" });
+  }
+  if (me.role === "OWNER") {
+    return res.status(403).json({ error: "The owner can't be deleted" });
+  }
+
+  await deleteAccount(me);
+  // the sessions are already gone with the cascade, only the browser's cookie is left
+  authRepository.clearSessionCookie(res);
+  res.status(204).end();
+});
 
 type FriendshipState =
   | { status: "none" }

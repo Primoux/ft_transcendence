@@ -32,6 +32,9 @@ export const userRepository = {
       data,
     });
   },
+  async deleteById(id: string) {
+    return prisma.user.delete({ where: { id } });
+  },
   async countAll() {
     return prisma.user.count();
   },

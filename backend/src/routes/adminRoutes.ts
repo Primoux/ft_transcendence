@@ -3,6 +3,7 @@ import * as zod from "zod";
 import { userRepository } from "../data/repositories/index.ts";
 import { requireRole } from "../middleware/roleMiddleware.ts";
 import { changeRoleSchema } from "../utils/validation/zodSchema.ts";
+import { deleteAccount } from "../services/accounts.ts";
 
 const router = express.Router();
 
@@ -53,6 +54,35 @@ router.patch("/users/:id/role", requireRole("ADMIN", "OWNER"), async (req, res) 
 
   const updated = await userRepository.updateById(target.id, { role });
   res.json(updated);
+});
+
+/**
+ * Deletes a user's account and everything tied to it. Moderators can't delete.
+ * - nobody can delete the owner, nor their own account from here
+ * - only the owner can delete an admin
+ */
+router.delete("/users/:id", requireRole("ADMIN", "OWNER"), async (req, res) => {
+  const target = await userRepository.findById(req.params.id as string);
+  if (!target) {
+    return res.status(404).json({ error: "no such user" });
+  }
+  if (target.role === "OWNER") {
+    return res.status(403).json({ error: "The owner can't be deleted" });
+  }
+
+  const me = await userRepository.findById(req.userId!);
+  if (!me) {
+    return res.status(500).json({ error: "Internal server error" });
+  }
+  if (target.id === me.id) {
+    return res.status(403).json({ error: "You can't delete your own account from here" });
+  }
+  if (target.role === "ADMIN" && me.role !== "OWNER") {
+    return res.status(403).json({ error: "Only the owner can delete an admin" });
+  }
+
+  await deleteAccount(target);
+  res.status(204).end();
 });
 
 export default router;
