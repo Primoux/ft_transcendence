@@ -4,12 +4,12 @@ import { useAuth } from "../useAuth"
 
 function AdminPage() {
     const me = useAuth().authState.user
-    // same rules as the backend: moderators can't change roles,
-    // and only the owner can promote to admin or demote an admin
+    // same rules as the backend, for changing a role and deleting an account:
+    // moderators can do neither, and only the owner can manage admins
     const canChangeRoles = me?.role === "ADMIN" || me?.role === "OWNER"
     const canManageAdmins = me?.role === "OWNER"
 
-    function canEditRole(user: User) {
+    function canManage(user: User) {
         if (!canChangeRoles) return false
         if (user.role === "OWNER") return false
         if (user.id === me?.id) return false
@@ -19,6 +19,7 @@ function AdminPage() {
     const [users, setUsers] = useState<User[]>([])
     const [error, setError] = useState(false)
     const [roleError, setRoleError] = useState(false)
+    const [deleteError, setDeleteError] = useState(false)
 
     useEffect(() => {
         async function fetchUsers() {
@@ -60,12 +61,31 @@ function AdminPage() {
         }
     }
 
+    async function deleteUser(user: User) {
+        if (!window.confirm(`Delete ${user.username}'s account? This can't be undone.`)) return
+        setDeleteError(false)
+        try {
+            const response = await fetch(`/api/admin/users/${user.id}`, { method: "DELETE" })
+            if (!response.ok) {
+                setDeleteError(true)
+                return
+            }
+            // the backend answers 204 with no body: just drop the user from the list
+            setUsers(users.filter((other) => other.id !== user.id))
+        }
+        catch (err) {
+            console.error(err)
+            setDeleteError(true)
+        }
+    }
+
     return (
         <div className="flex flex-col gap-4 w-full max-w-3xl">
             <h1 className="card font-beleren text-3xl">Admin</h1>
 
             {error && <p>Error while loading users.</p>}
             {roleError && <p>Couldn't change the role.</p>}
+            {deleteError && <p>Couldn't delete the account.</p>}
 
             <table className="table">
                 <thead>
@@ -73,6 +93,7 @@ function AdminPage() {
                         <th>Username</th>
                         <th>Role</th>
                         <th>Joined</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,7 +101,7 @@ function AdminPage() {
                         <tr key={user.id}>
                             <td>{user.username}</td>
                             <td>
-                                {!canEditRole(user) ? user.role : (
+                                {!canManage(user) ? user.role : (
                                     <select
                                         className="select select-sm"
                                         value={user.role}
@@ -93,6 +114,13 @@ function AdminPage() {
                                 )}
                             </td>
                             <td>{new Date(user.createdAt).toLocaleDateString()}</td>
+                            <td>
+                                {canManage(user) && (
+                                    <button className="btn btn-error btn-sm" onClick={() => deleteUser(user)}>
+                                        Delete
+                                    </button>
+                                )}
+                            </td>
                         </tr>
                     ))}
                 </tbody>
