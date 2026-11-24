@@ -1,11 +1,25 @@
 import express from "express";
+import { randomInt } from "node:crypto";
 import * as zod from "zod";
 import { userRepository } from "../data/repositories/index.ts";
 import { requireRole } from "../middleware/roleMiddleware.ts";
 import { changeRoleSchema } from "../utils/validation/zodSchema.ts";
+import { Prisma, type Role } from "../../generated/client.ts";
+import { deleteAvatar } from "../services/avatars.ts";
 import { deleteAccount } from "../services/accounts.ts";
 
 const router = express.Router();
+
+// Higher number = more powers.
+const rank: Record<Role, number> = { USER: 0, MODERATOR: 1, ADMIN: 2, OWNER: 3 };
+
+/**
+ * Staff can only act on someone strictly below them.
+ * That also rules out acting on yourself (same rank) and on the owner (nobody is above).
+ */
+function outranks(me: { role: Role }, target: { role: Role }) {
+  return rank[me.role] > rank[target.role];
+}
 
 // every route of this file is reserved to staff
 router.use(requireRole("MODERATOR", "ADMIN", "OWNER"));
@@ -83,6 +97,58 @@ router.delete("/users/:id", requireRole("ADMIN", "OWNER"), async (req, res) => {
 
   await deleteAccount(target);
   res.status(204).end();
+});
+
+/**
+ * Resets a user's username to "user" + 8 random digits (an offensive name, say),
+ * for any staff member, on someone below them.
+ */
+router.patch("/users/:id/username", async (req, res) => {
+  const target = await userRepository.findById(req.params.id);
+  if (!target) {
+    return res.status(404).json({ error: "no such user" });
+  }
+  const me = await userRepository.findById(req.userId!);
+  if (!me) {
+    return res.status(500).json({ error: "Internal server error" });
+  }
+  if (!outranks(me, target)) {
+    return res.status(403).json({ error: "You can only rename someone below you" });
+  }
+
+  // a clash is very unlikely (1 in 100 million per account), but the username is unique: try again if it happens
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const username = "user" + randomInt(100_000_000).toString().padStart(8, "0");
+    try {
+      const updated = await userRepository.updateById(target.id, { username });
+      return res.json(updated);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") continue;
+      throw error;
+    }
+  }
+  res.status(500).json({ error: "Couldn't find a free username" });
+});
+
+/**
+ * Removes a user's avatar, for any staff member, on someone below them.
+ */
+router.delete("/users/:id/avatar", async (req, res) => {
+  const target = await userRepository.findById(req.params.id);
+  if (!target) {
+    return res.status(404).json({ error: "no such user" });
+  }
+  const me = await userRepository.findById(req.userId!);
+  if (!me) {
+    return res.status(500).json({ error: "Internal server error" });
+  }
+  if (!outranks(me, target)) {
+    return res.status(403).json({ error: "You can only remove the avatar of someone below you" });
+  }
+
+  const updated = await userRepository.updateById(target.id, { avatarKey: null });
+  if (target.avatarKey) await deleteAvatar(target.avatarKey);
+  res.json(updated);
 });
 
 export default router;
