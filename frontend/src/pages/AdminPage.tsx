@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
 import type { Role, User } from "../types/user"
 import { useAuth } from "../useAuth"
+import { Avatar } from "../components/Avatar"
+
+// same ranking as the backend: staff can rename or remove the avatar of someone strictly below them
+const rank: Record<Role, number> = { USER: 0, MODERATOR: 1, ADMIN: 2, OWNER: 3 }
 
 function AdminPage() {
     const me = useAuth().authState.user
@@ -16,10 +20,15 @@ function AdminPage() {
         if (user.role === "ADMIN" && !canManageAdmins) return false
         return true
     }
+
+    function outranks(user: User) {
+        if (!me?.role) return false
+        return rank[me.role] > rank[user.role ?? "USER"]
+    }
     const [users, setUsers] = useState<User[]>([])
     const [error, setError] = useState(false)
-    const [roleError, setRoleError] = useState(false)
-    const [deleteError, setDeleteError] = useState(false)
+    // one message for every action of the table: the last one that failed
+    const [actionError, setActionError] = useState<string | null>(null)
 
     useEffect(() => {
         async function fetchUsers() {
@@ -40,7 +49,7 @@ function AdminPage() {
     }, [])
 
     async function changeRole(userId: string, role: Role) {
-        setRoleError(false)
+        setActionError(null)
         try {
             const response = await fetch(`/api/admin/users/${userId}/role`, {
                 method: "PATCH",
@@ -48,26 +57,29 @@ function AdminPage() {
                 body: JSON.stringify({ role }),
             })
             if (!response.ok) {
-                setRoleError(true)
+                setActionError("Couldn't change the role.")
                 return
             }
-            const updated: User = await response.json()
-            // replace only the changed user, keep the others as they are
-            setUsers(users.map((user) => user.id === updated.id ? updated : user))
+            replaceUser(await response.json())
         }
         catch (err) {
             console.error(err)
-            setRoleError(true)
+            setActionError("Couldn't change the role.")
         }
+    }
+
+    // replace only the changed user, keep the others as they are
+    function replaceUser(updated: User) {
+        setUsers((users) => users.map((user) => user.id === updated.id ? updated : user))
     }
 
     async function deleteUser(user: User) {
         if (!window.confirm(`Delete ${user.username}'s account? This can't be undone.`)) return
-        setDeleteError(false)
+        setActionError(null)
         try {
             const response = await fetch(`/api/admin/users/${user.id}`, { method: "DELETE" })
             if (!response.ok) {
-                setDeleteError(true)
+                setActionError("Couldn't delete the account.")
                 return
             }
             // the backend answers 204 with no body: just drop the user from the list
@@ -75,7 +87,41 @@ function AdminPage() {
         }
         catch (err) {
             console.error(err)
-            setDeleteError(true)
+            setActionError("Couldn't delete the account.")
+        }
+    }
+
+    async function resetUsername(user: User) {
+        if (!window.confirm(`Reset ${user.username}'s username to a random "user..." one?`)) return
+        setActionError(null)
+        try {
+            const response = await fetch(`/api/admin/users/${user.id}/username`, { method: "PATCH" })
+            if (!response.ok) {
+                setActionError("Couldn't reset the username.")
+                return
+            }
+            replaceUser(await response.json())
+        }
+        catch (err) {
+            console.error(err)
+            setActionError("Couldn't reset the username.")
+        }
+    }
+
+    async function removeAvatar(user: User) {
+        if (!window.confirm(`Remove ${user.username}'s avatar?`)) return
+        setActionError(null)
+        try {
+            const response = await fetch(`/api/admin/users/${user.id}/avatar`, { method: "DELETE" })
+            if (!response.ok) {
+                setActionError("Couldn't remove the avatar.")
+                return
+            }
+            replaceUser(await response.json())
+        }
+        catch (err) {
+            console.error(err)
+            setActionError("Couldn't remove the avatar.")
         }
     }
 
@@ -84,8 +130,7 @@ function AdminPage() {
             <h1 className="card font-beleren text-3xl">Admin</h1>
 
             {error && <p>Error while loading users.</p>}
-            {roleError && <p>Couldn't change the role.</p>}
-            {deleteError && <p>Couldn't delete the account.</p>}
+            {actionError && <p>{actionError}</p>}
 
             <table className="table">
                 <thead>
@@ -99,7 +144,12 @@ function AdminPage() {
                 <tbody>
                     {users.map((user) => (
                         <tr key={user.id}>
-                            <td>{user.username}</td>
+                            <td>
+                                <div className="flex items-center gap-2">
+                                    <Avatar user={user} className="h-8 w-8" />
+                                    {user.username}
+                                </div>
+                            </td>
                             <td>
                                 {!canManage(user) ? user.role : (
                                     <select
@@ -115,11 +165,23 @@ function AdminPage() {
                             </td>
                             <td>{new Date(user.createdAt).toLocaleDateString()}</td>
                             <td>
-                                {canManage(user) && (
-                                    <button className="btn btn-error btn-sm" onClick={() => deleteUser(user)}>
-                                        Delete
-                                    </button>
-                                )}
+                                <div className="flex gap-2">
+                                    {outranks(user) && (
+                                        <button className="btn btn-sm" onClick={() => resetUsername(user)}>
+                                            Reset username
+                                        </button>
+                                    )}
+                                    {outranks(user) && user.avatarKey && (
+                                        <button className="btn btn-sm" onClick={() => removeAvatar(user)}>
+                                            Remove avatar
+                                        </button>
+                                    )}
+                                    {canManage(user) && (
+                                        <button className="btn btn-error btn-sm" onClick={() => deleteUser(user)}>
+                                            Delete
+                                        </button>
+                                    )}
+                                </div>
                             </td>
                         </tr>
                     ))}
