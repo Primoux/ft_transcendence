@@ -5,6 +5,7 @@ const seeds = [
   { name: "owner", run: registry.owner },
   { name: "achievements", run: registry.achievements },
   { name: "magicCards", run: registry.magicCards, devOnly: true },
+  { name: "fakeUsers", run: registry.fakeUsers, devOnly: true },
 ];
 
 try {

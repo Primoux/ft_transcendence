@@ -23,6 +23,29 @@ export const registry = {
     await userRepository.create({ username, passwordHash, role: "OWNER" });
     console.log(`Owner account created: username "${username}", password "${password}"`);
   },
+  // Dev only: a handful of accounts to try the admin page and the profiles on.
+  // They all share one known password, which is why they must never exist in prod.
+  async fakeUsers() {
+    const passwordHash = await bcrypt.hash("password", 10);
+    const users = [
+      { username: "alice", role: "ADMIN" },
+      { username: "bob", role: "MODERATOR" },
+      { username: "charlie", role: "MODERATOR" },
+      { username: "diane" },
+      { username: "eliott" },
+      { username: "fanny", privateProfile: true },
+      { username: "gabin" },
+      { username: "hugo", privateProfile: true },
+      { username: "ines" },
+      { username: "jules" },
+    ] as const;
+
+    for (const user of users) {
+      if (await userRepository.findByUsername(user.username)) continue;
+      await userRepository.create({ ...user, passwordHash });
+    }
+    console.log(`Fake users ready, all with the password "password".`);
+  },
   async achievements() {
     const achievements = [
       {
