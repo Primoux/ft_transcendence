@@ -93,6 +93,8 @@ router.post("/register", async (req, res) => {
       username,
       passwordHash: hashedPassword,
     });
+    await authRepository.createSession(req, res, newUser.id);
+    await start(newUser.id, email)
 
     await completeLogin(req, res, newUser.id)
 

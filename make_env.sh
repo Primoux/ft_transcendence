@@ -44,5 +44,4 @@ fi
     # Left empty on purpose: compose.yml then falls back to a placeholder URL for Grafana alerts.
     echo "DISCORD_WEBHOOK_URL=" >> .env
 
-    # The prod secrets live here now: readable by you only.
     chmod 600 .env
