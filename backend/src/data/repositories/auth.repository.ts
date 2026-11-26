@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import { prisma } from "../../data/prisma.ts";
 import { CODE_TTL_MS } from "../../services/otp.constants.ts";
 
@@ -18,7 +18,7 @@ export const authRepository = {
         return createHash("sha256").update(token).digest("hex");
     },
 
-    async createSession(req: Request, res: Response, userId: string) {
+    async createSession(res: Response, userId: string) {
         const token = this.generateToken()
         const now = Date.now();
         await prisma.authSession.create({
@@ -27,8 +27,6 @@ export const authRepository = {
             userId,
             expiresAt: new Date(now + IDLE_MS),
             absoluteExpiresAt: new Date(now + ABSOLUTE_MS),
-            userAgent: req.get("user-agent")?.slice(0, 256),
-            ip: req.ip,
             },
         });
         res.cookie(SESSION_COOKIE, token, { ...cookieOptions, maxAge: ABSOLUTE_MS });

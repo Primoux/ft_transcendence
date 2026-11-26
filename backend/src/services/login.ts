@@ -13,7 +13,7 @@ export async function startSession(req: Request, res: Response, userId: string) 
 
     if (previousSession)
         await authRepository.revokeSessionByToken(previousSession)
-    await authRepository.createSession(req, res, userId)
+    await authRepository.createSession(res, userId)
     return ({ status: "success" })
 }
 
