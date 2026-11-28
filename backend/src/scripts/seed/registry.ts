@@ -20,7 +20,8 @@ export const registry = {
 
     const password = randomBytes(32).toString("hex");
     const passwordHash = await bcrypt.hash(password, 10);
-    await userRepository.create({ username, passwordHash, role: "OWNER" });
+    // marked verified: the owner has no email to confirm, and the cleanup job deletes unverified accounts
+    await userRepository.create({ username, passwordHash, role: "OWNER", emailVerifiedAt: new Date() });
     console.log(`Owner account created: username "${username}", password "${password}"`);
   },
   // Dev only: a handful of accounts to try the admin page and the profiles on.
@@ -42,7 +43,13 @@ export const registry = {
 
     for (const user of users) {
       if (await userRepository.findByUsername(user.username)) continue;
-      await userRepository.create({ ...user, passwordHash });
+      // a fake but verified address, for the same reason as the owner
+      await userRepository.create({
+        ...user,
+        passwordHash,
+        email: `${user.username}@example.com`,
+        emailVerifiedAt: new Date(),
+      });
     }
     console.log(`Fake users ready, all with the password "password".`);
   },
