@@ -29,6 +29,7 @@ function AdminPage() {
     const [error, setError] = useState(false)
     // one message for every action of the table: the last one that failed
     const [actionError, setActionError] = useState<string | null>(null)
+    const [search, setSearch] = useState("")
 
     useEffect(() => {
         async function fetchUsers() {
@@ -129,6 +130,14 @@ function AdminPage() {
         <div className="flex flex-col gap-4 w-full max-w-3xl">
             <h1 className="card font-beleren text-3xl">Admin</h1>
 
+            <input
+                type="search"
+                className="input input-sm"
+                placeholder="Search a username"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+
             {error && <p>Error while loading users.</p>}
             {actionError && <p>{actionError}</p>}
 
@@ -142,7 +151,7 @@ function AdminPage() {
                     </tr>
                 </thead>
                 <tbody>
-                    {users.map((user) => (
+                    {users.filter((user) => user.username.includes(search.trim().toLowerCase())).map((user) => (
                         <tr key={user.id}>
                             <td>
                                 <div className="flex items-center gap-2">
