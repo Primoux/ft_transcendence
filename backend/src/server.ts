@@ -1,4 +1,6 @@
 import express from 'express';
+import { createServer } from 'http'
+import { Server } from 'socket.io';
 
 import gameRoutes from './routes/gameRoutes.ts'
 import authRoutes from './routes/authRoutes.ts'
@@ -7,18 +9,30 @@ import userRoutes from './routes/userRoutes.ts'
 import adminRoutes from './routes/adminRoutes.ts'
 import healthRoutes from './routes/healthRoutes.ts'
 import metricsRoutes from './routes/metricsRoutes.ts'
+import twoFactorRoutes from './routes/twoFactorRoutes.ts'
+import confirmEmailRoutes from './routes/confirmEmailRoutes.ts'
 import metricsMiddleware from './middleware/metricsMiddleware.ts'
 
-import requireAuth from './middleware/authMiddleware.ts'
+import requireAuth, { requireVerifiedEmail } from './middleware/authMiddleware.ts'
 import errorCatcher from './middleware/errorMiddleware.ts'
 
 import cookieParser from 'cookie-parser'
 
 import { UPLOADS_DIR } from './services/avatars.ts'
+import { startCleanupJob } from './services/cleanup.ts';
+
+import { statusSocketHandlers } from './socket/socketHandlers.ts'
 
 
 const app = express();
 app.disable('x-powered-by');
+const server = createServer(app); 
+export const io = new Server(server, {
+    cors: {
+        origin: process.env.FRONTEND_URL,
+        credentials: true
+    }
+});
 
 app.use(metricsMiddleware)
 app.use(express.json())
@@ -37,17 +51,29 @@ app.use("/auth", authRoutes)
 app.use("/auth", oauthRoutes)
 app.use("/health", healthRoutes)
 
-app.use(requireAuth);
-app.use("/dle", gameRoutes)
-
 // sensitive endpoints : require a valid session
+app.use(requireAuth);
 
 app.use("/users", userRoutes)
+app.use("/auth", confirmEmailRoutes)
+
+app.use(requireVerifiedEmail)
+app.use("/dle", gameRoutes)
+app.use("/auth/2fa", twoFactorRoutes)
 app.use("/admin", adminRoutes)
+
+// No route matched: answer in JSON like every other response, instead of Express's HTML page.
+app.use((req, res) => {
+    res.status(404).json({ error: "not found" })
+})
 
 app.use(errorCatcher);
 
-app.listen(5003, () => {
+startCleanupJob()
+
+statusSocketHandlers(io);
+
+server.listen(5003, () => {
     console.log("server running");
 });
 

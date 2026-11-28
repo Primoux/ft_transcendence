@@ -26,6 +26,13 @@ fi
     echo "GRAFANA_PASSWORD=`openssl rand -hex 12`" >> .env
     # Postgres creates the exporter's read-only role with it: see postgres/exporter-role.sh.
     echo "EXPORTER_PASSWORD=`openssl rand -hex 32`" >> .env
+    echo "CODE_HMAC_KEY=`openssl rand -hex 32`" >> .env
+
+    echo "MAIL_FROM=noreply@mtg-dle.com" >> .env
+    echo "SMTP_HOST=" >> .env
+    echo "SMTP_PORT=" >> .env
+    echo "SMTP_USER=" >> .env
+    echo "SMTP_PASS=" >> .env
 
     # The seed creates this account with the OWNER role on first startup and prints its password
     # in the backend logs: see backend/src/scripts/seed/registry.ts.
