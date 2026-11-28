@@ -5,6 +5,7 @@ import { TogglePrivateProfile } from "../components/editProfile/TogglePrivatePro
 import { ChangeAvatarForm } from '../components/editProfile/ChangeAvatarForm'
 import { ChangeEmailForm } from '../components/editProfile/ChangeEmailForm'
 import { TwoFactorToggle } from '../components/editProfile/TwoFactorToggle'
+import { DeleteAccountForm } from '../components/editProfile/DeleteAccountForm'
 
 type editProfileProps = {
     user: User
@@ -20,6 +21,7 @@ function EditProfilePage({user}: editProfileProps) {
             <ChangeEmailForm user={user} />
             <TwoFactorToggle user={user} />
             <TogglePrivateProfile user={user}/>
+            <DeleteAccountForm user={user} />
         </>
         )
 }
