@@ -7,6 +7,7 @@ import { changeRoleSchema } from "../utils/validation/zodSchema.ts";
 import { Prisma, type Role } from "../../generated/client.ts";
 import { deleteAvatar } from "../services/avatars.ts";
 import { deleteAccount } from "../services/accounts.ts";
+import { notifyUsernameReset } from "../services/notifications.ts";
 
 const router = express.Router();
 
@@ -101,10 +102,11 @@ router.delete("/users/:id", requireRole("ADMIN", "OWNER"), async (req, res) => {
 
 /**
  * Resets a user's username to "user" + 8 random digits (an offensive name, say),
- * for any staff member, on someone below them.
+ * for any staff member, on someone below them. The user gets an email with their new username.
  */
 router.patch("/users/:id/username", async (req, res) => {
-  const target = await userRepository.findById(req.params.id);
+  // findMe and not findById: the email is hidden by default, and we need it to warn the user
+  const target = await userRepository.findMe(req.params.id);
   if (!target) {
     return res.status(404).json({ error: "no such user" });
   }
@@ -121,6 +123,7 @@ router.patch("/users/:id/username", async (req, res) => {
     const username = "user" + randomInt(100_000_000).toString().padStart(8, "0");
     try {
       const updated = await userRepository.updateById(target.id, { username });
+      if (target.email) await notifyUsernameReset(target.email, username);
       return res.json(updated);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") continue;
