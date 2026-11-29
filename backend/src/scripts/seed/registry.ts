@@ -66,6 +66,30 @@ export const registry = {
         description: 'Win your first game',
         icon: 'path',
       },
+      {
+        id: '5_wins',
+        title: 'Regular',
+        description: 'Win 5 games',
+        icon: 'path',
+      },
+      {
+        id: '25_wins',
+        title: 'Planeswalker',
+        description: 'Win 25 games',
+        icon: 'path',
+      },
+      {
+        id: 'first_try',
+        title: 'Oracle',
+        description: 'Find the card on your first guess',
+        icon: 'path',
+      },
+      {
+        id: '100_guesses',
+        title: 'Card collector',
+        description: 'Make 100 guesses',
+        icon: 'path',
+      },
     ];
 
     for (const achievement of achievements) {
