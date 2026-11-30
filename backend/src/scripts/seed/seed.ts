@@ -2,15 +2,17 @@ import { prisma } from "../../data/prisma.ts";
 import { registry } from "./registry.ts";
 
 const seeds = [
+  { name: "owner", run: registry.owner },
   { name: "achievements", run: registry.achievements },
-  { name: "magicCards", run: registry.magicCards },
+  { name: "magicCards", run: registry.magicCards, devOnly: true },
+  { name: "fakeUsers", run: registry.fakeUsers, devOnly: true },
 ];
 
 try {
   console.log("Starting global seed...");
 
   for (const seed of seeds) {
-    if (process.env.NODE_ENV === "production" && seed.name == "magicCards") {
+    if (process.env.NODE_ENV === "production" && seed.devOnly) {
       continue;
     }
     console.log(`Running: ${seed.name}...`);

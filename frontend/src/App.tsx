@@ -6,6 +6,7 @@ import NavBar from './components/NavBar'
 import ProfilePage from './pages/ProfilePage'
 import DlePage from './pages/DlePage'
 import EditProfilePage from './pages/EditProfilePage';
+import AdminPage from './pages/AdminPage';
 import { useAuth } from './useAuth';
 import Spinner from './components/Spinner';
 import VerifyEmailPage from './pages/VerifyEmailPage'
@@ -20,7 +21,7 @@ function App() {
 		return (<Spinner size="lg" />)
 	}
 
-	let loginElement, registerElement, profileElement, editProfileElement, dleElement, verifyEmailElement, verify2faElement, homeElement;
+	let loginElement, registerElement, profileElement, editProfileElement, dleElement, verifyEmailElement, verify2faElement, homeElement, adminElement;
 	if (auth.authState.authStatus == "logged-in" && auth.authState.user.emailVerifiedAt !== null) {
 		loginElement = <Navigate to="/" replace />
 		registerElement = <Navigate to="/" replace />
@@ -28,6 +29,12 @@ function App() {
 		homeElement = <HomePage />
 		editProfileElement= <EditProfilePage user={auth.authState.user} />
 		dleElement = <DlePage />
+		const role = auth.authState.user.role
+		if (role === "MODERATOR" || role === "ADMIN" || role === "OWNER") {
+			adminElement = <AdminPage />
+		} else {
+			adminElement = <Navigate to="/" replace />
+		}
 		verifyEmailElement = <Navigate to="/" replace />
 		verify2faElement= <Navigate to="/" replace />
 	} else if (auth.authState.authStatus === "logged-in") {
@@ -39,6 +46,7 @@ function App() {
 		dleElement = <Navigate to="/verify-email" replace />
 		homeElement = <Navigate to="/verify-email" replace />
 		verify2faElement= <Navigate to="/" replace />
+		adminElement = <Navigate to="/verify-email" replace />
 	}
 	else {
 		homeElement = <Navigate to="/login" replace />
@@ -47,6 +55,7 @@ function App() {
 		profileElement = <Navigate to="/login" replace />
 		editProfileElement= <Navigate to="/login" replace />
 		dleElement = <Navigate to="/login" replace />
+		adminElement = <Navigate to="/login" replace />
 		verifyEmailElement = <Navigate to="/login" replace />
 		verify2faElement = <TwoFactorLoginPage />
 	}
@@ -65,6 +74,7 @@ function App() {
 					<Route path="/" element={homeElement} />
 					<Route path="*" element={<Navigate to="/" replace/>} />
 					<Route path="/dle" element={dleElement} />
+					<Route path="/admin" element={adminElement} />
 				</Routes>
 			</div>
 		</div>

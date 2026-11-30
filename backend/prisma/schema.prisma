@@ -20,6 +20,12 @@ enum FriendshipStatus {
   ACCEPTED
 }
 
+enum Role {
+    USER
+    MODERATOR
+    ADMIN
+    OWNER
+}
 enum GameStatus {
   IN_PROGRESS
   WON
@@ -70,6 +76,7 @@ model User {
   email             String?            @unique
   emailVerifiedAt   DateTime?
   twoFactorEnabledAt  DateTime?
+  role              Role               @default(USER)
   otpVerifications OtpVerification[]
 
   sentFriendships     Friendship[]      @relation("SentFriendships")

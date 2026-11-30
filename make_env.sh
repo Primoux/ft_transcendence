@@ -14,7 +14,7 @@ fi
     DB_USER=`whoami`
     DB_PASSWORD=`openssl rand -hex 32`
     DB_NAME="dev_db"
-    
+
     echo "DB_USER=$DB_USER" > .env
     echo "DB_PASSWORD=$DB_PASSWORD" >> .env
     echo "DB_NAME=$DB_NAME" >> .env
@@ -34,4 +34,15 @@ fi
     echo "SMTP_USER=" >> .env
     echo "SMTP_PASS=" >> .env
 
+    # The seed creates this account with the OWNER role on first startup and prints its password
+    # in the backend logs: see backend/src/scripts/seed/registry.ts.
+    echo "OWNER_USERNAME=Owner" >> .env
+
+    echo "DISCORD_CLIENT_ID=CHANGEME" >> .env
+    echo "DISCORD_CLIENT_SECRET=CHANGEME" >> .env
+    echo "DISCORD_REDIRECT_URI=CHANGEME" >> .env
+    # Left empty on purpose: compose.yml then falls back to a placeholder URL for Grafana alerts.
+    echo "DISCORD_WEBHOOK_URL=" >> .env
+
+    # The prod secrets live here now: readable by you only.
     chmod 600 .env

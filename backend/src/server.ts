@@ -6,6 +6,7 @@ import gameRoutes from './routes/gameRoutes.ts'
 import authRoutes from './routes/authRoutes.ts'
 import oauthRoutes from './routes/oauthRoutes.ts'
 import userRoutes from './routes/userRoutes.ts'
+import adminRoutes from './routes/adminRoutes.ts'
 import healthRoutes from './routes/healthRoutes.ts'
 import metricsRoutes from './routes/metricsRoutes.ts'
 import twoFactorRoutes from './routes/twoFactorRoutes.ts'
@@ -59,6 +60,7 @@ app.use("/auth", confirmEmailRoutes)
 app.use(requireVerifiedEmail)
 app.use("/dle", gameRoutes)
 app.use("/auth/2fa", twoFactorRoutes)
+app.use("/admin", adminRoutes)
 
 // No route matched: answer in JSON like every other response, instead of Express's HTML page.
 app.use((req, res) => {

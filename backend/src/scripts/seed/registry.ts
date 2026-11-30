@@ -1,10 +1,58 @@
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
 import {
   achievementRepository,
   cardRepository,
+  userRepository,
 } from "../../data/repositories/index.ts";
 import { Rarity, Color } from "../../../generated/client.ts";
 
 export const registry = {
+  // The password is generated here and only ever shown once, in the logs of the first startup:
+  // the database keeps the hash, nothing keeps the clear text.
+  async owner() {
+    const username = process.env.OWNER_USERNAME?.toLowerCase();
+    if (!username) {
+      console.log("OWNER_USERNAME not set: no owner account created.");
+      return;
+    }
+    if (await userRepository.findByUsername(username)) return;
+
+    const password = randomBytes(32).toString("hex");
+    const passwordHash = await bcrypt.hash(password, 10);
+    // marked verified: the owner has no email to confirm, and the cleanup job deletes unverified accounts
+    await userRepository.create({ username, passwordHash, role: "OWNER", emailVerifiedAt: new Date() });
+    console.log(`Owner account created: username "${username}", password "${password}"`);
+  },
+  // Dev only: a handful of accounts to try the admin page and the profiles on.
+  // They all share one known password, which is why they must never exist in prod.
+  async fakeUsers() {
+    const passwordHash = await bcrypt.hash("password", 10);
+    const users = [
+      { username: "alice", role: "ADMIN" },
+      { username: "bob", role: "MODERATOR" },
+      { username: "charlie", role: "MODERATOR" },
+      { username: "diane" },
+      { username: "eliott" },
+      { username: "fanny", privateProfile: true },
+      { username: "gabin" },
+      { username: "hugo", privateProfile: true },
+      { username: "ines" },
+      { username: "jules" },
+    ] as const;
+
+    for (const user of users) {
+      if (await userRepository.findByUsername(user.username)) continue;
+      // a fake but verified address, for the same reason as the owner
+      await userRepository.create({
+        ...user,
+        passwordHash,
+        email: `${user.username}@example.com`,
+        emailVerifiedAt: new Date(),
+      });
+    }
+    console.log(`Fake users ready, all with the password "password".`);
+  },
   async achievements() {
     const achievements = [
       {
