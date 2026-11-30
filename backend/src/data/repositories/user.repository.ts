@@ -15,8 +15,8 @@ export const userRepository = {
   // user.email only set once verified : no need to filter
   async findByEmail(email: string) {
     return prisma.user.findUnique({
-      where: {email},
-      omit: {email: false}
+      where: { email },
+      omit: { email: false }
     })
   },
 
@@ -58,6 +58,27 @@ export const userRepository = {
     return account?.user ?? null;
   },
 
+  async findPersonalData(userId: string) {
+    const result = await prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        authSessions: { select: { createdAt: true, lastSeenAt: true, expiresAt: true } },
+        oauthAccounts: { select: { provider: true, providerAccountId: true } },
+        sentFriendships: { select: { status: true, createdAt: true, updatedAt: true, receiver: { select: { username: true } } } },
+        receivedFriendships: { select: { status: true, createdAt: true, updatedAt: true, sender: { select: { username: true } } } },
+        sessions: {
+          select: { dailyGame: { select: { date: true, mode: true } }, createdAt: true, status: true, guesses: { orderBy: { attemptNumber: "asc" }, select: { attemptNumber: true, guessedCard: { select: { name: true } } } } },
+          orderBy: { createdAt: "desc" }
+        },
+        userAchievements: {
+          select: { unlockedAt: true, achievement: { select: { title: true, description: true } } },
+        },
+      },
+      omit: { email: false }
+    })
+    return result;
+  },
+
   async createWithOAuthAccount(username: string, provider: string, providerAccountId: string) {
     return prisma.user.create({
       data: {
@@ -91,7 +112,7 @@ export const userRepository = {
         createdAt: {
           lt: olderThan
         },
-        oauthAccounts: {none: {}}
+        oauthAccounts: { none: {} }
       }
     })
     return result
