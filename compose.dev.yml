@@ -15,6 +15,10 @@ services:
       NODE_ENV: development
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
+      # Mailpit takes no login and no TLS: blank the Brevo credentials from .env,
+      # or the mailer turns on requireTLS and every email fails with STARTTLS 502.
+      SMTP_USER: ""
+      SMTP_PASS: ""
     build:
       target: dev
     image: backend-dev
