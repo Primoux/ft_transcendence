@@ -40,7 +40,7 @@ router.get("/achievements/win", async (req: Request, res: Response) => {
 	res.status(200);
 	let newAchievements: {title: string, desc: string, icon: string}[] = [];
 	try {
-		var nbWins: number = await gameSessionRepository.countWins(/* need to be able to count all won game sessions for a specific user */);
+		var nbWins: number = await gameSessionRepository.countWinsByUserId(req.userId);
 		var winAchievements: Achievement[] = await achievementRepository.findByCategory(Category.WIN);
 		winAchievements.forEach(async elt => {
 			if (elt.targetValue == null) {
