@@ -95,6 +95,11 @@ export default function RegisterPage() {
 				/>
 			</div>
 
+			<p className="text-sm opacity-70">
+				By creating an account, you accept the{" "}
+				<Link to="/terms" className="underline">Terms of Service</Link> and the{" "}
+				<Link to="/privacy" className="underline">Privacy Policy</Link>.
+			</p>
 			<SubmitButton loading={loading} label="Create account" loadingLabel="Creating account…" />
 			<DiscordButton label="Sign up with Discord" />
 			<FormError message={errorMsg} />

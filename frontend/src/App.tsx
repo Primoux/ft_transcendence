@@ -12,6 +12,9 @@ import Spinner from './components/Spinner';
 import VerifyEmailPage from './pages/VerifyEmailPage'
 import TwoFactorLoginPage from './pages/TwoFactorLoginPage'
 import { Toaster } from 'sonner';
+import Footer from './components/Footer'
+import PrivacyPage from './pages/PrivacyPage'
+import TermsPage from './pages/TermsPage'
 
 function App() {
 	const auth = useAuth()
@@ -72,11 +75,15 @@ function App() {
 					<Route path="/2fa/verify" element={verify2faElement} />
 					<Route path="/users/:username" element={profileElement} />
 					<Route path="/" element={homeElement} />
-					<Route path="*" element={<Navigate to="/" replace/>} />
 					<Route path="/dle" element={dleElement} />
 					<Route path="/admin" element={adminElement} />
+					{/* Public in every auth state: readable before registering, so no per-state element. */}
+					<Route path="/privacy" element={<PrivacyPage />} />
+					<Route path="/terms" element={<TermsPage />} />
+					<Route path="*" element={<Navigate to="/" replace/>} />
 				</Routes>
 			</div>
+			<Footer />
 		</div>
 	)
 }
