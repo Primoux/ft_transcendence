@@ -92,13 +92,12 @@ function DlePage() {
       return;
     }
 
-    const params = new URLSearchParams({
-      session: gameInfo.session,
-      card: entity.id,
-    });
-
     try {
-      const response = await fetch(`/api/dle/guess?${params.toString()}`);
+      const response = await fetch(`/api/dle/guess`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session: gameInfo.session, card: entity.id }),
+      });
       if (!response.ok) {
         console.error('Error fetching /api/dle/guess: ', response.status);
         return;
