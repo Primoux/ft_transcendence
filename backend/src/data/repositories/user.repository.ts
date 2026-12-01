@@ -111,8 +111,7 @@ export const userRepository = {
         emailVerifiedAt: null,
         createdAt: {
           lt: olderThan
-        },
-        oauthAccounts: { none: {} }
+        }
       }
     })
     return result

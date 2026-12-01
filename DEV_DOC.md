@@ -94,7 +94,7 @@ Grafana likewise keeps the admin password it was first started with: changing `G
 
 + Every account needs a verified email. Signing up sends a 6-digit code to the address given; the address is only saved on the account once the code is entered.
 + Until then, among the routes that need a session, only `GET /users/me` and the `/auth/email*` routes work. The others return `403` with `code: "EMAIL_UNVERIFIED"`, and the frontend sends the user to `/verify-email`.
-+ Unverified accounts without a Discord link are deleted 24 h after signup.
++ Unverified accounts are deleted 24 h after signup, whether they signed up with a password or with Discord.
 + Discord accounts use their Discord email directly when Discord says it's verified and no other account uses it. Otherwise they go through the same code step.
 + Two-factor authentication is opt-in, from the profile settings. When it's on, logging in (password or Discord) asks for a code sent by email, and changing the email address first asks for a code sent to the current address.
 
