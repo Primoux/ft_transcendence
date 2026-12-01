@@ -28,7 +28,7 @@ fi
     echo "EXPORTER_PASSWORD=`openssl rand -hex 32`" >> .env
     echo "CODE_HMAC_KEY=`openssl rand -hex 32`" >> .env
 
-    echo "MAIL_FROM=noreply@mtg-dle.com" >> .env
+    echo "MAIL_FROM=noreply@magic-dle.com" >> .env
     echo "SMTP_HOST=" >> .env
     echo "SMTP_PORT=" >> .env
     echo "SMTP_USER=" >> .env
