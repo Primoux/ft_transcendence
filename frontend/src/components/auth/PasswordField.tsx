@@ -38,6 +38,8 @@ function PasswordField({ id, label, value, onChange, placeholder, autoComplete, 
                 <button
                     type="button"
                     onClick={() => setVisible(!visible)}
+                    // Skipped by Tab so it goes straight from field to field (issue #35)
+                    tabIndex={-1}
                     className="btn btn-ghost btn-xs btn-square"
                     aria-label={visible ? "Hide password" : "Show password"}
                 >
