@@ -1,19 +1,19 @@
-import type { SummaryEntity } from "./types/game";
+import type { SummaryEntity } from './types/game';
 
 export const defaultSummary: SummaryEntity = {
-	legStatus: false,
-	comp: {
-		"manaValue": "incorrect",
-		"colorIdentity": "incorrect",
-		"types": "incorrect",
-		"subtypes": "incorrect",
-		"power": "incorrect",
-		"toughness": "incorrect",
-    "legStatus": "incorrect",
-		"rarity": "incorrect",
-		"releaseSet": "incorrect",
-		"releaseYear": "incorrect"
-	}
+  legStatus: false,
+  comp: {
+    manaValue: 'incorrect',
+    colorIdentity: 'incorrect',
+    types: 'incorrect',
+    subtypes: 'incorrect',
+    power: 'incorrect',
+    toughness: 'incorrect',
+    legStatus: 'incorrect',
+    rarity: 'incorrect',
+    releaseSet: 'incorrect',
+    releaseYear: 'incorrect',
+  },
 };
 
 type SummaryCache = {
@@ -33,11 +33,11 @@ function checkDate(dateString: string): boolean {
 }
 
 export function getSummaryEntity(): SummaryEntity {
-  const summary = localStorage.getItem("summary");
+  const summary = localStorage.getItem('summary');
   if (!summary) {
     return defaultSummary;
   }
-  
+
   try {
     const cache = JSON.parse(summary) as SummaryCache;
     if (!checkDate(cache.version)) {
@@ -45,7 +45,7 @@ export function getSummaryEntity(): SummaryEntity {
     }
     return cache.summary;
   } catch {
-    console.error("Error while parsing cached summary");
+    console.error('Error while parsing cached summary');
     return defaultSummary;
   }
 }
@@ -53,7 +53,7 @@ export function getSummaryEntity(): SummaryEntity {
 export function setSummaryEntity(summary: SummaryEntity) {
   const cache: SummaryCache = {
     version: new Date().toISOString(),
-    summary
+    summary,
   };
-  localStorage.setItem("summary", JSON.stringify(cache));
+  localStorage.setItem('summary', JSON.stringify(cache));
 }

@@ -1,11 +1,19 @@
-import { useState, useEffect } from "react";
-import type { FormEvent } from "react";
-import type { GuessEntity, CardEntity, GuessResult, SummaryEntity, AttributeStatus, GuessResponse, CardSearchCache } from "../types/game.ts";
-import Spinner from "../components/Spinner.tsx";
-import GuessInput from "../components/game/GuessInput.tsx";
-import AttributeCell from "../components/game/AttributeCell.tsx";
-import {getGuessEntities} from "../cardSearchCache.ts";
-import { getSummaryEntity, setSummaryEntity, defaultSummary } from "../summaryCache.ts";
+import { useState, useEffect } from 'react';
+import type { FormEvent } from 'react';
+import type {
+  GuessEntity,
+  CardEntity,
+  GuessResult,
+  SummaryEntity,
+  AttributeStatus,
+  GuessResponse,
+  CardSearchCache,
+} from '../types/game.ts';
+import Spinner from '../components/Spinner.tsx';
+import GuessInput from '../components/game/GuessInput.tsx';
+import AttributeCell from '../components/game/AttributeCell.tsx';
+import { getGuessEntities } from '../cardSearchCache.ts';
+import { getSummaryEntity, defaultSummary } from '../summaryCache.ts';
 
 function DlePage() {
   const [input, setInput] = useState('');
@@ -38,27 +46,27 @@ function DlePage() {
   // TODO: delay for "gg" message
   // TODO: load history
 
-	useEffect(() => {
-		async function initialize() {
-			try {
-				const info = await getGuessEntities();
-				setGameInfo(info);
-				setGuesses(info.history);
-				let currSummary = getSummaryEntity();
-				if (info.history.length > 0 && isDefaultSummary(currSummary)) {
-					currSummary = recreateSummary(info.history);
-				}
-				setSummary(currSummary);
-				setShowWin(info.history.some((guess: GuessResult) => guess.win));
-				setSuggestions(info.cards);
-			} catch (err) {
-				console.error("init failed", err);
-			} finally {
-				setLoading(false);
-			}
-		}
-		initialize();
-	}, []);
+  useEffect(() => {
+    async function initialize() {
+      try {
+        const info = await getGuessEntities();
+        setGameInfo(info);
+        setGuesses(info.history);
+        let currSummary = getSummaryEntity();
+        if (info.history.length > 0 && isDefaultSummary(currSummary)) {
+          currSummary = recreateSummary(info.history);
+        }
+        setSummary(currSummary);
+        setShowWin(info.history.some((guess: GuessResult) => guess.win));
+        setSuggestions(info.cards);
+      } catch (err) {
+        console.error('init failed', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    initialize();
+  }, []);
 
   useEffect(() => {
     if (!guesses.some((guess: GuessResult) => guess.win)) {
@@ -118,36 +126,35 @@ function DlePage() {
     return dst;
   }
 
-	function isDefaultSummary(summary: SummaryEntity): boolean {
-		if (summary === defaultSummary) {
-			return true;
-		}
-		return false;
-	}
+  function isDefaultSummary(summary: SummaryEntity): boolean {
+    if (summary === defaultSummary) {
+      return true;
+    }
+    return false;
+  }
 
-	function updateNumber(comp: number, status:AttributeStatus, high?: number, low?:number) {
-		if (status === "correct") {
-			high = comp;
-			low = comp;
-			return {high, low};
-		}
-		if (low === undefined && high === undefined) {
-			if (status === "higher") {
-				low = comp;
-			} else if (status === "lower") {
-				high = comp;
-			} 
-		}
-		else {
-			if (status === "higher" && (low === undefined || low < comp)) {
-				low = comp;
-			}
-			if (status === "lower" && (high === undefined || high > comp)) {
-				high = comp;
-			}
-		}
-		return {high, low};
-	}
+  function updateNumber(comp: number, status: AttributeStatus, high?: number, low?: number) {
+    if (status === 'correct') {
+      high = comp;
+      low = comp;
+      return { high, low };
+    }
+    if (low === undefined && high === undefined) {
+      if (status === 'higher') {
+        low = comp;
+      } else if (status === 'lower') {
+        high = comp;
+      }
+    } else {
+      if (status === 'higher' && (low === undefined || low < comp)) {
+        low = comp;
+      }
+      if (status === 'lower' && (high === undefined || high > comp)) {
+        high = comp;
+      }
+    }
+    return { high, low };
+  }
 
   function updateAttribute<key extends keyof CardEntity>(
     dst: SummaryEntity,
@@ -259,13 +266,13 @@ function DlePage() {
     return updatedSummary;
   }
 
-	function recreateSummary(guesses: GuessResult[]): SummaryEntity {
-		let summary = defaultSummary;
-		for (const guess of guesses) {
-			summary = updateSummary(summary, guess);
-		}
-		return summary;
-	}
+  function recreateSummary(guesses: GuessResult[]): SummaryEntity {
+    let summary = defaultSummary;
+    for (const guess of guesses) {
+      summary = updateSummary(summary, guess);
+    }
+    return summary;
+  }
 
   return (
     <main>
