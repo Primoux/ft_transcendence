@@ -32,4 +32,11 @@ export const guessRepository = {
   async countAll() {
     return prisma.guess.count();
   },
+  async countByUserId(userId: string) {
+    return prisma.guess.count({
+      where: {
+        gameSession: { userId },
+      },
+    });
+  },
 };
