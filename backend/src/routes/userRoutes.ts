@@ -1,8 +1,8 @@
 import express from 'express'
-import { Prisma, FriendshipStatus, type Friendship } from "../../generated/client.ts"
+import { Prisma, FriendshipStatus, type Friendship, OtpType } from "../../generated/client.ts"
 import bcrypt from 'bcryptjs'
 import * as zod from 'zod'
-import { changeUsernameSchema, changePasswordSchema } from '../utils/validation/zodSchema.ts';
+import { changeUsernameSchema, changePasswordSchema, otpSchema } from '../utils/validation/zodSchema.ts';
 import { userRepository, gameSessionRepository, authRepository, friendshipRepository } from '../data/repositories/index.ts';
 import { avatarUpload } from '../middleware/uploadMiddleware.ts'
 import { normalizeAvatar, saveAvatar, deleteAvatar, InvalidImageError } from "../services/avatars.ts"
@@ -10,6 +10,8 @@ import { deleteAccount } from "../services/accounts.ts"
 import { requireVerifiedEmail } from '../middleware/authMiddleware.ts';
 import { io } from '../server.ts';
 import { isUserOnline } from '../services/users-status.ts';
+import { attemptCode, startOtp } from '../services/emailVerification.ts';
+import { emailNotice, sendMail } from '../services/mailer.ts';
 
 const router = express.Router();
 
@@ -159,14 +161,14 @@ router.patch("/me/username", async (req, res) => {
 });
 
 router.patch("/me/privateProfile", async (req, res) => {
-if (!req.userId) {return res.status(401).json({error: "no user provided"})}
-    const currentUser = await userRepository.findById(req.userId)
+  if (!req.userId) { return res.status(401).json({ error: "no user provided" }) }
+  const currentUser = await userRepository.findById(req.userId)
 
-    if (!currentUser) {return res.status(404).json({error: "user not found"})}
+  if (!currentUser) { return res.status(404).json({ error: "user not found" }) }
 
-    const response = await userRepository.updateById(req.userId, {privateProfile: !currentUser.privateProfile});
+  const response = await userRepository.updateById(req.userId, { privateProfile: !currentUser.privateProfile });
 
-    return res.status(200).json(response)
+  return res.status(200).json(response)
 });
 
 router.post("/me/changePassword", async (req, res) => {
@@ -183,14 +185,14 @@ router.post("/me/changePassword", async (req, res) => {
   const { currentPassword, newPassword } = parsedData.data;
   // OAuth-only accounts have no password yet: the session alone lets them set a first one.
   if (response.passwordHash !== null &&
-      (currentPassword === undefined || !(await bcrypt.compare(currentPassword, response.passwordHash))))
+    (currentPassword === undefined || !(await bcrypt.compare(currentPassword, response.passwordHash))))
     return res.status(403).json({ error: "incorrect password" });
 
   const passwordChangeResponse = await userRepository.updateById(req.userId, {
-      passwordHash: await bcrypt.hash(newPassword, 10)
-    });
-    await authRepository.revokeOtherSessions(req.userId, req.sessionId!);
-    return res.status(201).json(passwordChangeResponse)
+    passwordHash: await bcrypt.hash(newPassword, 10)
+  });
+  await authRepository.revokeOtherSessions(req.userId, req.sessionId!);
+  return res.status(201).json(passwordChangeResponse)
 })
 
 /**
@@ -221,42 +223,23 @@ router.get("/:username/stats", async (req, res) => {
 });
 
 router.patch("/me/avatar", avatarUpload, async (req, res) => {
-    if (!req.file) return res.status(400).json({ error: "no file in field 'avatar'" })
+  if (!req.file) return res.status(400).json({ error: "no file in field 'avatar'" })
 
-    let webp: Buffer
-    try {
-      webp = await normalizeAvatar(req.file.buffer)
-    } catch (err) {
-      if (err instanceof InvalidImageError) return res.status(400).json({ error: "PNG, JPEG, or WebP only" })
-      throw err
-    }
-
-    const previous = (await userRepository.findById(req.userId!))?.avatarKey
-    const avatarKey = await saveAvatar(webp)
-    const user = await userRepository.updateById(req.userId!, { avatarKey })
-    if (previous) await deleteAvatar(previous)
-
-    res.json(user)
-  })
-
-/**
- * Deletes the logged-in user's own account, the same way staff do.
- * The owner can't: the app must always keep its single owner.
- */
-router.delete("/me", async (req, res) => {
-  const me = await userRepository.findById(req.userId!);
-  if (!me) {
-    return res.status(404).json({ error: "no such user" });
-  }
-  if (me.role === "OWNER") {
-    return res.status(403).json({ error: "The owner can't be deleted" });
+  let webp: Buffer
+  try {
+    webp = await normalizeAvatar(req.file.buffer)
+  } catch (err) {
+    if (err instanceof InvalidImageError) return res.status(400).json({ error: "PNG, JPEG, or WebP only" })
+    throw err
   }
 
-  await deleteAccount(me);
-  // the sessions are already gone with the cascade, only the browser's cookie is left
-  authRepository.clearSessionCookie(res);
-  res.status(204).end();
-});
+  const previous = (await userRepository.findById(req.userId!))?.avatarKey
+  const avatarKey = await saveAvatar(webp)
+  const user = await userRepository.updateById(req.userId!, { avatarKey })
+  if (previous) await deleteAvatar(previous)
+
+  res.json(user)
+})
 
 type FriendshipState =
   | { status: "none" }
@@ -335,4 +318,86 @@ router.post("/:username/friend-request", async (req, res) => {
   }
 });
 
+router.post("/me/data/request", async (req, res) => {
+  if (!req.userId)
+    return res.status(401).json({ error: "No token provided" })
+  const result = await startOtp(req.userId, OtpType.CAN_REQUEST_DATA)
+  if (result.status === "error")
+    return res.status(result.code).json({ error: result.error })
+  return res.status(200).json({ status: "success" })
+})
+
+router.post("/me/account/delete/request", async (req, res) => {
+  if (!req.userId)
+    return res.status(401).json({ error: "No token provided" })
+  const me = await userRepository.findMe(req.userId)
+  if (!me) return res.status(404).json({error: "user not found"})
+  if (me.role === "OWNER") {
+    return res.status(403).json({ error: "The owner can't be deleted" });
+  }
+  const result = await startOtp(req.userId, OtpType.CAN_DELETE_ACCOUNT)
+  if (result.status === "error")
+    return res.status(result.code).json({ error: result.error })
+  return res.status(200).json({ status: "success" })
+})
+
+router.post("/me/account/delete", async (req, res) => {
+  if (!req.userId)
+    return res.status(401).json({ error: "No token provided" })
+  const code = zod.safeParse(otpSchema, req.body?.code)
+  if (code.error)
+    return res.status(400).json({ error: "invalid OTP" })
+
+  const otpResult = await attemptCode(req.userId, code.data, OtpType.CAN_DELETE_ACCOUNT)
+  if (otpResult.status === "error")
+    return res.status(otpResult.code).json({ error: otpResult.error })
+
+  const data = await userRepository.findMe(req.userId)
+  if (!data)
+    return res.status(404).json({ error: "account not found" })
+
+  if (data.role === "OWNER") {
+    return res.status(403).json({ error: "The owner can't be deleted" });
+  }
+  await deleteAccount(data);
+  // the sessions are already gone with the cascade, only the browser's cookie is left
+  authRepository.clearSessionCookie(res);
+  res.status(200).json({status: "success"});
+
+  if (data.email) {
+    const { subject, body } = emailNotice['ACCOUNT_DELETED']
+    try {
+      await sendMail(data.email, subject, body);
+    } catch (error) {
+      console.error(error)
+    }
+  }
+})
+router.post("/me/data/export", async (req, res) => {
+  if (!req.userId)
+    return res.status(401).json({ error: "No token provided" })
+  const code = zod.safeParse(otpSchema, req.body?.code)
+  if (code.error)
+    return res.status(400).json({ error: "invalid OTP" })
+
+  const otpResult = await attemptCode(req.userId, code.data, OtpType.CAN_REQUEST_DATA)
+  if (otpResult.status === "error")
+    return res.status(otpResult.code).json({ error: otpResult.error })
+
+  const data = await userRepository.findPersonalData(req.userId)
+  if (!data)
+    return res.status(404).json({ error: "no data to send" })
+  const exportName: string = `mtgdle-data-${new Date().toISOString().slice(0, 10)}.json`
+  res.set("Content-Disposition", `attachment; filename="${exportName}"`);
+  res.set("Content-Type", "application/json");
+  res.status(200).send(JSON.stringify(data, null, 2))
+  if (data.email) {
+    const { subject, body } = emailNotice['DATA_EXPORTED']
+    try {
+      await sendMail(data.email, subject, body);
+    } catch (error) {
+      console.error(error)
+    }
+  }
+})
 export default router;

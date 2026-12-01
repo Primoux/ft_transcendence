@@ -10,6 +10,12 @@ export const emailDetails: Record<OtpType, { subject: string, body: string }> = 
     CAN_CHANGE_EMAIL: { subject: "Confirm your email change", body: "Use this code to confirm changing your email address." },
 }
 
+export type NoticeType = "DATA_EXPORTED" | "ACCOUNT_DELETED"
+export const emailNotice: Record<NoticeType, { subject: string, body: string }> = {
+    DATA_EXPORTED: { subject: "Your personal data was exported", body: "Your MagicDle personal data has been exported from your account. If you didn't request this, change your password." },
+    ACCOUNT_DELETED: { subject: "Account deleted", body: "Your MagicDle account has been deleted. All your personal data has been erased." }
+}
+
 const from = process.env['MAIL_FROM']
 const host = process.env['SMTP_HOST']
 const port = process.env['SMTP_PORT']
@@ -25,8 +31,8 @@ if (!from || !host || !port) {
     throw new Error("MAIL_FROM, SMTP_HOST and SMTP_PORT must be defined")
 }
 
-const transport = nodemailer.createTransport({host, port: Number(port), secure: false, auth: requireTLS ? {user: smtpUser, pass: smtpPass} : undefined,requireTLS})
+const transport = nodemailer.createTransport({ host, port: Number(port), secure: false, auth: requireTLS ? { user: smtpUser, pass: smtpPass } : undefined, requireTLS })
 
 export async function sendMail(to: string, subject: string, text: string) {
-    await transport.sendMail({from, to, subject, text})
+    await transport.sendMail({ from, to, subject, text })
 }

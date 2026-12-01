@@ -122,8 +122,6 @@ model AuthSession {
   expiresAt         DateTime // idle expiry, pushed forward while the user is active
   absoluteExpiresAt DateTime // hard cap, never extended
   lastSeenAt        DateTime @default(now())
-  userAgent         String?
-  ip                String?
 
   @@index([userId])
   @@index([expiresAt])
