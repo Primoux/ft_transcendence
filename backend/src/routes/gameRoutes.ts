@@ -82,11 +82,11 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   return res.json({ pool: frontCardPool, session: session.id, guessResultList: guessResultList });
 });
 
-router.get('/guess', async (req: Request, res: Response) => {
+router.post('/guess', async (req: Request, res: Response) => {
   if (!req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
-  const parsedInput = guessSchema.safeParse(req.query);
+  const parsedInput = guessSchema.safeParse(req.body);
   if (!parsedInput.success) {
     return res.status(404).json({ err: parsedInput.error.issues });
   }
