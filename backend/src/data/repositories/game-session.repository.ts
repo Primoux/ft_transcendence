@@ -2,13 +2,8 @@ import type { GameMode, Prisma } from "../../../generated/client.ts";
 import { prisma } from "../prisma.ts";
 
 export const gameSessionRepository = {
-  async create(userId: string, dailyGameId: string) {
-    return prisma.gameSession.create({
-      data: {
-        userId,
-        dailyGameId,
-      },
-    });
+  async create(data: Prisma.GameSessionUncheckedCreateInput) {
+    return prisma.gameSession.create({ data });
   },
   async findById(id: string) {
     return prisma.gameSession.findUnique({ where: { id } });

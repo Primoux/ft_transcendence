@@ -1,8 +1,4 @@
-import {
-  User,
-  FriendshipStatus,
-  Prisma,
-} from "../../../generated/client.ts";
+import { FriendshipStatus, Prisma, User } from "../../../generated/client.ts";
 import { prisma } from "../prisma.ts";
 
 type PublicUser = Omit<User, "passwordHash" | "email">;
@@ -20,13 +16,8 @@ export interface FriendRequestSummary {
 }
 
 export const friendshipRepository = {
-  async create(senderId: string, receiverId: string) {
-    return prisma.friendship.create({
-      data: {
-        senderId,
-        receiverId,
-      },
-    });
+  async create(data: Prisma.FriendshipUncheckedCreateInput) {
+    return prisma.friendship.create({ data });
   },
   async updateById(id: string, data: Prisma.FriendshipUpdateInput) {
     return prisma.friendship.update({
@@ -47,7 +38,7 @@ export const friendshipRepository = {
       },
     });
   },
-  async findFriends(userId: string) : Promise<FriendSummary[]> {
+  async findFriends(userId: string): Promise<FriendSummary[]> {
     const friendships = await prisma.friendship.findMany({
       where: {
         OR: [{ senderId: userId }, { receiverId: userId }],
@@ -58,7 +49,7 @@ export const friendshipRepository = {
         receiver: true,
       },
     });
-    return friendships.map((friendship): FriendSummary  => {
+    return friendships.map((friendship): FriendSummary => {
       const friendProfile =
         friendship.receiverId === userId
           ? friendship.sender
@@ -70,7 +61,9 @@ export const friendshipRepository = {
       };
     });
   },
-  async findPendingRequests(receiverId: string): Promise<FriendRequestSummary[]> {
+  async findPendingRequests(
+    receiverId: string,
+  ): Promise<FriendRequestSummary[]> {
     const requests = await prisma.friendship.findMany({
       where: {
         receiverId,
@@ -79,11 +72,13 @@ export const friendshipRepository = {
       include: { sender: true },
       orderBy: { createdAt: "desc" },
     });
-    return requests.map((request): FriendRequestSummary => ({
-      friendshipId: request.id,
-      sender: request.sender,
-      sentAt: request.createdAt,
-    }));
+    return requests.map(
+      (request): FriendRequestSummary => ({
+        friendshipId: request.id,
+        sender: request.sender,
+        sentAt: request.createdAt,
+      }),
+    );
   },
   async delete(id: string) {
     return prisma.friendship.delete({

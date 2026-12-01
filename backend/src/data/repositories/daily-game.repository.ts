@@ -1,15 +1,9 @@
-import type { GameMode, MagicCard } from "../../../generated/client.ts";
+import type { GameMode, MagicCard, Prisma } from "../../../generated/client.ts";
 import { prisma } from "../prisma.ts";
 
 export const dailyGameRepository = {
-  async create(targetCardId: string, date: Date, mode: GameMode) {
-    return prisma.dailyGame.create({
-      data: {
-        date,
-        mode,
-        targetCardId,
-      },
-    });
+  async create(data: Prisma.DailyGameUncheckedCreateInput) {
+    return prisma.dailyGame.create({ data });
   },
   async findByDateAndMode(date: Date, mode: GameMode) {
     return prisma.dailyGame.findUnique({

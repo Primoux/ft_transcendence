@@ -23,7 +23,7 @@ router.get("/classic/init", async (req: Request, res: Response) => {
 		if (!session) {
 			const daily: DailyGame = await dailyGameRepository.findOrCreate(
 				cardPool[Math.floor(Math.random() * cardPool.length)].oracleId, today, GameMode.CLASSIC);
-			session = await gameSessionRepository.create(req.userId, daily.id);
+			session = await gameSessionRepository.create({userId: req.userId, dailyGameId: daily.id});
 			res.status(201);
 		}
 		let dailyCard: MagicCard | null = await dailyGameRepository.findTargetCard(session.dailyGameId);
