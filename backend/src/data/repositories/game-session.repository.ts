@@ -1,5 +1,5 @@
-import type { GameMode, Prisma } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import type { GameMode, Prisma } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
 export const gameSessionRepository = {
   async create(data: Prisma.GameSessionUncheckedCreateInput) {
@@ -30,7 +30,7 @@ export const gameSessionRepository = {
     const wonSession = await prisma.gameSession.findMany({
       where: {
         userId,
-        status: "WON",
+        status: 'WON',
       },
       select: {
         _count: {
@@ -53,7 +53,7 @@ export const gameSessionRepository = {
   },
   async countByStatus() {
     return prisma.gameSession.groupBy({
-      by: ["status"],
+      by: ['status'],
       _count: true,
     });
   },

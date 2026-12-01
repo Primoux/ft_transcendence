@@ -1,5 +1,5 @@
-import type { Prisma, UserAchievement } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import type { Prisma, UserAchievement } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
 export type UnlockedAchievement = Prisma.UserAchievementGetPayload<{
   include: { achievement: true };
@@ -15,10 +15,7 @@ export const achievementRepository = {
       create: achievement,
     });
   },
-  async unlockForUser(
-    userId: string,
-    achievementId: string,
-  ): Promise<UserAchievement> {
+  async unlockForUser(userId: string, achievementId: string): Promise<UserAchievement> {
     return prisma.userAchievement.create({
       data: {
         userId,
@@ -41,9 +38,7 @@ export const achievementRepository = {
   async findById(id: string) {
     return prisma.achievement.findUnique({ where: { id } });
   },
-  async findAchievementsByUserId(
-    userId: string,
-  ): Promise<UnlockedAchievement[]> {
+  async findAchievementsByUserId(userId: string): Promise<UnlockedAchievement[]> {
     return prisma.userAchievement.findMany({
       where: { userId },
       include: { achievement: true },

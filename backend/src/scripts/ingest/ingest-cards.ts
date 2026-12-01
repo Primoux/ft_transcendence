@@ -1,17 +1,17 @@
-import { prisma } from "../../data/prisma.ts";
+import { prisma } from '../../data/prisma.ts';
 import {
   cardRepository,
   scryfallSyncRepository,
   stagingRepository,
   SyncKey,
-} from "../../data/repositories/index.ts";
-import { scryfallCardLoader } from "./scryfall/card-loader.ts";
-import { scryfallClient } from "./scryfall/client.ts";
-import { SCRYFALL_BULK_TYPES } from "./scryfall/types.ts";
-import { readZippedStream } from "./utils/read-zipped-stream.ts";
+} from '../../data/repositories/index.ts';
+import { scryfallCardLoader } from './scryfall/card-loader.ts';
+import { scryfallClient } from './scryfall/client.ts';
+import { SCRYFALL_BULK_TYPES } from './scryfall/types.ts';
+import { readZippedStream } from './utils/read-zipped-stream.ts';
 
 try {
-  console.log("Checking for card updates...");
+  console.log('Checking for card updates...');
 
   const startTime = performance.now();
 
@@ -29,14 +29,12 @@ try {
   ]);
 
   const isOracleNew =
-    !lastOracleSync ||
-    lastOracleSync.getTime() !== oracleMetadata.updatedAt.getTime();
+    !lastOracleSync || lastOracleSync.getTime() !== oracleMetadata.updatedAt.getTime();
   const isDefaultNew =
-    !lastDefaultSync ||
-    lastDefaultSync.getTime() !== defaultMetadata.updatedAt.getTime();
+    !lastDefaultSync || lastDefaultSync.getTime() !== defaultMetadata.updatedAt.getTime();
 
   if (!isOracleNew && !isDefaultNew) {
-    console.log("Cards are already up to date. Skipping ingestion.");
+    console.log('Cards are already up to date. Skipping ingestion.');
   } else {
     const updatedBulks: string[] = [];
     if (isOracleNew) {
@@ -47,10 +45,10 @@ try {
     }
 
     console.log(
-      `New update(s) detected for: ${updatedBulks.join(", ")}. Starting full ingestion pipeline...`,
+      `New update(s) detected for: ${updatedBulks.join(', ')}. Starting full ingestion pipeline...`,
     );
 
-    console.log("Cleaning staging tables.");
+    console.log('Cleaning staging tables.');
     await stagingRepository.clear();
 
     const [oracleStream, defaultStream] = await Promise.all([
@@ -71,23 +69,15 @@ try {
       ),
     ]);
 
-    console.log("Consolidating into production database...");
+    console.log('Consolidating into production database...');
 
     const affectedRows = await cardRepository.insertFromStaging();
 
-    console.log(
-      `Production database updated successfully. Rows affected: ${affectedRows}`,
-    );
+    console.log(`Production database updated successfully. Rows affected: ${affectedRows}`);
 
     await Promise.all([
-      scryfallSyncRepository.saveLastSync(
-        oracleSyncKey,
-        oracleMetadata.updatedAt,
-      ),
-      scryfallSyncRepository.saveLastSync(
-        defaultSyncKey,
-        defaultMetadata.updatedAt,
-      ),
+      scryfallSyncRepository.saveLastSync(oracleSyncKey, oracleMetadata.updatedAt),
+      scryfallSyncRepository.saveLastSync(defaultSyncKey, defaultMetadata.updatedAt),
     ]);
 
     const totalDuration = ((performance.now() - startTime) / 1000).toFixed(2);
@@ -99,5 +89,5 @@ try {
 } finally {
   await stagingRepository.clear();
   await prisma.$disconnect();
-  console.log("Prisma connection closed.");
+  console.log('Prisma connection closed.');
 }

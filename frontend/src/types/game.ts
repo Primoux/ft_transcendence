@@ -1,96 +1,76 @@
 export type GuessEntity = {
-	id: string,
-	name: string,
-	artUrl: string
+  id: string;
+  name: string;
+  artUrl: string;
 };
 
-export type ColorIdentity =
-	"White" |
-	"Black" |
-	"Blue" | 
-	"Green" |
-	"Red" |
-	"Colorless"
-;
+export type ColorIdentity = 'White' | 'Black' | 'Blue' | 'Green' | 'Red' | 'Colorless';
 
-export type Rarity = 
-	"Common" |
-	"Uncommon" |
-	"Rare" |
-	"Mythic" |
-	"Special" |
-	"Bonus"
-;
+export type Rarity = 'Common' | 'Uncommon' | 'Rare' | 'Mythic' | 'Special' | 'Bonus';
 
 export type CardEntity = {
-	id: string,
-	name: string,
-	artUrl: string,
-	manaValue: number,
-	colorIdentity: ColorIdentity[],
-	types: string[],
-	subtypes: string[],
-	power?: number,
-	toughness?: number,
-	legStatus: boolean,
-	rarity: Rarity,
-	releaseSet: string,
-	releaseYear: number
-}
+  id: string;
+  name: string;
+  artUrl: string;
+  manaValue: number;
+  colorIdentity: ColorIdentity[];
+  types: string[];
+  subtypes: string[];
+  power?: number;
+  toughness?: number;
+  legStatus: boolean;
+  rarity: Rarity;
+  releaseSet: string;
+  releaseYear: number;
+};
 
-export type AttributeStatus =
-	"correct" |
-	"incorrect" |
-	"partially" |
-	"higher" |
-	"lower"
-;
+export type AttributeStatus = 'correct' | 'incorrect' | 'partially' | 'higher' | 'lower';
 
 export type GuessResult = {
-	win: boolean;
-	fullCardUrl?: string,
-	card: CardEntity;
-	comp: Record<string, AttributeStatus>
+  win: boolean;
+  fullCardUrl?: string;
+  card: CardEntity;
+  comp: Record<string, AttributeStatus>;
 };
 
 export type GuessResponse = {
-	result: GuessResult;
-}
+  result: GuessResult;
+};
 
 export type SummaryEntity = {
-	manaHigh?: number,
-	manaLow?: number,
-	colorIdentity?: ColorIdentity[],
-	types?: string[],
-	subtypes?: string[],
-	powerHigh?: number,
-	powerLow?: number,
-	toughnessHigh?: number,
-	toughnessLow?: number,
-	legStatus: boolean,
-	rarity?: Rarity,
-	releaseSet?: string,
-	releaseYearHigh?: number,
-	releaseYearLow?: number,
-	comp: Record<string, AttributeStatus>
+  manaHigh?: number;
+  manaLow?: number;
+  colorIdentity?: ColorIdentity[];
+  types?: string[];
+  subtypes?: string[];
+  powerHigh?: number;
+  powerLow?: number;
+  toughnessHigh?: number;
+  toughnessLow?: number;
+  legStatus: boolean;
+  rarity?: Rarity;
+  releaseSet?: string;
+  releaseYearHigh?: number;
+  releaseYearLow?: number;
+  comp: Record<string, AttributeStatus>;
 };
 
-/** for caching */ 
+/** for caching */
 export interface GameState {
-	gameId: string; //? probably date
-	guesses: string[];
-	won: boolean;
-	updatedAt: number //? to delete
-};
+  gameId: string; //? probably date
+  guesses: string[];
+  won: boolean;
+  updatedAt: number; //? to delete
+}
 
 export interface LocalGameStorage {
-	version: 1;
-	games: Record<string, GameState>;
+  version: 1;
+  games: Record<string, GameState>;
 }
 
 export type CardSearchCache = {
-	version: number;
-	cards: GuessEntity[];
-	session: string;
-	history: GuessResult[];
+  version: number;
+  cards: GuessEntity[];
+  session: string;
+  history: GuessResult[];
 };

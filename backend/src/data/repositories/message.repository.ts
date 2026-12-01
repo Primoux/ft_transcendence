@@ -1,5 +1,5 @@
-import { Message, Prisma } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import { Message, Prisma } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
 const DEFAULT_CONVERSATION_LIMIT = 20;
 
@@ -22,7 +22,7 @@ export const messageRepository = {
           { senderId: userId2, receiverId: userId1 },
         ],
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
       take: options?.limit ?? DEFAULT_CONVERSATION_LIMIT,
       ...(options?.cursor && {
         cursor: { id: options.cursor },

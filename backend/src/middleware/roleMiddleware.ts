@@ -1,6 +1,6 @@
-import type { Request, Response, NextFunction } from "express";
-import type { Role } from "../../generated/client.ts";
-import { userRepository } from "../data/repositories/index.ts";
+import type { Request, Response, NextFunction } from 'express';
+import type { Role } from '../../generated/client.ts';
+import { userRepository } from '../data/repositories/index.ts';
 
 /**
  * Lets the request through only if the logged-in user has one of `roles`.
@@ -10,11 +10,11 @@ import { userRepository } from "../data/repositories/index.ts";
 export function requireRole(...roles: Role[]) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!req.userId) {
-      return res.status(401).json({ error: "Not authenticated" });
+      return res.status(401).json({ error: 'Not authenticated' });
     }
     const user = await userRepository.findById(req.userId);
     if (!user || !roles.includes(user.role)) {
-      return res.status(403).json({ error: "Forbidden" });
+      return res.status(403).json({ error: 'Forbidden' });
     }
     next();
   };

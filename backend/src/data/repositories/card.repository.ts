@@ -1,5 +1,5 @@
-import type { Prisma } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import type { Prisma } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
 const DEFAULT_PLAYABLE_CARDS_LIMIT = 5000;
 
@@ -93,7 +93,7 @@ export const cardRepository = {
   async findAllPlayable(maxCards: number = DEFAULT_PLAYABLE_CARDS_LIMIT) {
     return prisma.magicCard.findMany({
       where: { edhrecRank: { not: null } },
-      orderBy: { edhrecRank: "asc" },
+      orderBy: { edhrecRank: 'asc' },
       take: maxCards,
     });
   },
@@ -105,7 +105,7 @@ export const cardRepository = {
   },
   async countByRarity() {
     return prisma.magicCard.groupBy({
-      by: ["rarity"],
+      by: ['rarity'],
       _count: true,
     });
   },

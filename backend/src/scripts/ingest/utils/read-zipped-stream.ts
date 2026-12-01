@@ -1,6 +1,6 @@
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
-import { createGunzip } from "node:zlib";
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { createGunzip } from 'node:zlib';
 
 export async function readZippedStream(
   rawStream: Readable,
@@ -11,10 +11,7 @@ export async function readZippedStream(
 
   const gz = createGunzip();
 
-  await Promise.all([
-    pipeline(rawStream, gz),
-    processor(gz),
-  ]);
+  await Promise.all([pipeline(rawStream, gz), processor(gz)]);
 
   console.log(`[${label}] Stream processing completed.`);
 }

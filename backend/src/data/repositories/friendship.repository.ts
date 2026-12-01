@@ -1,7 +1,7 @@
-import { FriendshipStatus, Prisma, User } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import { FriendshipStatus, Prisma, User } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
-type PublicUser = Omit<User, "passwordHash" | "email">;
+type PublicUser = Omit<User, 'passwordHash' | 'email'>;
 
 export interface FriendSummary {
   friendshipId: string;
@@ -51,9 +51,7 @@ export const friendshipRepository = {
     });
     return friendships.map((friendship): FriendSummary => {
       const friendProfile =
-        friendship.receiverId === userId
-          ? friendship.sender
-          : friendship.receiver;
+        friendship.receiverId === userId ? friendship.sender : friendship.receiver;
       return {
         friendshipId: friendship.id,
         friend: friendProfile,
@@ -61,24 +59,20 @@ export const friendshipRepository = {
       };
     });
   },
-  async findPendingRequests(
-    receiverId: string,
-  ): Promise<FriendRequestSummary[]> {
+  async findPendingRequests(receiverId: string): Promise<FriendRequestSummary[]> {
     const requests = await prisma.friendship.findMany({
       where: {
         receiverId,
         status: FriendshipStatus.PENDING,
       },
       include: { sender: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
     });
-    return requests.map(
-      (request): FriendRequestSummary => ({
-        friendshipId: request.id,
-        sender: request.sender,
-        sentAt: request.createdAt,
-      }),
-    );
+    return requests.map((request): FriendRequestSummary => ({
+      friendshipId: request.id,
+      sender: request.sender,
+      sentAt: request.createdAt,
+    }));
   },
   async delete(id: string) {
     return prisma.friendship.delete({

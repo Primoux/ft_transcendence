@@ -1,15 +1,14 @@
 export const SCRYFALL_BULK_TYPES = {
-  ORACLE: "oracle_cards",
-  DEFAULT: "default_cards",
-  ALL_CARDS: "all_cards",
-  UNIQUE_ARTWORK: "unique_artwork",
-  ORACLE_TAGS: "oracle_tags",
-  RULINGS: "rulings",
-  ART_TAGS: "art_tags",
+  ORACLE: 'oracle_cards',
+  DEFAULT: 'default_cards',
+  ALL_CARDS: 'all_cards',
+  UNIQUE_ARTWORK: 'unique_artwork',
+  ORACLE_TAGS: 'oracle_tags',
+  RULINGS: 'rulings',
+  ART_TAGS: 'art_tags',
 } as const;
 
-export type ScryfallBulkType =
-  (typeof SCRYFALL_BULK_TYPES)[keyof typeof SCRYFALL_BULK_TYPES];
+export type ScryfallBulkType = (typeof SCRYFALL_BULK_TYPES)[keyof typeof SCRYFALL_BULK_TYPES];
 
 export interface ScryfallOracleCard {
   oracle_id: string;
