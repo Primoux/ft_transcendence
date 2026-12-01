@@ -1,0 +1,8 @@
+# Generated / installed
+**/node_modules
+**/dist
+backend/generated
+package-lock.json
+
+# Exported from Grafana, keep them as Grafana writes them
+grafana/dashboards
