@@ -94,6 +94,7 @@ prisma: .env
 
 .PHONY: npm_install
 npm_install:
+	npm install
 	cd frontend && npm install
 	cd backend && npm install
 
