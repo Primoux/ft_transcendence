@@ -302,7 +302,10 @@ router.post("/:username/friend-request", async (req, res) => {
   }
 
   try {
-    const created = await friendshipRepository.create(req.userId, user.id);
+    const created = await friendshipRepository.create({
+      senderId: req.userId,
+      receiverId: user.id
+    });
     return res.status(201).json(friendshipStateFor(req.userId, created));
   } catch (error) {
     if (
