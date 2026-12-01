@@ -1,10 +1,7 @@
-import { Color, Rarity, type Prisma } from "../../../../generated/client.ts";
-import type {
-  ValidScryfallCardHistory,
-  ValidScryfallOracleCard,
-} from "./types.ts";
+import { Color, Rarity, type Prisma } from '../../../../generated/client.ts';
+import type { ValidScryfallCardHistory, ValidScryfallOracleCard } from './types.ts';
 
-const SUPERTYPES = new Set(["Basic", "Legendary", "Ongoing", "Snow", "World"]);
+const SUPERTYPES = new Set(['Basic', 'Legendary', 'Ongoing', 'Snow', 'World']);
 
 const COLOR_RECORD: Record<string, Color> = {
   W: Color.WHITE,
@@ -31,9 +28,7 @@ interface ParsedTypeLine {
 }
 
 export const cardMapper = {
-  toStagingOracle(
-    oracleCard: ValidScryfallOracleCard,
-  ): Prisma.StagingOracleCardCreateManyInput {
+  toStagingOracle(oracleCard: ValidScryfallOracleCard): Prisma.StagingOracleCardCreateManyInput {
     const { supertypes, types, subtypes } = parseTypeLine(oracleCard.type_line);
 
     return {
@@ -67,16 +62,16 @@ export const cardMapper = {
 };
 
 function parseTypeLine(typeLine: string): ParsedTypeLine {
-  const [rawMain, rawSub] = typeLine.split("—");
+  const [rawMain, rawSub] = typeLine.split('—');
   const mainTypesPart = rawMain?.trim();
   const subtypesPart = rawSub?.trim();
 
   const supertypes: string[] = [];
   const types: string[] = [];
-  const subtypes: string[] = subtypesPart ? subtypesPart.split(" ") : [];
+  const subtypes: string[] = subtypesPart ? subtypesPart.split(' ') : [];
 
   if (mainTypesPart) {
-    const unfilteredTypes = mainTypesPart.split(" ");
+    const unfilteredTypes = mainTypesPart.split(' ');
     for (const type of unfilteredTypes) {
       if (SUPERTYPES.has(type)) {
         supertypes.push(type);

@@ -1,5 +1,5 @@
-import type { GameMode, MagicCard, Prisma } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import type { GameMode, MagicCard, Prisma } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
 export const dailyGameRepository = {
   async create(data: Prisma.DailyGameUncheckedCreateInput) {
@@ -40,7 +40,7 @@ export const dailyGameRepository = {
   },
   async countByMode() {
     return prisma.dailyGame.groupBy({
-      by: ["mode"],
+      by: ['mode'],
       _count: true,
     });
   },

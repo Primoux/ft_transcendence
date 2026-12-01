@@ -1,14 +1,14 @@
-import { createInterface } from "node:readline";
-import { Readable } from "node:stream";
-import { stagingRepository } from "../../../data/repositories/index.ts";
-import { cardFilter } from "./card-filter.ts";
-import { cardMapper } from "./card-mapper.ts";
+import { createInterface } from 'node:readline';
+import { Readable } from 'node:stream';
+import { stagingRepository } from '../../../data/repositories/index.ts';
+import { cardFilter } from './card-filter.ts';
+import { cardMapper } from './card-mapper.ts';
 import {
   SCRYFALL_BULK_TYPES,
   ScryfallBulkType,
   ScryfallCardHistory,
   ScryfallOracleCard,
-} from "./types.ts";
+} from './types.ts';
 
 const BATCH_SIZE = 500;
 

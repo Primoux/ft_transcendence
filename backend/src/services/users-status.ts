@@ -9,7 +9,7 @@ export function addUser(userId: string, socketId: string): boolean {
   }
 
   const userSockets = onlineUsers.get(userId) ?? new Set<string>();
-  const wasOffline = userSockets.size === 0 && !(!!timer); // prevent duplicate notifications when multiple tabs && refresh
+  const wasOffline = userSockets.size === 0 && !!!timer; // prevent duplicate notifications when multiple tabs && refresh
 
   userSockets.add(socketId);
   onlineUsers.set(userId, userSockets);
@@ -20,21 +20,21 @@ export function addUser(userId: string, socketId: string): boolean {
 export function deleteUser(userId: string, socketId: string, onDisconnect: () => void) {
   const userSockets = onlineUsers.get(userId);
   if (!userSockets) {
-    return ;
+    return;
   }
 
   userSockets.delete(socketId);
   if (userSockets.size > 0) {
-    return ;
+    return;
   }
   const timeout = setTimeout(() => {
     if (pendingUsers.get(userId) !== timeout) {
-      return ;
+      return;
     }
     const cmp = onlineUsers.get(userId);
     if (cmp && cmp.size > 0) {
       pendingUsers.delete(userId);
-      return ;
+      return;
     }
     onlineUsers.delete(userId);
     pendingUsers.delete(userId);

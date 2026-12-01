@@ -1,5 +1,5 @@
-import type { Prisma } from "../../../generated/client.ts";
-import { prisma } from "../prisma.ts";
+import type { Prisma } from '../../../generated/client.ts';
+import { prisma } from '../prisma.ts';
 
 export const stagingRepository = {
   async createManyOracleCard(data: Prisma.StagingOracleCardCreateManyInput[]) {
@@ -8,9 +8,7 @@ export const stagingRepository = {
       skipDuplicates: true,
     });
   },
-  async createManyCardHistory(
-    data: Prisma.StagingCardHistoryCreateManyInput[],
-  ) {
+  async createManyCardHistory(data: Prisma.StagingCardHistoryCreateManyInput[]) {
     return prisma.stagingCardHistory.createMany({
       data,
       skipDuplicates: true,

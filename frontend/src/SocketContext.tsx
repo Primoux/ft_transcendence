@@ -1,20 +1,20 @@
 import React, { createContext, useContext } from 'react';
 
 export type SocketProviderProps = {
-	children: React.ReactNode;
+  children: React.ReactNode;
 };
 
 type SocketContextValueType = {
-	onlineFriends: Set<string>;
+  onlineFriends: Set<string>;
 };
 
 export const SocketContext = createContext<SocketContextValueType | null>(null);
 
 export function usePresence() {
-	const context = useContext(SocketContext);
+  const context = useContext(SocketContext);
 
-	if (!context) {
-		throw new Error("usePresence not inside SocketProvider tags");
-	}
-	return context;
+  if (!context) {
+    throw new Error('usePresence not inside SocketProvider tags');
+  }
+  return context;
 }

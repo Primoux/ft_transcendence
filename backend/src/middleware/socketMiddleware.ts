@@ -1,5 +1,5 @@
-import { Socket } from 'socket.io'
-import { SESSION_COOKIE, authRepository } from "../data/repositories/auth.repository.ts";
+import { Socket } from 'socket.io';
+import { SESSION_COOKIE, authRepository } from '../data/repositories/auth.repository.ts';
 import { parse } from 'cookie';
 
 /**
@@ -17,7 +17,7 @@ export async function socketMiddleware(socket: Socket, next: (error?: Error) => 
     if (!cookieHeader) {
       return next(new Error('not auth (socket)'));
     }
-    
+
     const cookies = parse(cookieHeader);
     const token = cookies[SESSION_COOKIE];
     if (!token) {
@@ -26,7 +26,7 @@ export async function socketMiddleware(socket: Socket, next: (error?: Error) => 
 
     const session = await authRepository.validateSession(token);
     if (!session) {
-      return next(new Error("Invalid or expired session (socket)"));
+      return next(new Error('Invalid or expired session (socket)'));
     }
 
     socket.data.userId = session.userId;
