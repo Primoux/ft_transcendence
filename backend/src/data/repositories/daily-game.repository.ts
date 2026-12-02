@@ -8,7 +8,7 @@ export const dailyGameRepository = {
   async findByDateAndMode(date: Date, mode: GameMode) {
     return prisma.dailyGame.findUnique({
       where: {
-        date_mode: {
+        mode_date: {
           date,
           mode,
         },
@@ -25,7 +25,7 @@ export const dailyGameRepository = {
   async findOrCreate(targetCardId: string, date: Date, mode: GameMode) {
     return prisma.dailyGame.upsert({
       where: {
-        date_mode: {
+        mode_date: {
           date,
           mode,
         },
