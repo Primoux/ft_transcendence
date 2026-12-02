@@ -72,13 +72,21 @@ export function ExportDataForm() {
   }
 
   return (
-    <div className="border-1 p-3 m-3 flex flex-col gap-2">
-      <p>Download a copy of the personal data we hold about you, as a JSON file.</p>
-      {step === 'idle' ? (
-        <button type="button" className="btn btn-sm" onClick={handleStart}>
-          Download my data
-        </button>
-      ) : (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold">Your data</h3>
+          <p className="text-sm opacity-70">
+            Download a copy of the personal data we hold about you, as a JSON file.
+          </p>
+        </div>
+        {step === 'idle' && (
+          <button type="button" className="btn btn-sm btn-outline shrink-0" onClick={handleStart}>
+            Download
+          </button>
+        )}
+      </div>
+      {step === 'confirm' && (
         <>
           <p>We emailed you a code. Enter it to download your data.</p>
           <CodeForm onSubmit={confirm} onResend={requestCode} submitLabel="Download" />

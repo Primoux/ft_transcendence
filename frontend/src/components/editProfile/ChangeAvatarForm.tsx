@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { User } from '../../types/user';
 import { useAuth } from '../../useAuth';
 import { Avatar } from '../Avatar';
+import FormError from '../auth/FormError';
 
 const MAX_BYTES = 2 * 1024 * 1024; // same limit as the backend; checked here only to fail fast
 
@@ -35,20 +36,29 @@ export function ChangeAvatarForm({ user }: { user: User }) {
   }
 
   return (
-    <div className="border-1 p-3 m-3 flex flex-col items-center gap-2">
-      <Avatar user={user} />
-      {/* A <label> wrapping a hidden input: clicking the "button" opens the file picker. */}
-      <label className={`btn btn-sm ${loading ? 'btn-disabled' : ''}`}>
-        {loading ? 'Uploading…' : 'Change avatar'}
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="hidden"
-          onChange={handleChange}
-          disabled={loading}
-        />
-      </label>
-      {message && <p role="alert">{message}</p>}
+    <div className="flex items-center gap-5">
+      <Avatar
+        user={user}
+        className="h-20 w-20 ring-2 ring-primary ring-offset-2 ring-offset-base-100"
+      />
+      <div className="flex flex-col gap-2">
+        <div>
+          <h3 className="font-semibold">Avatar</h3>
+          <p className="text-sm opacity-70">PNG, JPEG or WebP, 2 MB max.</p>
+        </div>
+        {/* A <label> wrapping a hidden input: clicking the "button" opens the file picker. */}
+        <label className={`btn btn-sm btn-outline w-fit ${loading ? 'btn-disabled' : ''}`}>
+          {loading ? 'Uploading…' : 'Change avatar'}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={handleChange}
+            disabled={loading}
+          />
+        </label>
+        <FormError message={message} />
+      </div>
     </div>
   );
 }

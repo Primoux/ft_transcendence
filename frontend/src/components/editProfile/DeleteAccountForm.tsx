@@ -58,13 +58,19 @@ export function DeleteAccountForm({ user }: DeleteAccountFormProps) {
   }
 
   return (
-    <div className="border-1 p-3 m-3 flex flex-col gap-2">
-      <p>Delete your account and everything linked to it.</p>
-      {step === 'idle' ? (
-        <button type="button" className="btn btn-error btn-sm" onClick={handleStart}>
-          Delete my account
-        </button>
-      ) : (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold">Delete account</h3>
+          <p className="text-sm opacity-70">Your account and everything linked to it.</p>
+        </div>
+        {step === 'idle' && (
+          <button type="button" className="btn btn-error btn-sm shrink-0" onClick={handleStart}>
+            Delete
+          </button>
+        )}
+      </div>
+      {step === 'confirm' && (
         <>
           <p>
             We emailed you a code. Enter it to <strong>permanently</strong> delete your account.
