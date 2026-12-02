@@ -111,10 +111,15 @@ export const userRepository = {
   },
 
   async findMe(userId: string) {
-    return prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { id: userId },
-      omit: { email: false },
+      omit: { email: false, passwordHash: false },
     });
+    if (!user) return null;
+    // The hash never leaves the backend: the frontend only needs to know whether there is one
+    // (accounts created with Discord have none until they set a password).
+    const { passwordHash, ...me } = user;
+    return { ...me, hasPassword: passwordHash !== null };
   },
 
   async confirmEmail(userId: string, email: string) {
