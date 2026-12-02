@@ -7,8 +7,8 @@ type TogglePrivateProfileProps = {
 export function TogglePrivateProfile({ user }: TogglePrivateProfileProps) {
   const auth = useAuth();
 
-  async function handleSubmitPrivateProfile(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
+  // No <form> anymore: the switch itself calls this when clicked.
+  async function handleToggle() {
     try {
       const response = await fetch(`/api/users/me/privateProfile`, {
         method: 'PATCH',
@@ -22,11 +22,20 @@ export function TogglePrivateProfile({ user }: TogglePrivateProfileProps) {
   }
 
   return (
-    <>
-      <form className="border-1 p-3 m-3" onSubmit={handleSubmitPrivateProfile}>
-        <p>Your profile stats are currently {user.privateProfile ? 'private' : 'public'}.</p>
-        <button className="button">Toggle</button>
-      </form>
-    </>
+    <label className="flex items-center justify-between gap-4 cursor-pointer">
+      <div>
+        <h3 className="font-semibold">Private profile</h3>
+        <p className="text-sm opacity-70">
+          Your stats are currently <strong>{user.privateProfile ? 'private' : 'public'}</strong>.
+        </p>
+      </div>
+      {/* checked comes from the user, not local state: it flips once the backend agreed */}
+      <input
+        type="checkbox"
+        className="toggle toggle-primary"
+        checked={user.privateProfile}
+        onChange={handleToggle}
+      />
+    </label>
   );
 }
