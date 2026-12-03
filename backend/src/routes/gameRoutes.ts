@@ -4,8 +4,8 @@ import {
   DailyGame,
   Rarity as DatabaseRarity,
   GameMode,
-  GameStatus,
   GameSession,
+  GameStatus,
   MagicCard,
   Prisma,
 } from '../../generated/client.ts';
@@ -15,6 +15,7 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
+import { leaderboardService } from '../services/leaderboard.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -134,6 +135,20 @@ router.post('/guess', async (req: Request, res: Response) => {
     }
   }
   return res.status(200).json({ result: result });
+});
+
+router.get('/classic/leaderboard', async (req: Request, res: Response) => {
+  if (!req.userId) {
+    return res.status(401).json({ err: 'no user logged' });
+  }
+
+  const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
+    req.userId,
+    new Date(),
+    GameMode.CLASSIC,
+  );
+
+  return res.status(200).json({ leaderboard });
 });
 
 // router.post("/classic/session", async (req: Request, res: Response) => {

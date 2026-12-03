@@ -59,6 +59,21 @@ export const friendshipRepository = {
       };
     });
   },
+  async findFriendIds(userId: string): Promise<string[]> {
+    const friendships = await prisma.friendship.findMany({
+      where: {
+        OR: [{ senderId: userId }, { receiverId: userId }],
+        status: FriendshipStatus.ACCEPTED,
+      },
+      select: {
+        senderId: true,
+        receiverId: true,
+      },
+    });
+    return friendships.map((friendship) => {
+      return friendship.receiverId === userId ? friendship.senderId : friendship.receiverId;
+    });
+  },
   async findPendingRequests(receiverId: string): Promise<FriendRequestSummary[]> {
     const requests = await prisma.friendship.findMany({
       where: {
