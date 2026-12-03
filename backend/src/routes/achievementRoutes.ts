@@ -25,6 +25,9 @@ router.get('/achievements/guess', async (req: Request, res: Response) => {
         return res.status(500).json({ err: 'guess achievement is not properly setup' });
       }
       if (elt.targetValue <= nbGuesses) {
+        if (req.userId === undefined || !req.userId) {
+          return res.status(401).json({ err: 'no user logged' });
+        }
         let unlocked: UserAchievement = await achievementRepository.unlockForUser(
           req.userId,
           elt.id,
@@ -55,6 +58,9 @@ router.get('/achievements/win', async (req: Request, res: Response) => {
         return res.status(500).json({ err: 'guess achievement is not properly setup' });
       }
       if (elt.targetValue <= nbWins) {
+        if (req.userId === undefined || !req.userId) {
+          return res.status(401).json({ err: 'no user logged' });
+        }
         let unlocked: UserAchievement = await achievementRepository.unlockForUser(
           req.userId,
           elt.id,
