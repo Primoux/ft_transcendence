@@ -4,12 +4,15 @@ import {
   friendshipRepository,
   gameSessionRepository,
 } from '../data/repositories/index.ts';
+import { normalizeToUtcDay } from '../utils/date.ts';
 
 export const leaderboardService = {
   async getDailyFriendsLeaderboard(userId: string, date: Date, mode: GameMode) {
+    const normalizedDate = normalizeToUtcDay(date);
+
     const [friendIds, dailyGame] = await Promise.all([
       friendshipRepository.findFriendIds(userId),
-      dailyGameRepository.findByDateAndMode(date, mode),
+      dailyGameRepository.findByDateAndMode(normalizedDate, mode),
     ]);
     if (!dailyGame) return [];
 
