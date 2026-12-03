@@ -30,7 +30,6 @@ import { emailNotice, sendMail } from '../services/mailer.ts';
 
 const router = express.Router();
 
-
 //TODO: put this to the /services folder also add total guess count
 async function getStatData(userId: string) {
   const wonSession = await gameSessionRepository.findWonSessionsSummary(userId);
