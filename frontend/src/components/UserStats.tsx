@@ -6,21 +6,29 @@ type userStatProps = { username: string };
 function UserStats({ username }: userStatProps) {
   const stats = useUserStats(username);
 
-  if (stats.status === 'private') return <h2>This user has made their stats private.</h2>;
+  if (stats.status === 'private')
+    return <p className="text-sm text-base-content/70">This user has made their stats private.</p>;
   if (stats.status === 'loading') return <Spinner />;
-  if (stats.status === 'error') return <h2> Error while fetching user's stats</h2>;
+  if (stats.status === 'error')
+    return <p className="text-error text-sm">Error while fetching user's stats.</p>;
 
   return (
-    <>
-      <h2>Game stats</h2>
-      <ul>
-        <li>games won: {stats.wonSessionsCount} </li>
-        <li>
-          Average # of guesses :{' '}
-          {stats.avgGuessCount === null ? 'no games won yet' : stats.avgGuessCount}{' '}
-        </li>
-      </ul>
-    </>
+    <section className="flex flex-col gap-3">
+      <h2 className="font-beleren text-lg">Game stats</h2>
+      <div className="stats stats-horizontal bg-base-200 w-full">
+        <div className="stat">
+          <div className="stat-title">Games won</div>
+          <div className="stat-value text-2xl">{stats.wonSessionsCount}</div>
+        </div>
+        <div className="stat">
+          <div className="stat-title">Avg. guesses</div>
+          <div className="stat-value text-2xl">
+            {stats.avgGuessCount === null ? '—' : stats.avgGuessCount.toFixed(1)}
+          </div>
+          {stats.avgGuessCount === null ? <div className="stat-desc">no games won yet</div> : null}
+        </div>
+      </div>
+    </section>
   );
 }
 
