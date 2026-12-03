@@ -22,23 +22,22 @@ export function statusSocketHandlers(io: Server) {
 
       socket.on('disconnect', () => {
         deleteUser(userId, socket.id, async () => {
-          const friends = await friendshipRepository.findFriends(userId);
-          for (const friend of friends) {
-            io.to(`user:${friend.friend.id}`).emit('friend:offline', { userId });
+          const friendIds = await friendshipRepository.findFriendIds(userId);
+          for (const friendId of friendIds) {
+            io.to(`user:${friendId}`).emit('friend:offline', { userId });
           }
         });
       });
 
-      const friends = await friendshipRepository.findFriends(userId);
-      const friendsIds = friends.map(({ friend }) => friend.id);
+      const friendIds = await friendshipRepository.findFriendIds(userId);
 
       if (socket.connected) {
-        socket.emit('presence:sync', friendsIds.filter(isUserOnline));
+        socket.emit('presence:sync', friendIds.filter(isUserOnline));
       }
 
       if (changedStatus) {
-        for (const friend of friendsIds) {
-          io.to(`user:${friend}`).emit('friend:online', user);
+        for (const friendId of friendIds) {
+          io.to(`user:${friendId}`).emit('friend:online', user);
         }
       }
     } catch (error) {
