@@ -26,12 +26,7 @@ export async function getGuessEntities(): Promise<CardSearchCache> {
     history: game_info.guessResultList,
   };
 
-  // await db.table("cards").bulkPut(guesses.cards);
-  console.log('Cards received:', guesses.cards.length);
-
   await db.table('cards').bulkPut(guesses.cards);
-
-  console.log('Cards stored:', await db.table('cards').count());
 
   return guesses;
 }

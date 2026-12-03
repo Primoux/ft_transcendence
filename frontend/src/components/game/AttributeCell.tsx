@@ -19,7 +19,6 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
     !isNaN(Number(value2)) &&
     value3 === undefined
   ) {
-    console.log('lol');
     value = Number(value) + 1;
     value2 = Number(value2) - 1;
     if (value === value2) {

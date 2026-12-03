@@ -13,7 +13,7 @@ import Spinner from '../components/Spinner.tsx';
 import GuessInput from '../components/game/GuessInput.tsx';
 import AttributeCell from '../components/game/AttributeCell.tsx';
 import { getGuessEntities } from '../cardSearchCache.ts';
-import { getSummaryEntity, defaultSummary } from '../summaryCache.ts';
+import { getSummaryEntity, setSummaryEntity, defaultSummary } from '../summaryCache.ts';
 
 function DlePage() {
   const [input, setInput] = useState('');
@@ -67,6 +67,10 @@ function DlePage() {
     }
     initialize();
   }, []);
+
+  useEffect(() => {
+    setSummaryEntity(summary);
+  }, [summary]);
 
   useEffect(() => {
     if (!guesses.some((guess: GuessResult) => guess.win)) {
@@ -127,7 +131,7 @@ function DlePage() {
   }
 
   function isDefaultSummary(summary: SummaryEntity): boolean {
-    if (summary === defaultSummary) {
+    if (JSON.stringify(summary) === JSON.stringify(defaultSummary)) {
       return true;
     }
     return false;
