@@ -25,6 +25,7 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { guessSchema } from '../utils/validation/zodSchema.ts';
+import { normalizeToUtcDay } from '../utils/date.ts';
 
 const router = express.Router();
 
@@ -39,7 +40,8 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   res.status(200);
   try {
     var cardPool: MagicCard[] = await cardRepository.findAllPlayable();
-    const today: Date = new Date();
+    const today: Date = normalizeToUtcDay(new Date());
+
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
       req.userId,
       today,
@@ -92,7 +94,7 @@ router.post('/guess', async (req: Request, res: Response) => {
     return res.status(404).json({ err: parsedInput.error.issues });
   }
   try {
-    const today: Date = new Date();
+    const today: Date = normalizeToUtcDay(new Date());
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
       req.userId,
       today,
