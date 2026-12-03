@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Avatar } from '../Avatar';
 import { usePresence } from '../../SocketContext';
+import FriendStats from './FriendStats';
 
 export type Friend = {
   id: string;
@@ -25,12 +26,17 @@ function FriendList({ friends }: { friends: Friend[] }) {
               return (
                 <li key={friend.id} className="list-row items-center">
                   <Avatar user={friend} className="h-8 w-8" presence={presence} />
-                  <Link
-                    to={`/users/${encodeURIComponent(friend.username)}`}
-                    className="link link-hover"
-                  >
-                    {friend.username}
-                  </Link>
+                  <div className="flex flex-col">
+                    <Link
+                      to={`/users/${encodeURIComponent(friend.username)}`}
+                      className="link link-hover"
+                    >
+                      {friend.username}
+                    </Link>
+                    <div className="text-xs text-base-content/60">
+                      <FriendStats username={friend.username} />
+                    </div>
+                  </div>
                 </li>
               );
             })}
