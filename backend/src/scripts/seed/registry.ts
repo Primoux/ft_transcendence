@@ -6,6 +6,7 @@ import {
   userRepository,
 } from '../../data/repositories/index.ts';
 import { Rarity, Color, Category } from '../../../generated/client.ts';
+import { SpecialAchievementId } from '../../types/achievement.ts';
 
 export const registry = {
   // The password is generated here and only ever shown once, in the logs of the first startup:
@@ -85,7 +86,7 @@ export const registry = {
         icon: 'path',
       },
       {
-        id: 'first_try',
+        id: SpecialAchievementId.FIRST_TRY,
         category: Category.OTHER,
         targetValue: null,
         title: 'Oracle',
