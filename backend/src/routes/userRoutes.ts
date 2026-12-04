@@ -12,6 +12,7 @@ import {
   gameSessionRepository,
   authRepository,
   friendshipRepository,
+  achievementRepository,
 } from '../data/repositories/index.ts';
 import { avatarUpload } from '../middleware/uploadMiddleware.ts';
 import {
@@ -29,6 +30,7 @@ import { emailNotice, sendMail } from '../services/mailer.ts';
 
 const router = express.Router();
 
+//TODO: put this to the /services folder also add total guess count
 async function getStatData(userId: string) {
   const wonSession = await gameSessionRepository.findWonSessionsSummary(userId);
   const wonSessionsCount = wonSession.length;
@@ -235,6 +237,30 @@ router.get('/:username/stats', async (req, res) => {
   const userStats = await getStatData(user.id);
 
   return res.json(userStats);
+});
+
+/**
+ * @returns every achievement, each with the date this user unlocked it (null while still locked)
+ */
+router.get('/:username/achievements', async (req, res) => {
+  const user = await userRepository.findByUsername(req.params.username);
+
+  if (user === null) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+  if (user.id !== req.userId && user.privateProfile) {
+    return res.status(403).json({ error: "This user's profile is private." });
+  }
+
+  const all = await achievementRepository.findAll();
+  const unlocked = await achievementRepository.findAchievementsByUserId(user.id);
+
+  const achievements = all.map((achievement) => {
+    const match = unlocked.find((entry) => entry.achievementId === achievement.id);
+    return { ...achievement, unlockedAt: match ? match.unlockedAt : null };
+  });
+
+  return res.json(achievements);
 });
 
 router.patch('/me/avatar', avatarUpload, async (req, res) => {

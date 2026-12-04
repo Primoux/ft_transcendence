@@ -5,7 +5,8 @@ import {
   cardRepository,
   userRepository,
 } from '../../data/repositories/index.ts';
-import { Rarity, Color } from '../../../generated/client.ts';
+import { Rarity, Color, Category } from '../../../generated/client.ts';
+import { SpecialAchievementId } from '../../types/achievement.ts';
 
 export const registry = {
   // The password is generated here and only ever shown once, in the logs of the first startup:
@@ -62,8 +63,114 @@ export const registry = {
     const achievements = [
       {
         id: 'first_win',
+        category: Category.WIN,
+        targetValue: 1,
         title: 'First win',
         description: 'Win your first game',
+        icon: 'path',
+      },
+      {
+        id: '5_wins',
+        category: Category.WIN,
+        targetValue: 5,
+        title: 'Regular',
+        description: 'Win 5 games',
+        icon: 'path',
+      },
+      {
+        id: '10_wins',
+        category: Category.WIN,
+        targetValue: 10,
+        title: 'Spellslinger',
+        description: 'Win 10 games',
+        icon: 'path',
+      },
+      {
+        id: '25_wins',
+        category: Category.WIN,
+        targetValue: 25,
+        title: 'Planeswalker',
+        description: 'Win 25 games',
+        icon: 'path',
+      },
+      {
+        id: '50_wins',
+        category: Category.WIN,
+        targetValue: 50,
+        title: 'Archmage',
+        description: 'Win 50 games',
+        icon: 'path',
+      },
+      {
+        id: '100_wins',
+        category: Category.WIN,
+        targetValue: 100,
+        title: 'Legend',
+        description: 'Win 100 games',
+        icon: 'path',
+      },
+      {
+        id: '250_wins',
+        category: Category.WIN,
+        targetValue: 250,
+        title: 'Mythic',
+        description: 'Win 250 games',
+        icon: 'path',
+      },
+      {
+        id: SpecialAchievementId.FIRST_TRY,
+        category: Category.OTHER,
+        targetValue: null,
+        title: 'Oracle',
+        description: 'Find the card on your first guess',
+        icon: 'path',
+      },
+      {
+        id: '10_guesses',
+        category: Category.GUESS,
+        targetValue: 10,
+        title: 'Apprentice',
+        description: 'Make 10 guesses',
+        icon: 'path',
+      },
+      {
+        id: '50_guesses',
+        category: Category.GUESS,
+        targetValue: 50,
+        title: 'Scholar',
+        description: 'Make 50 guesses',
+        icon: 'path',
+      },
+      {
+        id: '100_guesses',
+        category: Category.GUESS,
+        targetValue: 100,
+        title: 'Card collector',
+        description: 'Make 100 guesses',
+        icon: 'path',
+      },
+      {
+        id: '250_guesses',
+        category: Category.GUESS,
+        targetValue: 250,
+        title: 'Librarian',
+        description: 'Make 250 guesses',
+        icon: 'path',
+      },
+      {
+        id: '500_guesses',
+        category: Category.GUESS,
+        targetValue: 500,
+        title: 'Archivist',
+        description: 'Make 500 guesses',
+        icon: 'path',
+      },
+      {
+        id: '1000_guesses',
+        category: Category.GUESS,
+        targetValue: 1000,
+        title: 'Vault keeper',
+        description: 'Make 1000 guesses',
         icon: 'path',
       },
     ];

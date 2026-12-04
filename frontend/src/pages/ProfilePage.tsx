@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import UserStats from '../components/UserStats.tsx';
+import Achievements from '../components/Achievements.tsx';
 import { ProfileDetails } from '../components/profile/ProfileDetails.tsx';
 import { useUser } from '../components/hooks/useUser.tsx';
 import { useAuth } from '../useAuth.ts';
@@ -33,6 +34,7 @@ function ProfilePage() {
         <div className="card-body gap-4">
           <ProfileDetails userToView={user.user} />
           <UserStats username={user.user.username} />
+          <Achievements username={user.user.username} />
           {!isOwnProfile ? null : (
             <Link to="/editProfile" className="btn btn-primary btn-sm self-start">
               Edit profile
