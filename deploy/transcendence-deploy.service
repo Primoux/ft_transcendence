@@ -7,4 +7,4 @@ After=network-online.target docker.service
 Type=oneshot
 # Edit both: the user owning the clone (must be in the docker group) and the clone's path.
 User=CHANGEME
-ExecStart=/home/CHANGEME/ft_transcendence/deploy/poll.sh
+ExecStart=CHANGEME
