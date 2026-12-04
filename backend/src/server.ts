@@ -3,7 +3,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 
 import gameRoutes from './routes/gameRoutes.ts';
-import achievementRoutes from './routes/gameRoutes.ts';
+import achievementRoutes from './routes/achievementRoutes.ts';
 import authRoutes from './routes/authRoutes.ts';
 import oauthRoutes from './routes/oauthRoutes.ts';
 import userRoutes from './routes/userRoutes.ts';

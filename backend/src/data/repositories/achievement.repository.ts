@@ -16,11 +16,15 @@ export const achievementRepository = {
     });
   },
   async unlockForUser(userId: string, achievementId: string): Promise<UserAchievement> {
-    return prisma.userAchievement.create({
-      data: {
-        userId,
-        achievementId,
+    return prisma.userAchievement.upsert({
+      where: {
+        userId_achievementId: {
+          userId,
+          achievementId,
+        },
       },
+      update: {},
+      create: { userId, achievementId },
     });
   },
   async hasUserUnlocked(userId: string, achievementId: string) {
