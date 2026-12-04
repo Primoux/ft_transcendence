@@ -13,6 +13,8 @@ import Spinner from '../components/Spinner.tsx';
 import GuessInput from '../components/game/GuessInput.tsx';
 import AttributeCell from '../components/game/AttributeCell.tsx';
 import { getGuessEntities } from '../cardSearchCache.ts';
+import { toast } from 'sonner';
+import type { Achievement } from '../types/achievement.ts';
 
 function DlePage() {
   const [input, setInput] = useState('');
@@ -116,6 +118,20 @@ function DlePage() {
       if (!res_achi_guess.ok) {
         console.warn('Error fetchin /api/achievements/guess: ', res_achi_guess.status);
         // return; //? achievement not necessary for the game
+      } else {
+        const achi_guess: Achievement[] = await res_achi_guess.json();
+        if (achi_guess.length > 0) {
+          achi_guess.forEach((achievement: Achievement) => {
+            toast.info(
+              <div className="flex items-center gap-1">
+                <img className="w-6 h-6" src={achievement.icon} alt="" />
+                <div>Unlocked </div>
+                <div className="font-bold">{achievement.title}</div>
+                <div>!</div>
+              </div>,
+            );
+          });
+        }
       }
 
       if (result.result.win) {
@@ -124,6 +140,20 @@ function DlePage() {
         });
         if (!res_achi_win.ok) {
           console.warn('Error fetchin /api/achievements/win: ', res_achi_win.status);
+        } else {
+          const achi_win: Achievement[] = await res_achi_win.json();
+          if (achi_win.length > 0) {
+            achi_win.forEach((achievement: Achievement) => {
+              toast.info(
+                <div className="flex items-center gap-1">
+                  <img className="w-6 h-6" src={achievement.icon} alt="" />
+                  <div>Unlocked </div>
+                  <div className="font-bold">{achievement.title}</div>
+                  <div>!</div>
+                </div>,
+              );
+            });
+          }
         }
         if (guesses.length === 0) {
           const res_achi_first_try = await fetch(`/api/achievements/first-try`, {
@@ -131,6 +161,18 @@ function DlePage() {
           });
           if (!res_achi_first_try.ok) {
             console.warn('Error fetchin /api/achievements/first-try: ', res_achi_first_try.status);
+          } else {
+            const achi_first_try: Achievement = await res_achi_first_try.json();
+            if (achi_first_try && achi_first_try.title) {
+              toast.info(
+                <div className="flex items-center gap-1">
+                  <img className="w-6 h-6" src={achi_first_try.icon} alt="" />
+                  <div>
+                    Unlocked <strong>{achi_first_try.title}</strong>!
+                  </div>
+                </div>,
+              );
+            }
           }
         }
       }
