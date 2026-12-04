@@ -3,6 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [main, dev]
+  # The merged commit is tested too: the server only deploys a dev commit whose run passed (see deploy/).
+  push:
+    branches: [dev]
 
 permissions:
   contents: read

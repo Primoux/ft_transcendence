@@ -28,6 +28,10 @@ fi
     echo "EXPORTER_PASSWORD=`openssl rand -hex 32`" >> .env
     echo "CODE_HMAC_KEY=`openssl rand -hex 32`" >> .env
 
+    # The public address of the site, e.g. https://example.com on a server. Empty: https://localhost:8443.
+    # Ignored in dev, where compose.dev.yml sets its own.
+    echo "FRONTEND_URL=" >> .env
+
     echo "MAIL_FROM=noreply@magic-dle.com" >> .env
     echo "SMTP_HOST=" >> .env
     echo "SMTP_PORT=" >> .env
