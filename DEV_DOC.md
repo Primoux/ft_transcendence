@@ -97,7 +97,7 @@ The server runs the latest `dev`: every commit merged into `dev` that passes CI 
 
 + CI (`.github/workflows/ci.yml`) also runs on every push to `dev`, so each merge commit gets its own run, smoke test included.
 + On the server, a systemd timer runs `deploy/poll.sh` every 2 minutes. It asks GitHub's public API for the newest `dev` commit whose CI run passed. If it's ahead of the commit checked out, the script checks it out, runs `make prod` and waits for `/api/health`.
-+ GitHub never connects to the server: there is no open port, and no secret is stored in GitHub. The site is exposed through a Cloudflare Tunnel.
++ GitHub never connects to the server: there is no open port, and no secret is stored in GitHub. Visitors reach the site through a reverse proxy in front of the server.
 + The script never goes back to an older commit, and refuses to deploy if tracked files were edited on the server.
 
 ### Setting up a new server
@@ -113,7 +113,19 @@ Requirements: Linux with systemd, Docker with the compose plugin, `git`, `make`,
     ```
 2. Make sure that user can run Docker: `sudo usermod -aG docker "$USER"`, then log out and back in.
 3. Run `./deploy/install.sh` as that user, not root: it asks for `sudo` when needed. The first run creates `.env` and lists the values to fill in (`FRONTEND_URL`, `SMTP_*`, `DISCORD_*`, see [Secrets handling](#secrets-handling)). Fill them in and run it again.
-4. Point the Cloudflare Tunnel at `https://localhost:8443`. The certificate is self-signed: enable `No TLS Verify` in the tunnel's origin settings.
+4. Point your reverse proxy (Traefik, a Cloudflare Tunnel...) at `https://<server>:8443`. The app only speaks HTTPS on that port: a proxy that forwards plain HTTP gets `400 The plain HTTP request was sent to HTTPS port`. The certificate is self-signed, so the proxy must skip its verification. With Traefik's file provider, for example:
+    ```yaml
+    http:
+      serversTransports:
+        selfsigned:
+          insecureSkipVerify: true
+      services:
+        magicdle:
+          loadBalancer:
+            servers:
+              - url: https://<server>:8443
+            serversTransport: selfsigned
+    ```
 
 On its second run, the script starts the app with `make prod`, waits for it to be healthy, and installs the `transcendence-deploy` timer. Running it again is safe: it keeps `.env` and reinstalls the timer.
 
@@ -122,6 +134,8 @@ The Owner account's password is printed in the backend logs on first startup: `d
 ### Day to day
 
 + Deploy logs: `journalctl -u transcendence-deploy -f`. Result of the last run: `systemctl status transcendence-deploy`.
++ Deploy history: `journalctl -u transcendence-deploy | grep Deploy`. Runs with nothing new to deploy print nothing.
++ Discord notifications: each deploy, each failed deploy, and a deploy blocked by modified files (once per commit) post a message to `DEPLOY_WEBHOOK_URL` from the server's `.env`. Empty, they go to `DISCORD_WEBHOOK_URL` (the alerts channel, see [Discord webhook](#discord-webhook)). Both empty: no messages. Read on every run, so no restart is needed after editing it.
 + Check for a new commit now instead of waiting: `sudo systemctl start transcendence-deploy`.
 + A failed deploy isn't retried: the next commit that passes CI deploys again, or run the line above once fixed.
 + To roll back, revert the commit on `dev` with a PR: the revert deploys like any other commit.

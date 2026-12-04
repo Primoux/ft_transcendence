@@ -47,6 +47,8 @@ fi
     echo "DISCORD_REDIRECT_URI=CHANGEME" >> .env
     # Left empty on purpose: compose.yml then falls back to a placeholder URL for Grafana alerts.
     echo "DISCORD_WEBHOOK_URL=" >> .env
+    # Read by deploy/poll.sh on the server. Empty: deploy messages go to DISCORD_WEBHOOK_URL, if set.
+    echo "DEPLOY_WEBHOOK_URL=" >> .env
 
     # The prod secrets live here now: readable by you only.
     chmod 600 .env
