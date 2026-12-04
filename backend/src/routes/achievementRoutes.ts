@@ -9,70 +9,69 @@ import {
 
 const router = express.Router();
 
-router.get('/achievements/guess', async (req: Request, res: Response) => {
+router.post('/achievements/guess', async (req: Request, res: Response) => {
   if (req.userId === undefined || !req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
-  res.status(200);
-  let newAchievements: { title: string; desc: string; icon: string }[] = [];
   try {
-    var nbGuesses: number = await guessRepository.countByUserId(req.userId);
-    var guessAchievements: Achievement[] = await achievementRepository.findByCategory(
-      Category.GUESS,
-    );
-    guessAchievements.forEach(async (elt) => {
-      if (elt.targetValue == null) {
-        return res.status(500).json({ err: 'guess achievement is not properly setup' });
-      }
-      if (elt.targetValue <= nbGuesses) {
-        if (req.userId === undefined || !req.userId) {
-          return res.status(401).json({ err: 'no user logged' });
-        }
-        let unlocked: UserAchievement = await achievementRepository.unlockForUser(
-          req.userId,
-          elt.id,
-        );
-        if (unlocked) {
-          res.status(201);
-          newAchievements.push({ title: elt.title, desc: elt.description, icon: elt.icon });
-        }
-      }
-    });
+    const nbGuesses: number = await guessRepository.countByUserId(req.userId);
+    const newAchievements: { title: string; desc: string; icon: string }[] = await unlockScalingAchievement(req.userId, Category.GUESS, nbGuesses);
+    return res.status(newAchievements.length === 0 ? 200 : 201).json(newAchievements);
   } catch (err) {
     return res.status(500).json({ err: 'database error' });
   }
-  return res.json(newAchievements);
 });
 
-router.get('/achievements/win', async (req: Request, res: Response) => {
+router.post('/achievements/win', async (req: Request, res: Response) => {
   if (req.userId === undefined || !req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
-  res.status(200);
-  let newAchievements: { title: string; desc: string; icon: string }[] = [];
   try {
-    var nbWins: number = await gameSessionRepository.countWinsByUserId(req.userId);
-    var winAchievements: Achievement[] = await achievementRepository.findByCategory(Category.WIN);
-    winAchievements.forEach(async (elt) => {
-      if (elt.targetValue == null) {
-        return res.status(500).json({ err: 'guess achievement is not properly setup' });
-      }
-      if (elt.targetValue <= nbWins) {
-        if (req.userId === undefined || !req.userId) {
-          return res.status(401).json({ err: 'no user logged' });
-        }
-        let unlocked: UserAchievement = await achievementRepository.unlockForUser(
-          req.userId,
-          elt.id,
-        );
-        if (unlocked) {
-          res.status(201);
-          newAchievements.push({ title: elt.title, desc: elt.description, icon: elt.icon });
-        }
-      }
-    });
+    const nbWins: number = await gameSessionRepository.countWinsByUserId(req.userId);
+    const newAchievements: { title: string; desc: string; icon: string }[] = await unlockScalingAchievement(req.userId, Category.WIN, nbWins);
+    return res.status(newAchievements.length === 0 ? 200 : 201).json(newAchievements);
+
   } catch (err) {
+    if (err)
     return res.status(500).json({ err: 'database error' });
   }
-  return res.json(newAchievements);
 });
+
+router.post('/achievement/first-try', async (req: Request, res: Response) => {
+  if (req.userId === undefined || !req.userId) {
+    return res.status(401).json({ err: 'no user logged' });
+  }
+  try {
+    const wins: number[] = await gameSessionRepository.findWonSessionsSummary(req.userId);
+    const target: Achievement = await achievementRepository.findSpecial('first_try');
+    for (const elt of wins) {
+      if (elt === 1) {
+        let unlocked: UserAchievement = await achievementRepository.unlockForUser(req.userId, target.id);
+        if (unlocked) {
+          return res.status(201).json({ title: target.title, desc: target.description, icon: target.icon });
+        }
+      }
+    }
+    return res.status(200);
+  }
+  catch (err) {
+    return res.status(500).json({ err: 'database error' });
+  }
+})
+
+const unlockScalingAchievement = async (userId: string, cat: Category, userTargetValue: number) : Promise<{ title: string, desc: string, icon: string }[]> => {
+  const targetAchievement: Achievement[] = await achievementRepository.findByCategory(cat);
+  const newAchievements: { title: string, desc: string, icon: string}[] = [];
+  for (const elt of targetAchievement) {
+    if (elt.targetValue == null) {
+      throw new Error();
+    }
+    if (elt.targetValue <= userTargetValue) {  
+      let unlocked: UserAchievement = await achievementRepository.unlockForUser(userId, elt.id);
+      if (unlocked) {
+        newAchievements.push({ title: elt.title, desc: elt.description, icon: elt.icon });
+      }
+    }
+  };
+  return (newAchievements);
+};
