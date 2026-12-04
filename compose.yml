@@ -5,6 +5,7 @@ services:
     build:
       context: ./postgres/
     image: postgres-prod
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -25,6 +26,7 @@ services:
       context: ./backend/
       target: prod
     image: backend-prod
+    restart: unless-stopped
     ports:
       - "127.0.0.1:5003:5003"
     container_name: backend
@@ -62,6 +64,7 @@ services:
       context: ./backend/
       target: prod
     image: card-ingestion
+    # No restart policy: it's a one-shot job, `unless-stopped` would rerun it after every exit.
     container_name: card-ingestion
     entrypoint: ["./ingest-entrypoint.sh"]
     command: ["node", "src/scripts/ingest/ingest-cards.js"]
@@ -78,6 +81,7 @@ services:
       args:
         VITE_BACKEND_URL: ""
     image: frontend-prod
+    restart: unless-stopped
     container_name: frontend
     # Read by frontend/default.conf.template.
     environment:
@@ -111,6 +115,7 @@ services:
       start_period: 10s
   prometheus:
     container_name: prometheus
+    restart: unless-stopped
     image: prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
@@ -128,6 +133,7 @@ services:
         condition: service_healthy
   grafana:
     container_name: grafana
+    restart: unless-stopped
     image: grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
     ports:
       - "127.0.0.1:3000:3000"
