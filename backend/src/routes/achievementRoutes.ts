@@ -6,6 +6,8 @@ import {
   guessRepository,
   gameSessionRepository,
 } from '../data/repositories/index.ts';
+import { achievementService } from '../services/achievement.ts';
+import { SpecialAchievementId } from '../types/achievement.ts';
 
 const router = express.Router();
 
@@ -43,7 +45,10 @@ router.post('/achievement/first-try', async (req: Request, res: Response) => {
   }
   try {
     const wins: number[] = await gameSessionRepository.findWonSessionsSummary(req.userId);
-    const target: Achievement = await achievementRepository.findSpecial('first_try');
+    const target: Achievement | null = await achievementService.findSpecial(SpecialAchievementId.FIRST_TRY);
+    if (!target) {
+      return res.status(404).json({ err: 'database error' });
+    }
     for (const elt of wins) {
       if (elt === 1) {
         let unlocked: UserAchievement = await achievementRepository.unlockForUser(req.userId, target.id);
