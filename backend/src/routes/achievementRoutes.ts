@@ -11,7 +11,7 @@ import { SpecialAchievementId } from '../types/achievement.ts';
 
 const router = express.Router();
 
-router.post('/achievements/guess', async (req: Request, res: Response) => {
+router.post('/guess', async (req: Request, res: Response) => {
   if (req.userId === undefined || !req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
@@ -25,7 +25,7 @@ router.post('/achievements/guess', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/achievements/win', async (req: Request, res: Response) => {
+router.post('/win', async (req: Request, res: Response) => {
   if (req.userId === undefined || !req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
@@ -39,7 +39,7 @@ router.post('/achievements/win', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/achievement/first-try', async (req: Request, res: Response) => {
+router.post('/first-try', async (req: Request, res: Response) => {
   if (req.userId === undefined || !req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
@@ -90,3 +90,5 @@ const unlockScalingAchievement = async (
   }
   return newAchievements;
 };
+
+export default router;

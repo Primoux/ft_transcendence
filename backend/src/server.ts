@@ -3,6 +3,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 
 import gameRoutes from './routes/gameRoutes.ts';
+import achievementRoutes from './routes/gameRoutes.ts';
 import authRoutes from './routes/authRoutes.ts';
 import oauthRoutes from './routes/oauthRoutes.ts';
 import userRoutes from './routes/userRoutes.ts';
@@ -62,6 +63,7 @@ app.use('/auth', confirmEmailRoutes);
 
 app.use(requireVerifiedEmail);
 app.use('/dle', gameRoutes);
+app.use('/achievements', achievementRoutes);
 app.use('/auth/2fa', twoFactorRoutes);
 app.use('/admin', adminRoutes);
 
