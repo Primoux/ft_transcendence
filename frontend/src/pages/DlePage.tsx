@@ -109,6 +109,34 @@ function DlePage() {
         return;
       }
 
+      /** achievements */
+      const res_achi_guess = await fetch(`/api/achievements/guess`, {
+        method: 'POST',
+      });
+      if (!res_achi_guess.ok) {
+        console.warn('Error fetchin /api/achievements/guess: ', res_achi_guess.status);
+        // return; //? achievement not necessary for the game
+      }
+
+      if (result.result.win) {
+        const res_achi_win = await fetch(`/api/achievements/win`, {
+          method: 'POST',
+        });
+        if (!res_achi_win.ok) {
+          console.warn('Error fetchin /api/achievements/win: ', res_achi_win.status);
+        }
+        if (guesses.length === 0) {
+          const res_achi_first_try = await fetch(`/api/achievements/first-try`, {
+            method: 'POST',
+          });
+          if (!res_achi_first_try.ok) {
+            console.warn('Error fetchin /api/achievements/first-try: ', res_achi_first_try.status);
+          }
+        }
+      }
+
+      /** end achievements */
+
       setGuesses((prev: GuessResult[]) => [...prev, result.result]);
       setSummary((guess: SummaryEntity) => updateSummary(guess, result.result));
       setRefreshKey((guess: number) => guess + 1);
