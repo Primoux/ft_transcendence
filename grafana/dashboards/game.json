@@ -596,7 +596,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_active_users",
+                        "expr": "mtgdle_online_users",
                         "instant": true,
                         "legendFormat": "",
                         "range": false
@@ -614,7 +614,7 @@
           "description": "",
           "id": 15,
           "links": [],
-          "title": "Active users (15 min)",
+          "title": "Online users",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -683,7 +683,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_active_users / clamp_min(mtgdle_users_total, 1)",
+                        "expr": "mtgdle_online_users / clamp_min(mtgdle_users_total, 1)",
                         "instant": true,
                         "legendFormat": "",
                         "range": false
@@ -701,7 +701,7 @@
           "description": "",
           "id": 16,
           "links": [],
-          "title": "Active / registered",
+          "title": "Online / registered",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1209,8 +1209,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_active_users",
-                        "legendFormat": "active users"
+                        "expr": "mtgdle_online_users",
+                        "legendFormat": "online users"
                       },
                       "version": "v0"
                     },
@@ -1225,7 +1225,7 @@
           "description": "",
           "id": 21,
           "links": [],
-          "title": "Active users",
+          "title": "Online users",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",

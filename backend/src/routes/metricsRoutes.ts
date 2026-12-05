@@ -9,12 +9,10 @@ import {
   scryfallSyncRepository,
   dailyGameRepository,
 } from '../data/repositories/index.ts';
+import { getOnlineUsers } from '../services/users-status.ts';
 
 const router = express.Router();
 collectDefaultMetrics(); // collect default metrics like process_cpu_user_seconds_total, process_resident_memory_bytes, etc.
-
-const ACTIVE_WINDOW = 15 * 60 * 1000; // 15 minutes in milliseconds
-export const lastSeen = new Map<string, number>(); // userId -> last seen timestamp
 
 // a failing query must not break the whole /metrics endpoint
 async function safe(fn: () => Promise<void>) {
@@ -95,15 +93,12 @@ new Gauge({
   },
 });
 
+// read from the presence sockets, so it is exact and instant
 new Gauge({
-  name: 'mtgdle_active_users',
-  help: 'Users seen in the last 15 minutes',
+  name: 'mtgdle_online_users',
+  help: 'Users with at least one open socket',
   collect() {
-    const limit = Date.now() - ACTIVE_WINDOW;
-    for (const [userId, time] of lastSeen) {
-      if (time < limit) lastSeen.delete(userId);
-    }
-    this.set(lastSeen.size);
+    this.set(getOnlineUsers().length);
   },
 });
 
