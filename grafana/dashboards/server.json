@@ -442,6 +442,7 @@
       "id": 2,
       "type": "timeseries",
       "title": "Requests per second by status",
+      "description": "HTTP requests per second, grouped by status class (2xx, 3xx, 4xx, 5xx).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -458,9 +459,9 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status) (rate(http_requests_total[1m]))",
+          "expr": "sum by (class) (label_replace(rate(http_requests_total{job=\"$job\"}[1m]), \"class\", \"$1\", \"status\", \"(\\\\d)..\"))",
           "refId": "A",
-          "legendFormat": "{{status}}"
+          "legendFormat": "{{class}}xx"
         }
       ],
       "fieldConfig": {
@@ -470,12 +471,74 @@
             "lineWidth": 2,
             "fillOpacity": 15,
             "showPoints": "never",
+            "axisSoftMin": 0,
             "stacking": {
-              "mode": "normal"
+              "mode": "none"
             }
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -492,6 +555,7 @@
       "id": 3,
       "type": "timeseries",
       "title": "Latency p50 / p95 / p99",
+      "description": "Response time percentiles over 5 minutes. The OAuth routes (/auth/discord, /auth/discord/callback) are excluded: they wait on Discord's API.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -508,7 +572,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"$job\",route!~\"/auth/discord.*\"}[5m])))",
           "refId": "A",
           "legendFormat": "p50"
         },
@@ -517,7 +581,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"$job\",route!~\"/auth/discord.*\"}[5m])))",
           "refId": "B",
           "legendFormat": "p95"
         },
@@ -526,7 +590,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"$job\",route!~\"/auth/discord.*\"}[5m])))",
           "refId": "C",
           "legendFormat": "p99"
         }
@@ -538,6 +602,7 @@
             "lineWidth": 2,
             "fillOpacity": 15,
             "showPoints": "never",
+            "axisSoftMin": 0,
             "stacking": {
               "mode": "none"
             }
@@ -558,16 +623,17 @@
     },
     {
       "id": 5,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Slowest routes (p95)",
+      "description": "The 5 routes with the highest 95th percentile response time over the selected time range, slowest first.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
+        "w": 24,
+        "x": 0,
         "y": 14
       },
       "targets": [
@@ -576,33 +642,55 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(5, histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m]))))",
+          "expr": "sort_desc(topk(5, histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket{job=\"$job\"}[$__range])))))",
           "refId": "A",
-          "legendFormat": "{{route}}"
+          "legendFormat": "{{route}}",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 15,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "none"
-            }
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         }
       }
     },
