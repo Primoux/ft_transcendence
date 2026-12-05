@@ -28,6 +28,10 @@ fi
     echo "EXPORTER_PASSWORD=`openssl rand -hex 32`" >> .env
     echo "CODE_HMAC_KEY=`openssl rand -hex 32`" >> .env
 
+    # The public address of the site, e.g. https://example.com on a server. Empty: https://localhost:8443.
+    # Ignored in dev, where compose.dev.yml sets its own.
+    echo "FRONTEND_URL=" >> .env
+
     echo "MAIL_FROM=noreply@magic-dle.com" >> .env
     echo "SMTP_HOST=" >> .env
     echo "SMTP_PORT=" >> .env
@@ -43,6 +47,8 @@ fi
     echo "DISCORD_REDIRECT_URI=CHANGEME" >> .env
     # Left empty on purpose: compose.yml then falls back to a placeholder URL for Grafana alerts.
     echo "DISCORD_WEBHOOK_URL=" >> .env
+    # Read by deploy/poll.sh on the server. Empty: deploy messages go to DISCORD_WEBHOOK_URL, if set.
+    echo "DEPLOY_WEBHOOK_URL=" >> .env
 
     # The prod secrets live here now: readable by you only.
     chmod 600 .env

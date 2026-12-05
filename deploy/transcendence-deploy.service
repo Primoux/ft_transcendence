@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy the newest dev commit that passed CI
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Filled in by deploy/install.sh: the user owning the clone (in the docker group) and the clone's path.
+User=@USER@
+ExecStart=@DIR@/deploy/poll.sh
