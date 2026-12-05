@@ -66,15 +66,24 @@ export function TwoFactorToggle({ user }: TwoFactorToggleProps) {
   }
 
   return (
-    <div className="p-3 m-3 border-1 border-red flex flex-col gap-2">
-      <p>
-        Two-factor authentication is <strong>{enabled ? 'on' : 'off'}</strong>.
-      </p>
-      {step === 'idle' ? (
-        <button type="button" className="btn btn-sm" onClick={handleStart}>
-          {enabled ? 'Turn off' : 'Turn on'}
-        </button>
-      ) : (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold flex items-center gap-2">
+            Two-factor authentication
+            <span className={`badge badge-sm ${enabled ? 'badge-success' : 'badge-ghost'}`}>
+              {enabled ? 'On' : 'Off'}
+            </span>
+          </h3>
+          <p className="text-sm opacity-70">A code is emailed to you at each login.</p>
+        </div>
+        {step === 'idle' && (
+          <button type="button" className="btn btn-sm btn-outline" onClick={handleStart}>
+            {enabled ? 'Turn off' : 'Turn on'}
+          </button>
+        )}
+      </div>
+      {step === 'confirm' && (
         <>
           <p>We emailed you a code to confirm.</p>
           <CodeForm onSubmit={handleConfirm} onResend={requestCode} submitLabel="Confirm" />

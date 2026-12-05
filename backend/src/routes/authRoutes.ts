@@ -115,7 +115,8 @@ router.post('/register', async (req, res) => {
   } catch (error) {
     console.error(error);
   }
-  return res.status(201).json(newUser);
+  // Same shape as /login and /users/me (with email and hasPassword).
+  return res.status(201).json(await userRepository.findMe(newUser.id));
 });
 
 router.post('/logout', async (req, res) => {

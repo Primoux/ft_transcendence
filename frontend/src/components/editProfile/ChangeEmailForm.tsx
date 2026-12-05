@@ -112,16 +112,18 @@ export function ChangeEmailForm({ user }: ChangeEmailFormProps) {
   }
 
   return (
-    <div className="p-3 m-3 border-1 border-red flex flex-col gap-2">
-      <p>
-        Email: <strong>{user.email ?? 'none'}</strong>
-      </p>
-
-      {step === 'idle' && (
-        <button type="button" className="btn btn-sm" onClick={handleStart}>
-          Change email
-        </button>
-      )}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold">Email</h3>
+          <p className="text-sm opacity-70">{user.email ?? 'none'}</p>
+        </div>
+        {step === 'idle' && (
+          <button type="button" className="btn btn-sm btn-outline" onClick={handleStart}>
+            Change
+          </button>
+        )}
+      </div>
 
       {step === 'enter-new' && (
         <form onSubmit={handleNewEmail} className="flex flex-col gap-2">

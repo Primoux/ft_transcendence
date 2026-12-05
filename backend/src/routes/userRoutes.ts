@@ -283,6 +283,16 @@ router.patch('/me/avatar', avatarUpload, async (req, res) => {
   res.json(user);
 });
 
+router.delete('/me/avatar', async (req, res) => {
+  const me = await userRepository.findById(req.userId!);
+  if (!me) return res.status(404).json({ error: 'no such user' });
+
+  const user = await userRepository.updateById(me.id, { avatarKey: null });
+  if (me.avatarKey) await deleteAvatar(me.avatarKey);
+
+  res.json(user);
+});
+
 type FriendshipState =
   | { status: 'none' }
   | { status: 'pending-sent' | 'pending-received' | 'friends'; friendshipId: string };

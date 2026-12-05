@@ -10,4 +10,5 @@ export type User = {
   privateProfile: boolean;
   avatarKey: string | null;
   role?: Role;
+  hasPassword?: boolean; // only on your own user (from /users/me, login, register)
 };
