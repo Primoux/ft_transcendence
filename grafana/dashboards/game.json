@@ -627,7 +627,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(delta(mtgdle_game_sessions{job=\"$job\"}[1h]))",
+                        "expr": "sum(increase(mtgdle_games_started_total{job=\"$job\"}[1h]))",
                         "legendFormat": "games started"
                       },
                       "version": "v0"
@@ -646,7 +646,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "delta(mtgdle_guesses_stored_total{job=\"$job\"}[1h])",
+                        "expr": "sum(increase(mtgdle_guesses_total{job=\"$job\"}[1h]))",
                         "legendFormat": "guesses"
                       },
                       "version": "v0"
@@ -724,7 +724,8 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     },
-                    "axisSoftMin": 0
+                    "axisSoftMin": 0,
+                    "axisSoftMax": 5
                   },
                   "thresholds": {
                     "mode": "absolute",

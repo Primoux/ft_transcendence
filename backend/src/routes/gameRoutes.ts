@@ -24,6 +24,7 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { guessSchema } from '../utils/validation/zodSchema.ts';
+import { gamesStarted, guessesMade } from './metricsRoutes.ts';
 
 const router = express.Router();
 
@@ -51,6 +52,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
         GameMode.CLASSIC,
       );
       session = await gameSessionRepository.create({ userId: req.userId, dailyGameId: daily.id });
+      gamesStarted.inc();
       res.status(201);
     }
     let dailyCard: MagicCard | null = await dailyGameRepository.findTargetCard(session.dailyGameId);
@@ -109,6 +111,7 @@ router.post('/guess', async (req: Request, res: Response) => {
       throw new Error('could not retrieve daily solution for this mode');
     }
     await guessRepository.create(session.id, rawGuess.oracleId);
+    guessesMade.inc();
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       return res.status(406).json({ err: 'card already guessed for this game session' });
