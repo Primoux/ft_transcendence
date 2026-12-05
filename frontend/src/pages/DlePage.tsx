@@ -13,6 +13,7 @@ import Spinner from '../components/Spinner.tsx';
 import GuessInput from '../components/game/GuessInput.tsx';
 import AttributeCell from '../components/game/AttributeCell.tsx';
 import { getGuessEntities } from '../cardSearchCache.ts';
+import { getSummaryEntity, setSummaryEntity, defaultSummary } from '../summaryCache.ts';
 
 function DlePage() {
   const [input, setInput] = useState('');
@@ -51,14 +52,11 @@ function DlePage() {
         const info = await getGuessEntities();
         setGameInfo(info);
         setGuesses(info.history);
-        // updateSummary(summary, info.history[info.history.length - 1]); // TODO: fix summary
-        /**
-         * send summary to the backend
-         * back stores in the database
-         * add summary to info returned
-         * (maybe rename getGuessEntities to getGameSessionInfo)
-         * here setSummary(info.summary)
-         */
+        let currSummary = getSummaryEntity();
+        if (info.history.length > 0 && isDefaultSummary(currSummary)) {
+          currSummary = recreateSummary(info.history);
+        }
+        setSummary(currSummary);
         setShowWin(info.history.some((guess: GuessResult) => guess.win));
         setSuggestions(info.cards);
       } catch (err) {
@@ -69,6 +67,10 @@ function DlePage() {
     }
     initialize();
   }, []);
+
+  useEffect(() => {
+    setSummaryEntity(summary);
+  }, [summary]);
 
   useEffect(() => {
     if (!guesses.some((guess: GuessResult) => guess.win)) {
@@ -146,6 +148,23 @@ function DlePage() {
     }
   }
 
+  function updateArray<T>(src: T[], dst?: T[]): T[] {
+    if (dst === undefined) {
+      dst = [];
+    }
+    if (src.length === 1 && !dst.includes(src[0])) {
+      dst.push(src[0]);
+    }
+    return dst;
+  }
+
+  function isDefaultSummary(summary: SummaryEntity): boolean {
+    if (JSON.stringify(summary) === JSON.stringify(defaultSummary)) {
+      return true;
+    }
+    return false;
+  }
+
   function updateNumber(comp: number, status: AttributeStatus, high?: number, low?: number) {
     if (status === 'correct') {
       high = comp;
@@ -167,16 +186,6 @@ function DlePage() {
       }
     }
     return { high, low };
-  }
-
-  function updateArray<T>(src: T[], dst?: T[]): T[] {
-    if (dst === undefined) {
-      dst = [];
-    }
-    if (src.length === 1 && !dst.includes(src[0])) {
-      dst.push(src[0]);
-    }
-    return dst;
   }
 
   function updateAttribute<key extends keyof CardEntity>(
@@ -287,6 +296,14 @@ function DlePage() {
       }
     }
     return updatedSummary;
+  }
+
+  function recreateSummary(guesses: GuessResult[]): SummaryEntity {
+    let summary = defaultSummary;
+    for (const guess of guesses) {
+      summary = updateSummary(summary, guess);
+    }
+    return summary;
   }
 
   return (

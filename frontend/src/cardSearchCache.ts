@@ -1,4 +1,5 @@
 import type { GuessEntity, GuessResult } from './types/game';
+import Dexie from 'dexie';
 
 type CardSearchCache = {
   version: number;
@@ -7,22 +8,21 @@ type CardSearchCache = {
   history: GuessResult[];
 };
 
+function checkDate(dateString: string): boolean {
+  const cachedDate = new Date(dateString);
+  const today = new Date();
+
+  return (
+    cachedDate.getFullYear() === today.getFullYear() &&
+    cachedDate.getMonth() === today.getMonth() &&
+    cachedDate.getDate() === today.getDate()
+  );
+}
+
+const db = new Dexie('search_cards');
+db.version(1).stores({ cards: 'id, name, artUrl', metadata: 'key' });
+
 export async function getGuessEntities(): Promise<CardSearchCache> {
-  //? fetch to get version
-  // if (!response.ok) {
-  // 	throw
-  // }
-
-  // const cached = localStorage.getItem("search_cards");
-  // if (cached) {
-  // 	const guesses = JSON.parse(cached);
-
-  // 	//! maybe to change if multiple routes
-
-  // 	//? check guesses.version against fetch version
-  // 	return guesses;
-  // }
-
   const response = await fetch('/api/dle/classic/init');
   if (!response.ok) {
     throw new Error("Error: couldn't fetch cards for search bar");
@@ -30,14 +30,23 @@ export async function getGuessEntities(): Promise<CardSearchCache> {
 
   const game_info = await response.json();
 
+  let cards = await db.table('cards').toArray();
+  const metadata = await db.table('metadata').get('date');
+  if (!metadata || !checkDate(metadata.value) || cards.length === 0) {
+    await db.transaction('rw', db.table('cards'), db.table('metadata'), async () => {
+      await db.table('cards').clear();
+      await db.table('cards').bulkPut(game_info.pool);
+      await db.table('metadata').put({ key: 'date', value: new Date().toISOString() });
+    });
+    cards = game_info.pool;
+  }
+
   const guesses: CardSearchCache = {
     version: 1,
-    cards: game_info.pool,
+    cards,
     session: game_info.session,
     history: game_info.guessResultList,
   };
-
-  localStorage.setItem('search_cards', JSON.stringify(guesses.cards));
 
   return guesses;
 }
