@@ -148,7 +148,8 @@ groups:
               to: 0
             datasourceUid: prometheus
             model:
-              expr: 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))'
+              # OAuth routes left out: they wait on Discord's API, like in the dashboards
+              expr: 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="backend",route!~"/auth/discord.*"}[5m])))'
               instant: true
               refId: A
           - refId: B
@@ -189,7 +190,7 @@ groups:
               to: 0
             datasourceUid: prometheus
             model:
-              expr: 'nodejs_eventloop_lag_seconds{job="backend"}'
+              expr: 'nodejs_eventloop_lag_p99_seconds{job="backend"}'
               instant: true
               refId: A
           - refId: B
@@ -215,8 +216,8 @@ groups:
         execErrState: Error
         for: 2m
         annotations:
-          summary: Node event loop lag exceeds 500 ms
-          description: 'Event loop lag is {{ humanizeDuration $values.B.Value }}: something is blocking the main thread.'
+          summary: Node event loop lag (p99) exceeds 500 ms
+          description: 'p99 event loop lag is {{ humanizeDuration $values.B.Value }}: something is blocking the main thread.'
         labels:
           severity: warning
 
@@ -272,7 +273,8 @@ groups:
               to: 0
             datasourceUid: prometheus
             model:
-              expr: 'sum(increase(mtgdle_auth_events_total{event="login",result="failure"}[5m]))'
+              # password failures and wrong 2FA codes both count toward a brute force attempt
+              expr: 'sum(increase(mtgdle_auth_events_total{job="backend",event=~"login|login_2fa",result="failure"}[5m]))'
               instant: true
               refId: A
           - refId: B
@@ -298,8 +300,8 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: More than 20 failed logins in 5 minutes
-          description: '{{ humanize $values.B.Value }} failed logins in 5 minutes: possible brute force.'
+          summary: More than 20 failed logins (password or 2FA code) in 5 minutes
+          description: '{{ humanize $values.B.Value }} failed logins (password or 2FA code) in 5 minutes: possible brute force.'
         labels:
           severity: warning
 
