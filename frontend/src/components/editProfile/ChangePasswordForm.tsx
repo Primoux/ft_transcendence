@@ -31,6 +31,11 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
 
   async function handleSubmitPassword(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    // the browser checks each field's length, not that both fields match: same check as register
+    if (newPassword !== newPasswordConfirmation) {
+      setError('Passwords must match');
+      return;
+    }
     setError(null);
     try {
       setLoading(true);
@@ -46,7 +51,12 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
       });
       const body = await response.json();
       if (!response.ok) {
-        setError(body.error || body.fieldErrors?.newPassword?.[0] || 'unknown error');
+        setError(
+          body.error ||
+            body.fieldErrors?.newPassword?.[0] ||
+            body.fieldErrors?.newPasswordConfirmation?.[0] ||
+            'unknown error',
+        );
       } else {
         close();
         setInfo(hasPassword ? 'Password changed.' : 'Password set.');
