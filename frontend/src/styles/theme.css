@@ -37,10 +37,26 @@
   --font-beleren: 'Beleren', serif;
   --font-beleren-sc: 'Beleren Small Caps', serif;
   --font-matrix: 'Matrix', serif;
+
+  /* landing page motion; animate `transform` so it stacks with the
+     translate/scale utilities, which use their own CSS properties */
+  --animate-float: float 4s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+
 }
 
 @plugin "daisyui/theme" {
-  name: 'mtgdle';
+  name: 'magicdle';
   default: true;
   prefersdark: false;
   color-scheme: 'light';
