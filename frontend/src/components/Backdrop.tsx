@@ -13,7 +13,10 @@ type BackdropProps = {
 // flash of empty background.
 function Backdrop({ sources, active = sources[0], overlayClassName }: BackdropProps) {
   return (
-    <div className="fixed inset-0 -z-10" aria-hidden="true">
+    // select-none + pointer-events-none: purely decorative, so it can't be selected
+    // (double-clicking used to paint the whole screen with the blue selection highlight)
+    // or catch clicks
+    <div className="pointer-events-none fixed inset-0 -z-10 select-none" aria-hidden="true">
       {sources.map((src) => (
         <img
           key={src}

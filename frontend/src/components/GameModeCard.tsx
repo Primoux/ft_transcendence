@@ -95,7 +95,7 @@ function GameModeCard({ title, tagline, wallpaper, tint, halo, flavor, link }: G
       {body}
       <span className="btn btn-disabled rounded-full self-center gap-2 px-6" aria-hidden="true">
         <Lock className="size-4" />
-        Coming soon™
+        Coming soon
       </span>
       <span className="sr-only">This mode is not available yet.</span>
     </article>

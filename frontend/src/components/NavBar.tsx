@@ -11,6 +11,12 @@ function closeMenu() {
   }
 }
 
+// Unreleased modes: greyed-out text that still reacts (grey background on hover and
+// press, not-allowed cursor) so it's clearly there but not available yet. The active:
+// classes replace daisyUI's dark "pressed" menu colour with the same light grey.
+const unreleasedClass =
+  'cursor-not-allowed font-matrix text-base text-base-content/20 active:bg-base-content/10 active:text-base-content/20';
+
 function NavBar() {
   const auth = useAuth();
   const location = useLocation();
@@ -74,21 +80,34 @@ function NavBar() {
   }
 
   return (
-    <div className="navbar bg-base-100 shadow-lg rounded-sm px-4">
+    // sticky: stays at the top while scrolling; select-none: double-clicking the bar
+    // doesn't highlight its text
+    <div className="navbar sticky top-0 z-40 bg-base-100 shadow-lg rounded-sm px-4 select-none">
       <div className="navbar-start">
-        <Link to="/" className="font-beleren-sc btn btn-ghost px-0 text-3xl">
+        <Link to="/" className="font-beleren-sc text-3xl">
           MagicDle
         </Link>
       </div>
       <div className="navbar-center">
         <ul className="menu menu-horizontal gap-1">
+          {/* same order as the home page */}
+          <li>
+            <span aria-disabled="true" className={unreleasedClass}>
+              Commander
+            </span>
+          </li>
           <li>
             <Link
               to="/dle"
               className={`font-matrix text-base ${location.pathname === '/dle' ? 'menu-active' : ''}`}
             >
-              Play
+              Classic
             </Link>
+          </li>
+          <li>
+            <span aria-disabled="true" className={unreleasedClass}>
+              Hardcore
+            </span>
           </li>
         </ul>
       </div>
