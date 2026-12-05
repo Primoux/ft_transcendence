@@ -82,7 +82,7 @@ function NavBar() {
   return (
     // sticky: stays at the top while scrolling; select-none: double-clicking the bar
     // doesn't highlight its text
-    <div className="navbar sticky top-0 z-40 bg-base-100 shadow-lg rounded-sm px-4 select-none">
+    <div className="navbar sticky top-0 z-40 bg-base-100 shadow-lg rounded-sm px-4 select-none font-matrix">
       <div className="navbar-start">
         <Link to="/" className="font-beleren-sc text-3xl">
           MagicDle

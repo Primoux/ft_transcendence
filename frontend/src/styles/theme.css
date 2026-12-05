@@ -41,7 +41,9 @@
 }
 
 @theme {
-  --font-sans: 'Matrix', sans-serif;
+  /* default text: the system's plain sans-serif, so it doesn't compete with the Magic
+     fonts (Beleren, Matrix), which are kept for titles, headings, navbar and footer */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-beleren: 'Beleren', serif;
   --font-beleren-sc: 'Beleren Small Caps', serif;
   --font-matrix: 'Matrix', serif;
@@ -97,3 +99,15 @@
 }
 
 /* color palette from coolors.co */
+
+/* headings without an explicit font class keep a Magic font (their font-beleren* classes win) */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-matrix);
+  }
+}

@@ -1,3 +1,4 @@
+import { Crown, X } from 'lucide-react';
 import type { AttributeStatus } from '../../types/game.ts';
 import DelayedDiv from './DelayedDiv.tsx';
 import SwapRes from './SwapRes.tsx';
@@ -16,6 +17,23 @@ interface IAttributeCell {
 // and 5rem fits 4 lines of text, enough for long type/subtype lists.
 const tileClass =
   'flex h-20 w-28 flex-col items-center justify-center overflow-hidden rounded-md p-2 text-center text-sm leading-4 break-words';
+
+// numbers (mana value, power, toughness, ranges, years) stand out from text values
+const numberClass = 'text-xl leading-6 font-semibold';
+
+const isNumeric = (v: unknown) =>
+  typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v)));
+
+function LegendaryIcon({ legendary }: { legendary: boolean }) {
+  const label = legendary ? 'Legendary' : 'Not legendary';
+  const Icon = legendary ? Crown : X;
+  return (
+    <span title={label}>
+      <Icon className="size-6" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
 // face shown before the cell flips to reveal the hint
 const hiddenFace = (
@@ -72,26 +90,29 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
             'N/A'
           )
         ) : value2 !== undefined && value !== undefined && value2 !== value ? (
-          `${value} - ${value2}`
+          <span className={numberClass}>{`${value} - ${value2}`}</span>
+        ) : typeof value === 'boolean' ? (
+          <LegendaryIcon legendary={value} />
         ) : (
-          <>
+          <span className={isNumeric(value ?? value2) ? numberClass : ''}>
             {value?.toString() ?? value2?.toString() ?? 'N/A'}
             {comp === 'higher' ? '↑' : comp === 'lower' ? '↓' : ''}
-          </>
+          </span>
         )}
       </div>
     ) : (
       <div className={`${tileClass} ${color}`}>
         {value3}
-        <br />
-        {value2 !== undefined && value !== undefined && value2 !== value ? (
-          `${value} - ${value2}`
-        ) : (
-          <>
-            {value ?? value2}
-            {comp === 'higher' ? '↑' : comp === 'lower' ? '↓' : ''}
-          </>
-        )}
+        <span className={numberClass}>
+          {value2 !== undefined && value !== undefined && value2 !== value ? (
+            `${value} - ${value2}`
+          ) : (
+            <>
+              {value ?? value2}
+              {comp === 'higher' ? '↑' : comp === 'lower' ? '↓' : ''}
+            </>
+          )}
+        </span>
       </div>
     );
 
