@@ -1033,10 +1033,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_users_total",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_users_total{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1048,7 +1046,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Registered accounts.",
           "id": 2,
           "links": [],
           "title": "Users",
@@ -1066,12 +1064,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1080,7 +1074,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1638,10 +1632,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_cards_total",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_cards_total{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1653,7 +1645,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Cards in the database.",
           "id": 3,
           "links": [],
           "title": "Cards",
@@ -1664,19 +1656,15 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "purple",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1685,7 +1673,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1724,10 +1712,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_sessions_today",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_sessions_today{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1739,7 +1725,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Game sessions started since midnight (server time).",
           "id": 4,
           "links": [],
           "title": "Sessions today",
@@ -1750,19 +1736,15 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "green",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1771,7 +1753,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1810,10 +1792,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_guesses_stored_total",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_guesses_stored_total{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1825,10 +1805,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Guesses stored in the database, all games together.",
           "id": 5,
           "links": [],
-          "title": "Guesses stored",
+          "title": "Guesses",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1836,19 +1816,15 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "orange",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1857,7 +1833,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1896,9 +1872,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(mtgdle_game_sessions{status=\"WON\"}) / clamp_min(sum(mtgdle_game_sessions{status=~\"WON|LOST\"}), 1)",
-                        "instant": true,
+                        "expr": "sum(increase(mtgdle_games_won_total{job=\"$job\"}[$__range])) / (sum(increase(mtgdle_games_started_total{job=\"$job\"}[$__range])) > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -1911,10 +1887,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Games won / games started over the selected time range.",
           "id": 6,
           "links": [],
-          "title": "Win rate",
+          "title": "Completion rate",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1931,25 +1907,18 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "red",
-                        "value": 0
-                      },
-                      {
-                        "color": "orange",
-                        "value": 0.3
-                      },
-                      {
-                        "color": "green",
-                        "value": 0.6
+                        "color": "text",
+                        "value": null
                       }
                     ]
                   },
-                  "unit": "percentunit"
+                  "unit": "percentunit",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1988,9 +1957,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_private_users_total / mtgdle_users_total",
-                        "instant": true,
+                        "expr": "mtgdle_private_users_total{job=\"$job\"} / (mtgdle_users_total{job=\"$job\"} > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -2003,7 +1972,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Share of accounts with a private profile.",
           "id": 7,
           "links": [],
           "title": "Private profiles",
@@ -2014,7 +1983,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "yellow",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "decimals": 0,
@@ -2024,22 +1993,19 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
-                  "unit": "percentunit"
+                  "unit": "percentunit",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -2521,12 +2487,48 @@
         "1d"
       ],
       "fiscalYearStartMonth": 0,
-      "from": "now/d",
+      "from": "now-6h",
       "hideTimepicker": false,
       "timezone": "browser",
       "to": "now"
     },
     "title": "MtgDle - Game",
-    "variables": []
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "job",
+          "label": "Job",
+          "description": "Prometheus job of the backend",
+          "current": {
+            "text": "backend",
+            "value": "backend"
+          },
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "definition": "label_values(up, job)",
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "prometheus"
+            },
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(up, job)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            }
+          },
+          "regex": "",
+          "sort": "alphabeticalAsc",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      }
+    ]
   }
 }
