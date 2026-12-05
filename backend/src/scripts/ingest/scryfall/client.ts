@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import type { ScryfallBulkType } from './types.ts';
 
-const USER_AGENT = '42Lyon-ARA-MTGDle/0.1';
+const USER_AGENT = '42Lyon-ARA-MagicDle/0.1';
 const HTTP_ACCEPT = 'application/json;q=0.9,*/*;q=0.8';
 const HTTP_HEADERS = {
   'User-Agent': USER_AGENT,

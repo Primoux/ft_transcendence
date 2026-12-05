@@ -426,7 +426,7 @@ router.post('/me/data/export', async (req, res) => {
 
   const data = await userRepository.findPersonalData(req.userId);
   if (!data) return res.status(404).json({ error: 'no data to send' });
-  const exportName: string = `mtgdle-data-${new Date().toISOString().slice(0, 10)}.json`;
+  const exportName: string = `magicdle-data-${new Date().toISOString().slice(0, 10)}.json`;
   res.set('Content-Disposition', `attachment; filename="${exportName}"`);
   res.set('Content-Type', 'application/json');
   res.status(200).send(JSON.stringify(data, null, 2));

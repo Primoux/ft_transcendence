@@ -77,7 +77,7 @@ function NavBar() {
     <div className="navbar bg-base-100 shadow-lg rounded-sm px-4">
       <div className="navbar-start">
         <Link to="/" className="font-beleren-sc btn btn-ghost px-0 text-3xl">
-          MtgDle
+          MagicDle
         </Link>
       </div>
       <div className="navbar-center">
