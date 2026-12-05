@@ -27,7 +27,7 @@ function HomePage() {
         {gameModes.map(({ order, ...mode }) => (
           <li
             key={mode.id}
-            className={`w-full max-w-lg xl:w-[31%] xl:max-w-xl ${order}`}
+            className={`flex w-full max-w-lg xl:w-[31%] xl:max-w-xl ${order}`}
             onMouseEnter={() => setActiveWallpaper(mode.wallpaper)}
             onFocus={() => setActiveWallpaper(mode.wallpaper)}
           >

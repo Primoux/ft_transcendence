@@ -42,10 +42,12 @@ function Wallpaper({ src }: { src: string }) {
 const haloBase = 'transition-shadow duration-300 hover:shadow-[0_0_28px_4px]';
 
 // `isolate` gives the card its own stacking context so the -z-10 wallpaper sits
-// above the card's gradient but below its content; aspect-[3/2] makes it landscape
-// (the card still grows taller if the content ever needs it)
+// above the card's gradient but below its content; aspect-[3/2] makes it landscape.
+// No explicit height: with height auto the ratio is only a minimum, so the card grows
+// taller when the content needs it (narrow screens). Equal heights in the xl row come
+// from the parent <li> being a flex container that stretches the card instead.
 // bg-base-100 under the gradient: the theme tints are see-through, this keeps the card opaque
-const cardBase = `group relative isolate flex aspect-[3/2] h-full flex-col gap-3 rounded-3xl border-2 bg-base-100 bg-gradient-to-br p-6 shadow-md ${haloBase}`;
+const cardBase = `group relative isolate flex aspect-[3/2] w-full flex-col gap-3 rounded-3xl border-2 bg-base-100 bg-gradient-to-br p-6 shadow-md ${haloBase}`;
 
 function GameModeCard({ title, tagline, wallpaper, tint, halo, flavor, link }: GameMode) {
   const available = link !== undefined;
