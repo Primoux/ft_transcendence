@@ -33,6 +33,8 @@ import { guessSchema } from '../utils/validation/zodSchema.ts';
 
 const router = express.Router();
 
+const DEFAULT_PLAYABLE_CARDS_LIMIT = 5000;
+
 router.get('/', (req: Request, res: Response) => {
   res.json({ msg: 'hw' });
 });
@@ -43,7 +45,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   }
   res.status(200);
   try {
-    var cardPool: MagicCard[] = await cardRepository.findAllPlayable();
+    var cardPool: MagicCard[] = await cardRepository.findAllPlayable(DEFAULT_PLAYABLE_CARDS_LIMIT);
     const today: Date = normalizeToUtcDay(new Date());
 
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
@@ -137,7 +139,7 @@ router.post('/guess', async (req: Request, res: Response) => {
   if (result.win) {
     const now = new Date();
     const elapsedTimeMs = Math.max(0, now.getTime() - session.createdAt.getTime());
-    
+
     session = await gameSessionRepository.updateById(session.id, { status: GameStatus.WON, elapsedTimeMs });
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });

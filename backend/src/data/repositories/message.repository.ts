@@ -1,8 +1,6 @@
 import { Message, Prisma } from '../../../generated/client.ts';
 import { prisma } from '../prisma.ts';
 
-const DEFAULT_CONVERSATION_LIMIT = 20;
-
 export const messageRepository = {
   async create(data: Prisma.MessageCreateInput) {
     return prisma.message.create({ data });
@@ -13,7 +11,7 @@ export const messageRepository = {
   findConversation(
     userId1: string,
     userId2: string,
-    options?: { limit?: number; cursor?: string },
+    options: { limit: number; cursor?: string },
   ): Promise<Message[]> {
     return prisma.message.findMany({
       where: {
@@ -23,7 +21,7 @@ export const messageRepository = {
         ],
       },
       orderBy: { createdAt: 'desc' },
-      take: options?.limit ?? DEFAULT_CONVERSATION_LIMIT,
+      take: options.limit,
       ...(options?.cursor && {
         cursor: { id: options.cursor },
         skip: 1,
