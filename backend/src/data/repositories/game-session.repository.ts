@@ -122,6 +122,7 @@ export const gameSessionRepository = {
         GROUP BY "gameSessionId"
       ) g ON g."gameSessionId" = gs.id
       WHERE dg.mode = ${mode}::"GameMode"
+        AND u."privateProfile" = false
       GROUP BY u.username, u."avatarKey"
       HAVING COUNT(*) FILTER (WHERE gs.status = 'WON') > 0
       ORDER BY
