@@ -104,6 +104,9 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
             placeholder=""
             autoComplete="new-password"
             onChange={setNewPassword}
+            minLength={8}
+            maxLength={64}
+            hint="Must be 8 to 64 characters"
           />
           <PasswordField
             id="confirm new password"
@@ -112,6 +115,9 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
             placeholder=""
             autoComplete="new-password"
             onChange={setNewPasswordConfirmation}
+            minLength={8}
+            maxLength={64}
+            hint="Passwords must match"
           />
           <div className="flex gap-2">
             <button className="btn btn-primary btn-sm" disabled={loading}>

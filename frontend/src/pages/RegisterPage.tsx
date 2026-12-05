@@ -79,8 +79,8 @@ export default function RegisterPage() {
           autoComplete="new-password"
           icon={<KeyRound className="h-[1em] opacity-50" />}
           minLength={8}
-          maxLength={72}
-          hint="Must be 8 to 72 characters"
+          maxLength={64}
+          hint="Must be 8 to 64 characters"
         />
         <PasswordField
           id="confirmPassword"
@@ -91,7 +91,7 @@ export default function RegisterPage() {
           autoComplete="new-password"
           icon={<KeyRound className="h-[1em] opacity-50" />}
           minLength={8}
-          maxLength={72}
+          maxLength={64}
           hint="Passwords must match"
         />
       </div>
