@@ -1973,7 +1973,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(mtgdle_game_sessions{job=\"$job\",status=\"WON\"}) / (sum(mtgdle_game_sessions{job=\"$job\",status=~\"WON|LOST\"}) > 0)",
+                        "expr": "sum(increase(mtgdle_games_won_total{job=\"$job\"}[$__range])) / (sum(increase(mtgdle_games_started_total{job=\"$job\"}[$__range])) > 0)",
                         "legendFormat": "",
                         "instant": true,
                         "range": false
@@ -1988,10 +1988,10 @@
               "transformations": []
             }
           },
-          "description": "Won sessions out of finished ones (won + lost). Sessions in progress are left out.",
+          "description": "Games won / games started over the selected time range.",
           "id": 6,
           "links": [],
-          "title": "Win rate",
+          "title": "Completion rate",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -2010,18 +2010,6 @@
                       {
                         "color": "text",
                         "value": null
-                      },
-                      {
-                        "color": "red",
-                        "value": 0
-                      },
-                      {
-                        "color": "orange",
-                        "value": 0.3
-                      },
-                      {
-                        "color": "green",
-                        "value": 0.6
                       }
                     ]
                   },
@@ -2156,7 +2144,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sort_desc(mtgdle_game_sessions{job=\"$job\"})",
+                        "expr": "sort_desc(mtgdle_game_sessions{job=\"$job\",status!=\"LOST\"})",
                         "legendFormat": "{{status}}",
                         "instant": true,
                         "range": false
@@ -2171,7 +2159,7 @@
               "transformations": []
             }
           },
-          "description": "Game sessions per status.",
+          "description": "Game sessions per status. LOST is left out: the game has no guess limit, so no session ever reaches it.",
           "id": 9,
           "links": [],
           "title": "Sessions by status",
@@ -2207,21 +2195,6 @@
                         "id": "color",
                         "value": {
                           "fixedColor": "green",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "LOST"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "red",
                           "mode": "fixed"
                         }
                       }

@@ -134,6 +134,12 @@ export const guessesMade = new Counter({
   help: 'Guesses made',
 });
 
+// No session is ever set to LOST (no guess limit): the dashboard shows games won / games started.
+export const gamesWon = new Counter({
+  name: 'mtgdle_games_won_total',
+  help: 'Game sessions won',
+});
+
 new Gauge({
   name: 'mtgdle_game_sessions',
   help: 'Number of game sessions per status',

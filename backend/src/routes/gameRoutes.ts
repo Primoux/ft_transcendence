@@ -24,7 +24,7 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { guessSchema } from '../utils/validation/zodSchema.ts';
-import { gamesStarted, guessesMade } from './metricsRoutes.ts';
+import { gamesStarted, gamesWon, guessesMade } from './metricsRoutes.ts';
 
 const router = express.Router();
 
@@ -135,6 +135,7 @@ router.post('/guess', async (req: Request, res: Response) => {
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });
     }
+    gamesWon.inc();
   }
   return res.status(200).json({ result: result });
 });
