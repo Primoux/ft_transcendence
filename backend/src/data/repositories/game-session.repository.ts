@@ -87,7 +87,7 @@ export const gameSessionRepository = {
         },
         elapsedTimeMs: true,
       },
-      orderBy: [{ guesses: { _count: 'asc' } }, { sort: 'asc', nulls: 'last' }],
+      orderBy: [{ guesses: { _count: 'asc' } }, { elapsedTimeMs: { sort: 'asc', nulls: 'last' } }],
     });
     return wonSessions.map((wonSession): DailyLeaderboardStats => {
       return {
@@ -102,7 +102,7 @@ export const gameSessionRepository = {
     const rows = await prisma.$queryRaw<GlobalLeaderboardRow[]>`
       SELECT
         u.username,
-        u.avatarKey,
+        u."avatarKey",
         COUNT(*) FILTER (WHERE gs.status = 'WON') AS wins,
         COALESCE(
           AVG(g.guess_count) FILTER (WHERE gs.status = 'WON'),
@@ -122,14 +122,14 @@ export const gameSessionRepository = {
         GROUP BY "gameSessionId"
       ) g ON g."gameSessionId" = gs.id
       WHERE dg.mode = ${mode}::"GameMode"
-      GROUP BY u.id, u.username
+      GROUP BY u.id, u.username, u."avatarKey"
       HAVING COUNT(*) FILTER (WHERE gs.status = 'WON') > 0
       ORDER BY
         wins DESC,
         "avgGuessesOnWins" ASC,
-        "avgTimeMsOnWins" ASC,
+        "avgTimeMsOnWins" ASC
       LIMIT ${limit}
-  `;
+    `;
 
     return rows.map((row): GlobalLeaderboardStats => ({
       username: row.username,

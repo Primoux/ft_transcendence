@@ -140,7 +140,10 @@ router.post('/guess', async (req: Request, res: Response) => {
     const now = new Date();
     const elapsedTimeMs = Math.max(0, now.getTime() - session.createdAt.getTime());
 
-    session = await gameSessionRepository.updateById(session.id, { status: GameStatus.WON, elapsedTimeMs });
+    session = await gameSessionRepository.updateById(session.id, {
+      status: GameStatus.WON,
+      elapsedTimeMs,
+    });
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });
     }
@@ -173,10 +176,24 @@ router.get('/classic/leaderboard/friends', async (req: Request, res: Response) =
 });
 
 router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
-  const limit = typeof req.query.limit === 'number' ? req.query.limit : DEFAULT_LEADERBOARD_LIMIT;
-  if (limit > 100) {
-    return res.status(400).json({ err: `limit cannot exceed ${MAX_LEADERBOARD_LIMIT}` });
+  const rawLimit = typeof req.query.limit === 'string' ? req.query.limit : undefined;
+
+  if (rawLimit !== undefined) {
+    const parsedLimit = Number(rawLimit);
+
+    if (
+      rawLimit === '' ||
+      !Number.isInteger(parsedLimit) ||
+      parsedLimit < 1 ||
+      parsedLimit > MAX_LEADERBOARD_LIMIT
+    ) {
+      return res.status(400).json({
+        err: `limit must be an integer between 1 and ${MAX_LEADERBOARD_LIMIT}`,
+      });
+    }
   }
+
+  const limit = rawLimit !== undefined ? Number(rawLimit) : DEFAULT_LEADERBOARD_LIMIT;
 
   const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
 
