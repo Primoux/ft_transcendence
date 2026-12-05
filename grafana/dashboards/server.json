@@ -711,6 +711,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "Memory",
+      "description": "Backend process memory: resident set size, and the part of the V8 heap in use.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -727,7 +728,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "process_resident_memory_bytes",
+          "expr": "process_resident_memory_bytes{job=\"$job\"}",
           "refId": "A",
           "legendFormat": "resident"
         },
@@ -736,7 +737,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "nodejs_heap_size_used_bytes",
+          "expr": "nodejs_heap_size_used_bytes{job=\"$job\"}",
           "refId": "B",
           "legendFormat": "heap used"
         }
@@ -748,6 +749,7 @@
             "lineWidth": 2,
             "fillOpacity": 15,
             "showPoints": "never",
+            "axisSoftMin": 0,
             "stacking": {
               "mode": "none"
             }
@@ -770,6 +772,7 @@
       "id": 8,
       "type": "timeseries",
       "title": "CPU",
+      "description": "CPU time used by the backend process per second (1 = one full core).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -786,7 +789,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "rate(process_cpu_seconds_total[1m])",
+          "expr": "rate(process_cpu_seconds_total{job=\"$job\"}[1m])",
           "refId": "A",
           "legendFormat": "cpu"
         }
@@ -798,6 +801,7 @@
             "lineWidth": 2,
             "fillOpacity": 15,
             "showPoints": "never",
+            "axisSoftMin": 0,
             "stacking": {
               "mode": "none"
             }
@@ -819,7 +823,8 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Event loop lag",
+      "title": "Event loop lag (p99)",
+      "description": "99th percentile of the Node.js event loop delay. A high value means the backend is blocked by synchronous work.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -836,9 +841,9 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "nodejs_eventloop_lag_seconds",
+          "expr": "nodejs_eventloop_lag_p99_seconds{job=\"$job\"}",
           "refId": "A",
-          "legendFormat": "lag"
+          "legendFormat": "p99 lag"
         }
       ],
       "fieldConfig": {
@@ -848,6 +853,7 @@
             "lineWidth": 2,
             "fillOpacity": 15,
             "showPoints": "never",
+            "axisSoftMin": 0,
             "stacking": {
               "mode": "none"
             }
