@@ -122,7 +122,7 @@ export const gameSessionRepository = {
         GROUP BY "gameSessionId"
       ) g ON g."gameSessionId" = gs.id
       WHERE dg.mode = ${mode}::"GameMode"
-      GROUP BY u.id, u.username, u."avatarKey"
+      GROUP BY u.username, u."avatarKey"
       HAVING COUNT(*) FILTER (WHERE gs.status = 'WON') > 0
       ORDER BY
         wins DESC,
@@ -131,19 +131,29 @@ export const gameSessionRepository = {
       LIMIT ${limit}
     `;
 
-    return rows.map((row): GlobalLeaderboardStats => ({
-      username: row.username,
-      avatarKey: row.avatarKey,
-      wins: Number(row.wins),
-      avgGuessesOnWins: Number(row.avgGuessesOnWins.toFixed(2)),
-      totalGuesses: Number(row.totalGuesses),
-      avgTimeMsOnWins: row.avgTimeMsOnWins,
-    }));
+    return rows.map(
+      (row): GlobalLeaderboardStats => ({
+        username: row.username,
+        avatarKey: row.avatarKey,
+        wins: Number(row.wins),
+        avgGuessesOnWins: Number(row.avgGuessesOnWins.toFixed(2)),
+        totalGuesses: Number(row.totalGuesses),
+        avgTimeMsOnWins: row.avgTimeMsOnWins,
+      }),
+    );
   },
   async updateById(id: string, data: Prisma.GameSessionUpdateInput) {
     return prisma.gameSession.update({
       where: { id },
       data,
+    });
+  },
+  async countWinnersByDailyGameId(dailyGameId: string) {
+    return prisma.gameSession.count({
+      where: {
+        dailyGameId,
+        status: GameStatus.WON,
+      },
     });
   },
   async countSince(startDate: Date) {

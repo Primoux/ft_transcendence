@@ -67,6 +67,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
     var dailyCardEntity: CardEntity = buildCardEntity(dailyCard);
     console.log(dailyCard.name);
     var guessCardList: MagicCard[] = await guessRepository.findGuessedCardsBySession(session.id);
+    var totalWinners = await  gameSessionRepository.countWinnersByDailyGameId(session.dailyGameId);
   } catch (err) {
     return res.status(500).json({ err: 'database issue' });
   }
@@ -88,7 +89,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   } catch (err) {
     return res.status(500).json({ err: "couldn't resolve card properties" });
   }
-  return res.json({ pool: frontCardPool, session: session.id, guessResultList: guessResultList });
+  return res.json({ pool: frontCardPool, session: session.id, guessResultList: guessResultList, totalWinners });
 });
 
 router.post('/guess', async (req: Request, res: Response) => {
