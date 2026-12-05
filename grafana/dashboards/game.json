@@ -66,9 +66,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_daily_games",
-                        "instant": true,
+                        "expr": "mtgdle_daily_games{job=\"$job\"}",
                         "legendFormat": "{{mode}}",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -81,7 +81,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Daily games generated so far, per game mode.",
           "id": 10,
           "links": [],
           "title": "Daily games by mode",
@@ -160,14 +160,119 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_cards_by_rarity",
+                        "expr": "sum(mtgdle_cards_by_rarity{job=\"$job\",rarity=\"COMMON\"})",
+                        "legendFormat": "COMMON",
                         "instant": true,
-                        "legendFormat": "{{rarity}}",
                         "range": false
                       },
                       "version": "v0"
                     },
                     "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(mtgdle_cards_by_rarity{job=\"$job\",rarity=\"UNCOMMON\"})",
+                        "legendFormat": "UNCOMMON",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(mtgdle_cards_by_rarity{job=\"$job\",rarity=\"RARE\"})",
+                        "legendFormat": "RARE",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "C"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(mtgdle_cards_by_rarity{job=\"$job\",rarity=\"MYTHIC\"})",
+                        "legendFormat": "MYTHIC",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "D"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(mtgdle_cards_by_rarity{job=\"$job\",rarity=\"SPECIAL\"})",
+                        "legendFormat": "SPECIAL",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "E"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(mtgdle_cards_by_rarity{job=\"$job\",rarity=\"BONUS\"})",
+                        "legendFormat": "BONUS",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "F"
                   }
                 }
               ],
@@ -175,44 +280,137 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Cards in the database per rarity, in the MTG set symbol colors.",
           "id": 11,
           "links": [],
           "title": "Cards by rarity",
           "vizConfig": {
-            "group": "piechart",
+            "group": "bargauge",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "#73BF69",
                     "mode": "palette-classic"
                   },
-                  "custom": {
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    }
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
                   },
                   "unit": "short"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "COMMON"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#3d3d3d",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "UNCOMMON"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#c0c0c0",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "RARE"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#d4af37",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MYTHIC"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#e8590c",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "SPECIAL"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#8f3bb8",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "BONUS"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#8f3bb8",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               "options": {
-                "displayLabels": [
-                  "value"
-                ],
+                "displayMode": "gradient",
                 "legend": {
-                  "displayMode": "table",
-                  "placement": "right",
-                  "showLegend": true,
-                  "values": [
-                    "value"
-                  ]
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
                 },
-                "pieType": "donut",
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -220,12 +418,10 @@
                   "fields": "",
                   "values": false
                 },
-                "sort": "desc",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
               }
             },
             "version": "13.3.0"
@@ -250,9 +446,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(mtgdle_guesses_stored_total) / clamp_min(sum(mtgdle_game_sessions), 1)",
-                        "instant": true,
+                        "expr": "sum(mtgdle_guesses_stored_total{job=\"$job\"}) / (sum(mtgdle_game_sessions{job=\"$job\"}) > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -265,10 +461,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Average number of guesses per game session.",
           "id": 12,
           "links": [],
-          "title": "Average guesses per session",
+          "title": "Guesses per session",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -276,30 +472,30 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "orange",
-                    "mode": "fixed"
+                    "mode": "thresholds"
                   },
                   "decimals": 1,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "color": "text",
+                        "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": 0
                       }
                     ]
                   },
-                  "unit": "short"
+                  "unit": "short",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -337,9 +533,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "time() - mtgdle_card_sync_last_timestamp_seconds",
+                        "expr": "time() - min(mtgdle_card_sync_last_timestamp_seconds{job=\"$job\"})",
+                        "legendFormat": "",
                         "instant": true,
-                        "legendFormat": "{{key}}",
                         "range": false
                       },
                       "version": "v0"
@@ -352,7 +548,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Age of the Scryfall data in the database (oldest sync). Orange after 1 day, red after 2 days or if no sync ever ran.",
           "id": 13,
           "links": [],
           "title": "Last card sync",
@@ -369,11 +565,15 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "red",
                         "value": null
                       },
                       {
-                        "color": "yellow",
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
                         "value": 86400
                       },
                       {
@@ -382,13 +582,14 @@
                       }
                     ]
                   },
-                  "unit": "dthms"
+                  "unit": "dtdurations",
+                  "noValue": "Never synced"
                 },
                 "overrides": []
               },
               "options": {
                 "colorMode": "background",
-                "graphMode": "area",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -400,7 +601,7 @@
                   "values": false
                 },
                 "showPercentChange": false,
-                "textMode": "value_and_name",
+                "textMode": "value",
                 "wideLayout": true
               }
             },
@@ -426,8 +627,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_users_total",
-                        "legendFormat": "users"
+                        "expr": "sum(delta(mtgdle_game_sessions{job=\"$job\"}[1h]))",
+                        "legendFormat": "games started"
                       },
                       "version": "v0"
                     },
@@ -445,8 +646,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_sessions_today",
-                        "legendFormat": "sessions today"
+                        "expr": "delta(mtgdle_guesses_stored_total{job=\"$job\"}[1h])",
+                        "legendFormat": "guesses"
                       },
                       "version": "v0"
                     },
@@ -464,31 +665,12 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(mtgdle_game_sessions)",
-                        "legendFormat": "sessions total"
+                        "expr": "sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"}[1h]))",
+                        "legendFormat": "sign-ups"
                       },
                       "version": "v0"
                     },
                     "refId": "C"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "prometheus"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "mtgdle_guesses_stored_total",
-                        "legendFormat": "guesses"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "D"
                   }
                 }
               ],
@@ -496,10 +678,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Games started, guesses made and sign-ups over the past hour, at each point in time.",
           "id": 14,
           "links": [],
-          "title": "Activity over time",
+          "title": "Activity per hour",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -541,18 +723,15 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 0
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -596,10 +775,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_online_users",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_online_users{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -611,7 +788,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Users with at least one open socket right now; the sparkline shows the selected range.",
           "id": 15,
           "links": [],
           "title": "Online users",
@@ -622,7 +799,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "#14b8a6",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "decimals": 0,
@@ -630,12 +807,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -644,7 +817,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -683,9 +856,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_online_users / clamp_min(mtgdle_users_total, 1)",
-                        "instant": true,
+                        "expr": "mtgdle_online_users{job=\"$job\"} / (mtgdle_users_total{job=\"$job\"} > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -698,7 +871,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Share of registered accounts that are online right now.",
           "id": 16,
           "links": [],
           "title": "Online / registered",
@@ -709,7 +882,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "purple",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "decimals": 0,
@@ -717,22 +890,19 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
-                  "unit": "percentunit"
+                  "unit": "percentunit",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -770,9 +940,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "round(sum(increase(mtgdle_auth_events_total{event=\"login\",result=\"success\"}[24h])))",
-                        "instant": true,
+                        "expr": "round(sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"login\",result=\"success\"}[$__range])))",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -785,10 +955,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Successful password logins over the selected time range.",
           "id": 17,
           "links": [],
-          "title": "Logins (24h)",
+          "title": "Logins",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -796,7 +966,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "green",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "decimals": 0,
@@ -804,12 +974,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -818,8 +984,8 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -857,9 +1023,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "round(sum(increase(mtgdle_auth_events_total{event=\"login\",result=\"failure\"}[24h])))",
-                        "instant": true,
+                        "expr": "round(sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"login\",result=\"failure\"}[$__range])))",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -872,10 +1038,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Failed password logins over the selected time range. Orange from 5, red from 20: possible brute force.",
           "id": 18,
           "links": [],
-          "title": "Failed logins (24h)",
+          "title": "Failed logins",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -883,20 +1049,23 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "red",
-                    "mode": "fixed"
+                    "mode": "thresholds"
                   },
                   "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "color": "text",
+                        "value": null
+                      },
+                      {
+                        "color": "orange",
+                        "value": 5
                       },
                       {
                         "color": "red",
-                        "value": 80
+                        "value": 20
                       }
                     ]
                   },
@@ -905,8 +1074,8 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -944,11 +1113,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "editorMode": "code",
-                        "exemplar": false,
-                        "expr": "round(sum(increase(mtgdle_auth_events_total{event=\"register\",result=\"success\"}[24h])))",
-                        "instant": true,
+                        "expr": "round(sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"}[$__range])))",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -961,10 +1128,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Accounts created with the register form over the selected time range.",
           "id": 19,
           "links": [],
-          "title": "New accounts (24h)",
+          "title": "Sign-ups",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -980,12 +1147,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -994,8 +1157,8 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -1033,10 +1196,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_users_total",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_users_total{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1048,7 +1209,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Registered accounts.",
           "id": 2,
           "links": [],
           "title": "Users",
@@ -1066,12 +1227,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1080,7 +1237,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1119,9 +1276,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(mtgdle_auth_events_total{event=\"login\",result=\"success\"}[24h])) / clamp_min(sum(increase(mtgdle_auth_events_total{event=\"login\"}[24h])), 1)",
-                        "instant": true,
+                        "expr": "sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"login\",result=\"success\"}[$__range])) / (sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"login\"}[$__range])) > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -1134,10 +1291,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Successful password logins out of all attempts over the selected time range.",
           "id": 20,
           "links": [],
-          "title": "Login success rate",
+          "title": "Login success",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1152,6 +1309,10 @@
                     "mode": "absolute",
                     "steps": [
                       {
+                        "color": "text",
+                        "value": null
+                      },
+                      {
                         "color": "red",
                         "value": 0
                       },
@@ -1165,13 +1326,14 @@
                       }
                     ]
                   },
-                  "unit": "percentunit"
+                  "unit": "percentunit",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -1185,120 +1347,6 @@
                 "showPercentChange": false,
                 "textMode": "value",
                 "wideLayout": true
-              }
-            },
-            "version": "13.3.0"
-          }
-        }
-      },
-      "panel-21": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "prometheus"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "mtgdle_online_users",
-                        "legendFormat": "online users"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 21,
-          "links": [],
-          "title": "Online users",
-          "vizConfig": {
-            "group": "timeseries",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 15,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 2,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
-                      }
-                    ]
-                  },
-                  "unit": "short"
-                },
-                "overrides": []
-              },
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "desc"
-                }
               }
             },
             "version": "13.3.0"
@@ -1323,8 +1371,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "round(sum by (result) (increase(mtgdle_auth_events_total{event=\"login\"}[1h])))",
-                        "legendFormat": "{{result}}"
+                        "expr": "round(sum by (event, result) (increase(mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"}[1h])))",
+                        "legendFormat": "{{event}} {{result}}"
                       },
                       "version": "v0"
                     },
@@ -1336,10 +1384,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Authentication events per hour: password logins, 2FA code checks and logouts. Green = success, red = failure, blue = logout.",
           "id": 22,
           "links": [],
-          "title": "Logins per hour",
+          "title": "Auth events per hour",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -1381,18 +1429,16 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 0,
+                    "axisSoftMax": 5
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1402,7 +1448,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "200"
+                      "options": "login success"
                     },
                     "properties": [
                       {
@@ -1417,13 +1463,58 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "401"
+                      "options": "login_2fa success"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "login failure"
                     },
                     "properties": [
                       {
                         "id": "color",
                         "value": {
                           "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "login_2fa failure"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "logout success"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
                           "mode": "fixed"
                         }
                       }
@@ -1468,7 +1559,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "sum(pg_database_size_bytes{datname!~\"postgres|template0|template1\"})",
-                        "legendFormat": ""
+                        "legendFormat": "",
+                        "instant": true,
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -1480,7 +1573,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Size of the app database on disk.",
           "id": 23,
           "links": [],
           "title": "Database size",
@@ -1491,7 +1584,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "purple",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "decimals": 1,
@@ -1499,8 +1592,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1509,8 +1602,8 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -1548,9 +1641,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (relname) (pg_stat_user_tables_table_size_bytes + pg_stat_user_tables_index_size_bytes)",
-                        "instant": true,
+                        "expr": "sort_desc(sum by (relname) (pg_stat_user_tables_table_size_bytes + pg_stat_user_tables_index_size_bytes))",
                         "legendFormat": "{{relname}}",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -1563,44 +1656,47 @@
               "transformations": []
             }
           },
-          "description": "Table + index size of each table in the app database",
+          "description": "Table + index size of each table in the app database, biggest first.",
           "id": 24,
           "links": [],
           "title": "Disk usage by table",
           "vizConfig": {
-            "group": "piechart",
+            "group": "bargauge",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "#73BF69",
-                    "mode": "palette-classic"
+                    "fixedColor": "blue",
+                    "mode": "fixed"
                   },
-                  "custom": {
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    }
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
                   },
                   "unit": "bytes"
                 },
                 "overrides": []
               },
               "options": {
-                "displayLabels": [
-                  "percent"
-                ],
+                "displayMode": "gradient",
                 "legend": {
-                  "displayMode": "table",
-                  "placement": "right",
-                  "showLegend": true,
-                  "values": [
-                    "value"
-                  ]
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
                 },
-                "pieType": "donut",
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -1608,12 +1704,10 @@
                   "fields": "",
                   "values": false
                 },
-                "sort": "desc",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
               }
             },
             "version": "13.3.0"
@@ -1638,10 +1732,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_cards_total",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_cards_total{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1653,7 +1745,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Cards in the database.",
           "id": 3,
           "links": [],
           "title": "Cards",
@@ -1664,19 +1756,15 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "purple",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1685,7 +1773,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1724,10 +1812,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_sessions_today",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_sessions_today{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1739,7 +1825,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Game sessions started since midnight (server time).",
           "id": 4,
           "links": [],
           "title": "Sessions today",
@@ -1750,19 +1836,15 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "green",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1771,7 +1853,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1810,10 +1892,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_guesses_stored_total",
-                        "instant": true,
-                        "legendFormat": "",
-                        "range": false
+                        "expr": "mtgdle_guesses_stored_total{job=\"$job\"}",
+                        "legendFormat": ""
                       },
                       "version": "v0"
                     },
@@ -1825,10 +1905,10 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Guesses stored in the database, all games together.",
           "id": 5,
           "links": [],
-          "title": "Guesses stored",
+          "title": "Guesses",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1836,19 +1916,15 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "orange",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
@@ -1857,7 +1933,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1896,9 +1972,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(mtgdle_game_sessions{status=\"WON\"}) / clamp_min(sum(mtgdle_game_sessions{status=~\"WON|LOST\"}), 1)",
-                        "instant": true,
+                        "expr": "sum(mtgdle_game_sessions{job=\"$job\",status=\"WON\"}) / (sum(mtgdle_game_sessions{job=\"$job\",status=~\"WON|LOST\"}) > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -1911,7 +1987,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Won sessions out of finished ones (won + lost). Sessions in progress are left out.",
           "id": 6,
           "links": [],
           "title": "Win rate",
@@ -1931,6 +2007,10 @@
                     "mode": "absolute",
                     "steps": [
                       {
+                        "color": "text",
+                        "value": null
+                      },
+                      {
                         "color": "red",
                         "value": 0
                       },
@@ -1944,12 +2024,13 @@
                       }
                     ]
                   },
-                  "unit": "percentunit"
+                  "unit": "percentunit",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -1988,9 +2069,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_private_users_total / mtgdle_users_total",
-                        "instant": true,
+                        "expr": "mtgdle_private_users_total{job=\"$job\"} / (mtgdle_users_total{job=\"$job\"} > 0)",
                         "legendFormat": "",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -2003,7 +2084,7 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Share of accounts with a private profile.",
           "id": 7,
           "links": [],
           "title": "Private profiles",
@@ -2014,7 +2095,7 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "yellow",
+                    "fixedColor": "blue",
                     "mode": "fixed"
                   },
                   "decimals": 0,
@@ -2024,22 +2105,19 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
+                        "color": "blue",
+                        "value": null
                       }
                     ]
                   },
-                  "unit": "percentunit"
+                  "unit": "percentunit",
+                  "noValue": "—"
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
+                "colorMode": "value",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -2077,9 +2155,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "mtgdle_game_sessions",
-                        "instant": true,
+                        "expr": "sort_desc(mtgdle_game_sessions{job=\"$job\"})",
                         "legendFormat": "{{status}}",
+                        "instant": true,
                         "range": false
                       },
                       "version": "v0"
@@ -2092,44 +2170,92 @@
               "transformations": []
             }
           },
-          "description": "",
+          "description": "Game sessions per status.",
           "id": 9,
           "links": [],
           "title": "Sessions by status",
           "vizConfig": {
-            "group": "piechart",
+            "group": "bargauge",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "fixedColor": "#73BF69",
                     "mode": "palette-classic"
                   },
-                  "custom": {
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    }
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
                   },
                   "unit": "short"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "WON"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "LOST"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "IN_PROGRESS"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               "options": {
-                "displayLabels": [
-                  "value"
-                ],
+                "displayMode": "gradient",
                 "legend": {
-                  "displayMode": "table",
-                  "placement": "right",
-                  "showLegend": true,
-                  "values": [
-                    "value"
-                  ]
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
                 },
-                "pieType": "donut",
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -2137,11 +2263,201 @@
                   "fields": "",
                   "values": false
                 },
-                "sort": "desc",
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
+              }
+            },
+            "version": "13.3.0"
+          }
+        }
+      },
+      "panel-25": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(pg_stat_database_numbackends{datname!~\"postgres|template0|template1\"})",
+                        "legendFormat": "",
+                        "instant": true,
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Open connections to the app database (backend + exporter).",
+          "id": 25,
+          "links": [],
+          "title": "DB connections",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "blue",
+                    "mode": "fixed"
+                  },
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              }
+            },
+            "version": "13.3.0"
+          }
+        }
+      },
+      "panel-26": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum(pg_database_size_bytes{datname!~\"postgres|template0|template1\"})",
+                        "legendFormat": "size"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Size of the app database on disk over the selected time range.",
+          "id": 26,
+          "links": [],
+          "title": "Database size over time",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 15,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "unit": "bytes"
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
                 "tooltip": {
                   "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
+                  "mode": "multi",
+                  "sort": "desc"
                 }
               }
             },
@@ -2337,24 +2653,11 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-21"
-                        },
-                        "height": 8,
-                        "width": 12,
-                        "x": 0,
-                        "y": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "panel-22"
                         },
                         "height": 8,
-                        "width": 12,
-                        "x": 12,
+                        "width": 24,
+                        "x": 0,
                         "y": 4
                       }
                     }
@@ -2482,11 +2785,37 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
+                          "name": "panel-25"
+                        },
+                        "height": 4,
+                        "width": 4,
+                        "x": 0,
+                        "y": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
                           "name": "panel-24"
                         },
                         "height": 8,
                         "width": 8,
                         "x": 4,
+                        "y": 0
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-26"
+                        },
+                        "height": 8,
+                        "width": 12,
+                        "x": 12,
                         "y": 0
                       }
                     }
@@ -2521,12 +2850,48 @@
         "1d"
       ],
       "fiscalYearStartMonth": 0,
-      "from": "now/d",
+      "from": "now-6h",
       "hideTimepicker": false,
       "timezone": "browser",
       "to": "now"
     },
     "title": "MtgDle - Game",
-    "variables": []
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "job",
+          "label": "Job",
+          "description": "Prometheus job of the backend",
+          "current": {
+            "text": "backend",
+            "value": "backend"
+          },
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "definition": "label_values(up, job)",
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "prometheus"
+            },
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(up, job)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            }
+          },
+          "regex": "",
+          "sort": "alphabeticalAsc",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      }
+    ]
   }
 }
