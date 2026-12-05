@@ -18,8 +18,10 @@ function SwapRes({
     return () => clearTimeout(timeout);
   }, [delay]);
 
+  // `grid` (block) instead of daisyUI's inline-grid, so the tile isn't placed on a
+  // text line and pushed off-centre
   return (
-    <label className="swap swap-flip text-6xl">
+    <label className="swap swap-flip grid">
       <input type="checkbox" checked={flipped} readOnly />
       <div className="swap-on">{onMsg}</div>
       <div className="swap-off">{offMsg}</div>

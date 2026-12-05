@@ -11,6 +11,19 @@ interface IAttributeCell {
   delay: number;
 }
 
+// Every tile (both faces, every row) has the same fixed size so columns line up and
+// the flip never resizes anything. 7rem fits the longest single word ("Enchantment")
+// and 5rem fits 4 lines of text, enough for long type/subtype lists.
+const tileClass =
+  'flex h-20 w-28 flex-col items-center justify-center overflow-hidden rounded-md p-2 text-center text-sm leading-4 break-words';
+
+// face shown before the cell flips to reveal the hint
+const hiddenFace = (
+  <div className={`${tileClass} bg-base-300`}>
+    <img src="/planeswalker-icon.svg" alt="" className="h-7 opacity-40" />
+  </div>
+);
+
 function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }: IAttributeCell) {
   if (
     comp !== 'correct' &&
@@ -35,7 +48,7 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
 
   const content =
     value3 === undefined ? (
-      <div className={`rounded-md p-3 text-sm ${color}`}>
+      <div className={`${tileClass} ${color}`}>
         {Array.isArray(value) ? (
           value.length > 0 ? (
             value.every((v) => ['White', 'Blue', 'Black', 'Red', 'Green'].includes(v)) ? (
@@ -67,7 +80,7 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
         )}
       </div>
     ) : (
-      <div className={`rounded-md p-3 text-sm ${color}`}>
+      <div className={`${tileClass} ${color}`}>
         {value3}
         <br />
         {value2 !== undefined && value !== undefined && value2 !== value ? (
@@ -87,7 +100,7 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
 
   return (
     <DelayedDiv delay={delay}>
-      <SwapRes delay={delay + 300} onMsg={content} offMsg="idk" />
+      <SwapRes delay={delay + 300} onMsg={content} offMsg={hiddenFace} />
     </DelayedDiv>
   );
 }

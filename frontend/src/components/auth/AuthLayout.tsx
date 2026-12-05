@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import Card3D from '../Card3D';
+import Card3D, { CARD_BACK_URL } from '../Card3D';
 // import authImage from '../../assets/images.webp' #for now i use a place holder image
 
 type AuthLayoutProps = {
@@ -15,8 +15,6 @@ type AuthLayoutProps = {
 // To remove after the card db
 const cardFront =
   'https://cards.scryfall.io/normal/front/e/c/ec191a2f-12b1-438b-b2fe-f88fb82d9b87.jpg?1783905392';
-const cardBack =
-  'https://tolkiengateway.net/w/images/thumb/1/18/Magic_the_Gathering_Card_Back.jpg/640px-Magic_the_Gathering_Card_Back.jpg';
 
 function AuthLayout({ title, subtitle, onSubmit, children }: AuthLayoutProps) {
   return (
@@ -39,7 +37,7 @@ function AuthLayout({ title, subtitle, onSubmit, children }: AuthLayoutProps) {
         )}
       </div>
       <div className="hidden md:flex items-center justify-center p-6">
-        <Card3D front={cardFront} back={cardBack} />
+        <Card3D front={cardFront} back={CARD_BACK_URL} />
       </div>
     </div>
   );
