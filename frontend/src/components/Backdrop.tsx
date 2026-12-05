@@ -23,8 +23,8 @@ function Backdrop({ sources, active = sources[0], overlayClassName }: BackdropPr
           src={src}
           alt=""
           decoding="async"
-          // blur + desaturate keep the mood without the detail
-          className={`absolute inset-0 h-full w-full scale-105 object-cover blur-xs saturate-50 transition-opacity duration-300 motion-reduce:transition-none ${src === active ? 'opacity-100' : 'opacity-0'}`}
+          // desaturated so the picture sets the mood without competing with the content
+          className={`absolute inset-0 h-full w-full scale-105 object-cover saturate-50 transition-opacity duration-300 motion-reduce:transition-none ${src === active ? 'opacity-100' : 'opacity-0'}`}
         />
       ))}
       <div className={`absolute inset-0 ${overlayClassName}`} />

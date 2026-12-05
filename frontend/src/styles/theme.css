@@ -100,8 +100,15 @@
 
 /* color palette from coolors.co */
 
-/* headings without an explicit font class keep a Magic font (their font-beleren* classes win) */
 @layer base {
+  /* No elastic overscroll ("bounce") at the page edges. The backdrop is position: fixed,
+     so it stays put while the bounce shifts the page, and would fill the gap opened above
+     the navbar or below the footer. Only the root scroller reads it from <html>. */
+  html {
+    overscroll-behavior-y: none;
+  }
+
+  /* headings without an explicit font class keep a Magic font (their font-beleren* classes win) */
   h1,
   h2,
   h3,
