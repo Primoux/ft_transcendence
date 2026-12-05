@@ -102,7 +102,8 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
       </div>
     ) : (
       <div className={`${tileClass} ${color}`}>
-        {value3}
+        {/* set codes read as codes: LEA, not lea (CSS only, the data is unchanged) */}
+        <span className="uppercase">{value3}</span>
         <span className={numberClass}>
           {value2 !== undefined && value !== undefined && value2 !== value ? (
             `${value} - ${value2}`
