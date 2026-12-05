@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import TextField from '../auth/TextField';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 import type { User } from '../../types/user';
 import { useAuth } from '../../useAuth';
 
@@ -86,7 +86,7 @@ export function ChangeUsernameForm({ user }: ChangeUsernameFormProps) {
               Cancel
             </button>
           </div>
-          <FormError message={error} />
+          <ErrorMessage message={error} />
         </form>
       )}
 

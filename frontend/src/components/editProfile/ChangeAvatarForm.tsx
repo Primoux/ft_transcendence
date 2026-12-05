@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { User } from '../../types/user';
 import { useAuth } from '../../useAuth';
 import { Avatar } from '../Avatar';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 
 const MAX_BYTES = 2 * 1024 * 1024; // same limit as the backend; checked here only to fail fast
 
@@ -88,7 +88,7 @@ export function ChangeAvatarForm({ user }: { user: User }) {
             </button>
           )}
         </div>
-        <FormError message={message} />
+        <ErrorMessage message={message} />
       </div>
     </div>
   );
