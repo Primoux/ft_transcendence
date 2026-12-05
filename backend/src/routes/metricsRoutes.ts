@@ -58,6 +58,13 @@ const AUTH_EVENTS: Record<string, Record<number, { event: string; result: string
     200: { event: 'login', result: 'success' },
     401: { event: 'login', result: 'failure' },
   },
+  '/auth/login/verify': {
+    200: { event: 'login_2fa', result: 'success' },
+    400: { event: 'login_2fa', result: 'failure' },
+  },
+  '/auth/logout': {
+    200: { event: 'logout', result: 'success' },
+  },
   // registering signs the cookie itself and never goes through /auth/login,
   // so it is counted as a registration, not as a login
   '/auth/register': {
