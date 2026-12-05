@@ -2,7 +2,6 @@ import { GameStatus, type GameMode, type Prisma } from '../../../generated/clien
 import { prisma } from '../prisma.ts';
 
 export interface GlobalLeaderboardStats {
-  userId: string;
   username: string;
   avatarKey: string | null;
   wins: number;
@@ -13,12 +12,12 @@ export interface GlobalLeaderboardStats {
 
 export interface DailyLeaderboardStats {
   username: string;
-  guesses: number;
+  avatarKey: string | null;
+  totalGuesses: number;
   timeMs: number | null;
 }
 
 interface GlobalLeaderboardRow {
-  userId: string;
   username: string;
   avatarKey: string | null;
   wins: bigint;
@@ -78,7 +77,10 @@ export const gameSessionRepository = {
       },
       select: {
         user: {
-          select: { username: true },
+          select: {
+            username: true,
+            avatarKey: true,
+          },
         },
         _count: {
           select: { guesses: true },
@@ -90,19 +92,17 @@ export const gameSessionRepository = {
     return wonSessions.map((wonSession): DailyLeaderboardStats => {
       return {
         username: wonSession.user.username,
-        guesses: wonSession._count.guesses,
+        avatarKey: wonSession.user.avatarKey,
+        totalGuesses: wonSession._count.guesses,
         timeMs: wonSession.elapsedTimeMs,
       };
     });
   },
-  async findGlobalLeaderboard(
-    mode: GameMode,
-    limit: number,
-  ): Promise<GlobalLeaderboardStats[]> {
+  async findGlobalLeaderboard(mode: GameMode, limit: number): Promise<GlobalLeaderboardStats[]> {
     const rows = await prisma.$queryRaw<GlobalLeaderboardRow[]>`
       SELECT
-        u.id AS "userId",
         u.username,
+        u.avatarKey,
         COUNT(*) FILTER (WHERE gs.status = 'WON') AS wins,
         COALESCE(
           AVG(g.guess_count) FILTER (WHERE gs.status = 'WON'),
@@ -132,13 +132,12 @@ export const gameSessionRepository = {
   `;
 
     return rows.map((row): GlobalLeaderboardStats => ({
-      userId: row.userId,
       username: row.username,
       avatarKey: row.avatarKey,
       wins: Number(row.wins),
       avgGuessesOnWins: Number(row.avgGuessesOnWins.toFixed(2)),
       totalGuesses: Number(row.totalGuesses),
-      avgTimeMsOnWins: row.avgTimeMsOnWins
+      avgTimeMsOnWins: row.avgTimeMsOnWins,
     }));
   },
   async updateById(id: string, data: Prisma.GameSessionUpdateInput) {
