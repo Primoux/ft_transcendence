@@ -15,7 +15,11 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
-import { leaderboardService } from '../services/leaderboard.ts';
+import {
+  DEFAULT_LEADERBOARD_LIMIT,
+  leaderboardService,
+  MAX_LEADERBOARD_LIMIT,
+} from '../services/leaderboard.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -24,8 +28,8 @@ import {
   GuessEntity,
   GuessResult,
 } from '../types/game.types.ts';
-import { guessSchema } from '../utils/validation/zodSchema.ts';
 import { normalizeToUtcDay } from '../utils/date.ts';
+import { guessSchema } from '../utils/validation/zodSchema.ts';
 
 const router = express.Router();
 
@@ -131,7 +135,10 @@ router.post('/guess', async (req: Request, res: Response) => {
     comp: buildGuessComp(guessEntity, answerEntity),
   };
   if (result.win) {
-    session = await gameSessionRepository.updateById(session.id, { status: GameStatus.WON });
+    const now = new Date();
+    const elapsedTimeMs = Math.max(0, now.getTime() - session.createdAt.getTime());
+    
+    session = await gameSessionRepository.updateById(session.id, { status: GameStatus.WON, elapsedTimeMs });
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });
     }
@@ -139,16 +146,37 @@ router.post('/guess', async (req: Request, res: Response) => {
   return res.status(200).json({ result: result });
 });
 
-router.get('/classic/leaderboard', async (req: Request, res: Response) => {
+router.get('/classic/leaderboard/friends', async (req: Request, res: Response) => {
   if (!req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
 
+  const rawDate = typeof req.query.date === 'string' ? req.query.date : undefined;
+  if (rawDate && !/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    return res.status(400).json({ err: 'invalid date format, expected YYYY-MM-DD' });
+  }
+
+  const targetDate = rawDate ? new Date(rawDate) : new Date();
+  if (Number.isNaN(targetDate.getTime())) {
+    return res.status(400).json({ err: 'invalid calendar date' });
+  }
+
   const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
     req.userId,
-    new Date(),
+    targetDate,
     GameMode.CLASSIC,
   );
+
+  return res.status(200).json({ leaderboard });
+});
+
+router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
+  const limit = typeof req.query.limit === 'number' ? req.query.limit : DEFAULT_LEADERBOARD_LIMIT;
+  if (limit > 100) {
+    return res.status(400).json({ err: `limit cannot exceed ${MAX_LEADERBOARD_LIMIT}` });
+  }
+
+  const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
 
   return res.status(200).json({ leaderboard });
 });
