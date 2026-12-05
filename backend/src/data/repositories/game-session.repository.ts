@@ -131,16 +131,14 @@ export const gameSessionRepository = {
       LIMIT ${limit}
     `;
 
-    return rows.map(
-      (row): GlobalLeaderboardStats => ({
-        username: row.username,
-        avatarKey: row.avatarKey,
-        wins: Number(row.wins),
-        avgGuessesOnWins: Number(row.avgGuessesOnWins.toFixed(2)),
-        totalGuesses: Number(row.totalGuesses),
-        avgTimeMsOnWins: row.avgTimeMsOnWins,
-      }),
-    );
+    return rows.map((row): GlobalLeaderboardStats => ({
+      username: row.username,
+      avatarKey: row.avatarKey,
+      wins: Number(row.wins),
+      avgGuessesOnWins: Number(row.avgGuessesOnWins.toFixed(2)),
+      totalGuesses: Number(row.totalGuesses),
+      avgTimeMsOnWins: row.avgTimeMsOnWins,
+    }));
   },
   async updateById(id: string, data: Prisma.GameSessionUpdateInput) {
     return prisma.gameSession.update({
