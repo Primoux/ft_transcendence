@@ -128,6 +128,11 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
             minLength={8}
             maxLength={64}
             hint="Passwords must match"
+            mismatchError={
+              newPasswordConfirmation && newPassword !== newPasswordConfirmation
+                ? 'Passwords must match'
+                : undefined
+            }
           />
           <div className="flex gap-2">
             <button className="btn btn-primary btn-sm" disabled={loading}>

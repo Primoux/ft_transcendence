@@ -93,6 +93,11 @@ export default function RegisterPage() {
           minLength={8}
           maxLength={64}
           hint="Passwords must match"
+          mismatchError={
+            passwordConfirmation && password !== passwordConfirmation
+              ? 'Passwords must match'
+              : undefined
+          }
         />
       </div>
 
