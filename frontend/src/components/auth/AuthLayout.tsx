@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Panel from '../Panel';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import Card3D, { CARD_BACK_URL } from '../Card3D';
@@ -18,7 +19,7 @@ const cardFront =
 
 function AuthLayout({ title, subtitle, onSubmit, children }: AuthLayoutProps) {
   return (
-    <div className="card bg-base-100 shadow-xl w-full max-w-4xl grid md:grid-cols-[3fr_2fr] md:min-h-[43rem]">
+    <Panel className="w-full max-w-4xl grid md:grid-cols-[3fr_2fr] md:min-h-[43rem]">
       <div className="p-6 md:p-8 flex flex-col justify-center gap-4">
         <div>
           <Link to="/" className="btn btn-ghost btn-sm w-fit -ml-2 mb-2 gap-1">
@@ -39,7 +40,7 @@ function AuthLayout({ title, subtitle, onSubmit, children }: AuthLayoutProps) {
       <div className="hidden md:flex items-center justify-center p-6">
         <Card3D front={cardFront} back={CARD_BACK_URL} />
       </div>
-    </div>
+    </Panel>
   );
 }
 

@@ -15,6 +15,7 @@ import AttributeCell from '../components/game/AttributeCell.tsx';
 import { getGuessEntities } from '../cardSearchCache.ts';
 import { getSummaryEntity, setSummaryEntity, defaultSummary } from '../summaryCache.ts';
 import Backdrop from '../components/Backdrop.tsx';
+import Panel from '../components/Panel.tsx';
 import Card3D, { CARD_BACK_URL } from '../components/Card3D.tsx';
 import DailyStats, { type DailyStatsData } from '../components/game/DailyStats.tsx';
 import { getGameMode } from '../gameModes.ts';
@@ -27,7 +28,7 @@ const mode = getGameMode('classic');
 // leave far more of the wallpaper visible).
 const darkFade = 'bg-[radial-gradient(closest-side,rgb(0_0_0/0.95)_70%,transparent)]';
 
-const panelClass = 'rounded-3xl p-6 shadow-xl md:p-8';
+const panelPadding = 'p-6 md:p-8';
 
 const categories = [
   'Mana',
@@ -394,9 +395,9 @@ function DlePage() {
             of the flow (absolute inset-0) so it can't make the row taller: it fills the
             card's height exactly and scrolls if its content ever doesn't fit. */}
         <div className="relative">
-          <div className={`${panelClass} bg-base-100 lg:absolute lg:inset-0 lg:overflow-y-auto`}>
+          <Panel className={`${panelPadding} lg:absolute lg:inset-0 lg:overflow-y-auto`}>
             <DailyStats title={mode.title} stats={placeholderStats} />
-          </div>
+          </Panel>
         </div>
         {/* back of the card until found, then it flips to the real card once the
             hint cells have finished revealing (same delay as the win message) */}
@@ -410,7 +411,7 @@ function DlePage() {
         </div>
       </div>
 
-      <section className={`${panelClass} flex flex-col gap-4 bg-base-100`} aria-label="Guesses">
+      <Panel as="section" className={`${panelPadding} gap-4`} aria-label="Guesses">
         {loading ? (
           <div className="flex justify-center">
             <Spinner size="lg" />
@@ -508,7 +509,7 @@ function DlePage() {
             </table>
           </div>
         )}
-      </section>
+      </Panel>
     </main>
   );
 }

@@ -7,9 +7,10 @@ export type GameMode = {
   tagline: string;
   // ambient background picture, served from /public
   wallpaper: string;
-  // pastel gradient, kept per mode so each card has its own mood
+  // gradient in theme colours, e.g. 'from-info/20 to-accent/20' (full classes so Tailwind
+  // picks them up); kept per mode so each card has its own mood
   tint: string;
-  // hover glow colour, e.g. 'hover:shadow-violet-300/60' (full class so Tailwind picks it up)
+  // hover glow colour, e.g. 'hover:shadow-accent/40' (full class so Tailwind picks it up)
   halo: string;
   // flavor line revealed on hover, Magic-card style (quote + attribution)
   flavor: { text: string; source: string };
@@ -43,7 +44,8 @@ const haloBase = 'transition-shadow duration-300 hover:shadow-[0_0_28px_4px]';
 // `isolate` gives the card its own stacking context so the -z-10 wallpaper sits
 // above the card's gradient but below its content; aspect-[3/2] makes it landscape
 // (the card still grows taller if the content ever needs it)
-const cardBase = `group relative isolate flex aspect-[3/2] h-full flex-col gap-3 rounded-3xl border-2 bg-gradient-to-br p-6 shadow-md ${haloBase}`;
+// bg-base-100 under the gradient: the theme tints are see-through, this keeps the card opaque
+const cardBase = `group relative isolate flex aspect-[3/2] h-full flex-col gap-3 rounded-3xl border-2 bg-base-100 bg-gradient-to-br p-6 shadow-md ${haloBase}`;
 
 function GameModeCard({ title, tagline, wallpaper, tint, halo, flavor, link }: GameMode) {
   const available = link !== undefined;

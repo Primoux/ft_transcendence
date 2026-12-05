@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import Panel from '../Panel';
 import { Avatar } from '../Avatar';
 import { useFriendRequests } from '../hooks/useFriendRequests';
 
@@ -13,7 +14,7 @@ function FriendRequests({ onAccepted }: { onAccepted: () => void }) {
   }
 
   return (
-    <div className="card bg-base-100 border border-base-300 w-full max-w-sm">
+    <Panel className="w-full max-w-sm">
       <div className="card-body">
         <h2 className="card-title font-beleren-sc">Friend requests</h2>
         <ul className="list">
@@ -52,7 +53,7 @@ function FriendRequests({ onAccepted }: { onAccepted: () => void }) {
           ))}
         </ul>
       </div>
-    </div>
+    </Panel>
   );
 }
 

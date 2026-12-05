@@ -39,12 +39,13 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
     }
   }
 
+  // theme colours (success / error / warning) as soft tints, with the theme's text colour
   const color =
     comp === 'correct' || (comp === undefined && value3 === undefined)
-      ? 'bg-green-100 text-green-900'
+      ? 'bg-success/25 text-base-content'
       : comp === 'incorrect'
-        ? 'bg-red-100 text-red-900'
-        : 'bg-yellow-100 text-yellow-900';
+        ? 'bg-error/25 text-base-content'
+        : 'bg-warning/30 text-base-content';
 
   const content =
     value3 === undefined ? (

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../../useAuth';
 import type { User } from '../../types/user';
 import CodeForm from '../auth/CodeForm';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 
 type DeleteAccountFormProps = {
   user: User;
@@ -82,7 +82,7 @@ export function DeleteAccountForm({ user }: DeleteAccountFormProps) {
           </button>
         </>
       )}
-      <FormError message={error} />
+      <ErrorMessage message={error} />
     </div>
   );
 }
