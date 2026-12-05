@@ -28,11 +28,14 @@ function PasswordField({
   hint,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  // Green/red only means something when the browser has a rule to check: with `required`
+  // alone (login, current password), any text would turn green even if it's wrong.
+  const validates = minLength !== undefined || maxLength !== undefined;
 
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id}>{label}</label>
-      <label className="input validator w-full">
+      <label className={`input w-full ${validates ? 'validator' : ''}`}>
         {icon}
         <input
           id={id}
