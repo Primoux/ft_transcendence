@@ -4,7 +4,7 @@ import AuthLayout from '../components/auth/AuthLayout';
 import TextField from '../components/auth/TextField';
 import PasswordField from '../components/auth/PasswordField';
 import SubmitButton from '../components/auth/SubmitButton';
-import FormError from '../components/auth/FormError';
+import ErrorMessage from '../components/ErrorMessage';
 import DiscordButton from '../components/auth/DiscordButton';
 import { User as UserIcon, KeyRound } from 'lucide-react';
 import { useAuth } from '../useAuth';
@@ -74,7 +74,7 @@ function LoginPage() {
 
       <SubmitButton loading={loading} label="Log in" loadingLabel="Logging in…" />
       <DiscordButton label="Log in with Discord" />
-      <FormError message={errorMsg} />
+      <ErrorMessage message={errorMsg} />
     </AuthLayout>
   );
 }

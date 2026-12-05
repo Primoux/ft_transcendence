@@ -14,6 +14,54 @@ import GuessInput from '../components/game/GuessInput.tsx';
 import AttributeCell from '../components/game/AttributeCell.tsx';
 import { getGuessEntities } from '../cardSearchCache.ts';
 import { getSummaryEntity, setSummaryEntity, defaultSummary } from '../summaryCache.ts';
+import Backdrop from '../components/Backdrop.tsx';
+import Panel from '../components/Panel.tsx';
+import Card3D, { CARD_BACK_URL } from '../components/Card3D.tsx';
+import DailyStats, { type DailyStatsData } from '../components/game/DailyStats.tsx';
+import { getGameMode } from '../gameModes.ts';
+
+const mode = getGameMode('classic');
+
+// Near-black over most of the screen; the wallpaper only shows along the borders so
+// it doesn't pull attention away from the game. `closest-side` puts 100% at the middle
+// of each screen edge (the default, farthest-corner, would put it at the corners and
+// leave far more of the wallpaper visible).
+const darkFade = 'bg-[radial-gradient(closest-side,rgb(0_0_0/0.95)_70%,transparent)]';
+
+const panelPadding = 'p-6 md:p-8';
+
+const categories = [
+  'Mana',
+  'Color',
+  'Types',
+  'Sub-types',
+  'Power',
+  'Toughness',
+  'Legendary',
+  'Rarity',
+  'Set',
+];
+
+// Hint cells of one row share a rounded box; the guess picture stays outside it.
+function cellClass(index: number) {
+  const ends =
+    index === 0 ? 'rounded-l-xl pl-2' : index === categories.length - 1 ? 'rounded-r-xl pr-2' : '';
+  return `bg-base-200 px-1 py-2 ${ends}`;
+}
+
+// TODO: replace with real data once the backend serves it. "Found today" and the
+// friends list can come from GameSession/Friendship, but the finding time and the
+// winner of the day need a "won at" timestamp, which GameSession doesn't store yet.
+const placeholderAt = (hours: number, minutes: number) =>
+  new Date(new Date().setHours(hours, minutes, 0, 0)).toISOString();
+const placeholderStats: DailyStatsData = {
+  foundCount: 42,
+  friends: [
+    { username: 'Friend 1', guesses: 4, foundAt: placeholderAt(9, 12) },
+    { username: 'Friend 2', guesses: 7, foundAt: placeholderAt(13, 47) },
+  ],
+  winner: { username: 'First public player', guesses: 3, foundAt: placeholderAt(0, 7) },
+};
 
 function DlePage() {
   const [input, setInput] = useState('');
@@ -306,223 +354,162 @@ function DlePage() {
     return summary;
   }
 
+  const winningGuess = guesses.find((guess) => guess.win);
+  const guessInput = (
+    <GuessInput
+      input={input}
+      setInput={setInput}
+      submitFunc={handleSubmit}
+      cards={[...suggestions].sort((c1, c2) => c1.name.localeCompare(c2.name))}
+      guessed={guesses.map((guess) => guess.card.name)}
+    />
+  );
+  const summaryCells = [
+    { value: summary.manaLow, value2: summary.manaHigh, comp: summary.comp['manaValue'] },
+    { value: summary.colorIdentity, comp: summary.comp['colorIdentity'] },
+    { value: summary.types, comp: summary.comp['types'] },
+    { value: summary.subtypes, comp: summary.comp['subtypes'] },
+    { value: summary.powerLow, value2: summary.powerHigh, comp: summary.comp['power'] },
+    {
+      value: summary.toughnessLow,
+      value2: summary.toughnessHigh,
+      comp: summary.comp['toughness'],
+    },
+    { value: summary.legStatus, comp: summary.comp['legStatus'] },
+    { value: summary.rarity, comp: summary.comp['rarity'] },
+    {
+      value: summary.releaseYearLow,
+      value2: summary.releaseYearHigh,
+      value3: summary.releaseSet,
+      comp: summary.comp['releaseYear'],
+    },
+  ];
+
+  // max-w-7xl (80rem): room for 9 fixed-width hint tiles plus the guess picture
   return (
-    <main>
-      <h1>MagicDLE</h1>
-      <h2>Classic mode</h2>
-      <section>
+    <main className="flex w-full max-w-7xl flex-col gap-6 py-6">
+      <Backdrop sources={[mode.wallpaper]} overlayClassName={darkFade} />
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
+        {/* The card sets the row height. On wide screens the stats panel is taken out
+            of the flow (absolute inset-0) so it can't make the row taller: it fills the
+            card's height exactly and scrolls if its content ever doesn't fit. */}
+        <div className="relative">
+          <Panel className={`${panelPadding} lg:absolute lg:inset-0 lg:overflow-y-auto`}>
+            <DailyStats title={mode.title} stats={placeholderStats} />
+          </Panel>
+        </div>
+        {/* back of the card until found, then it flips to the real card once the
+            hint cells have finished revealing (same delay as the win message) */}
+        <div className="mx-auto w-64 lg:w-80">
+          <Card3D
+            front={winningGuess?.fullCardUrl ?? CARD_BACK_URL}
+            back={CARD_BACK_URL}
+            frontAlt={winningGuess?.card.name}
+            showBack={!showWin}
+          />
+        </div>
+      </div>
+
+      <Panel as="section" className={`${panelPadding} gap-4`} aria-label="Guesses">
         {loading ? (
-          <Spinner size="lg" />
-        ) : guesses.length === 0 ? (
-          <div>
-            <GuessInput
-              input={input}
-              setInput={setInput}
-              submitFunc={handleSubmit}
-              cards={[...suggestions].sort((c1, c2) => c1.name.localeCompare(c2.name))}
-              guessed={guesses.map((guess) => guess.card.name)}
-            />
+          <div className="flex justify-center">
+            <Spinner size="lg" />
           </div>
-        ) : null}
-      </section>
+        ) : showWin ? (
+          <p className="text-center font-beleren text-2xl">
+            GG! You've won in {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'}!
+          </p>
+        ) : (
+          <div className="mx-auto w-full max-w-3xl">{guessInput}</div>
+        )}
 
-      <section>
         {guesses.length > 0 && (
-          <div>
-            <div>
-              {/* {guesses.at(-1)!.win  */}
-              {showWin ? (
-                <p>
-                  GG!
-                  <br />
-                  You've won in {guesses.length} guesses!
-                  <br />
-                  <img
-                    src={guesses.find((guess) => guess.win)?.fullCardUrl}
-                    alt={guesses.find((guess) => guess.win)?.card.name}
-                  />
-                </p>
-              ) : (
-                <div>
-                  <GuessInput
-                    input={input}
-                    setInput={setInput}
-                    submitFunc={handleSubmit}
-                    cards={[...suggestions].sort((c1, c2) => c1.name.localeCompare(c2.name))}
-                    guessed={guesses.map((guess) => guess.card.name)}
-                  />
-
-                  <table className="table-auto">
-                    <tbody key={refreshKey}>
-                      <tr>
-                        <td key="summary" className="w-23">
-                          Summary
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.manaLow}
-                            value2={summary.manaHigh}
-                            comp={summary.comp['manaValue']}
-                            delay={0}
-                            lastGuess
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.colorIdentity}
-                            comp={summary.comp['colorIdentity']}
-                            delay={400 * 1}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.types}
-                            comp={summary.comp['types']}
-                            delay={400 * 2}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.subtypes}
-                            comp={summary.comp['subtypes']}
-                            delay={400 * 3}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.powerLow}
-                            value2={summary.powerHigh}
-                            comp={summary.comp['power']}
-                            delay={400 * 4}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.toughnessLow}
-                            value2={summary.toughnessHigh}
-                            comp={summary.comp['toughness']}
-                            delay={400 * 5}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.legStatus}
-                            comp={summary.comp['legStatus']}
-                            delay={400 * 6}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.rarity}
-                            comp={summary.comp['rarity']}
-                            delay={400 * 7}
-                          />
-                        </td>
-                        <td className="p-2 w-26">
-                          <AttributeCell
-                            value={summary.releaseYearLow}
-                            value2={summary.releaseYearHigh}
-                            value3={summary.releaseSet}
-                            comp={summary.comp['releaseYear']}
-                            delay={400 * 8}
-                          />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              <table className="table-auto">
-                <thead>
-                  <tr key="attributesName">
-                    <th key="empty" className="p-3"></th>
-                    <th key="mana" className="p-3">
-                      Mana
+          // the 9 categories don't fit narrow screens: scroll sideways instead of squashing
+          <div className="overflow-x-auto">
+            <table className="mx-auto border-separate border-spacing-y-2">
+              <thead>
+                <tr>
+                  <th />
+                  {categories.map((category) => (
+                    <th
+                      key={category}
+                      className="px-1 font-beleren-sc text-sm font-normal opacity-70"
+                    >
+                      {category}
                     </th>
-                    <th key="color" className="p-3">
-                      Color
-                    </th>
-                    <th key="types" className="p-3">
-                      Types
-                    </th>
-                    <th key="subtypes" className="p-3">
-                      Sub-types
-                    </th>
-                    <th key="power" className="p-3">
-                      Power
-                    </th>
-                    <th key="toughness" className="p-3">
-                      Toughness
-                    </th>
-                    <th key="legendary" className="p-3">
-                      Legendary
-                    </th>
-                    <th key="rarity" className="p-3">
-                      Rarity
-                    </th>
-                    <th key="set" className="p-3">
-                      Set
-                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {/* key re-mounts the row after each guess so its reveal animation replays */}
+              {!showWin && (
+                <tbody key={refreshKey}>
+                  <tr>
+                    <td className="pr-3 font-beleren-sc text-sm">Summary</td>
+                    {summaryCells.map((cell, i) => (
+                      <td key={categories[i]} className={cellClass(i)}>
+                        <AttributeCell {...cell} delay={400 * i} />
+                      </td>
+                    ))}
                   </tr>
-                </thead>
-                <tbody>
-                  {guesses.toReversed().map((guess, index) => {
-                    const isLastGuess = index === 0;
-                    const card = {
-                      manaValue: guess.card.manaValue,
-                      colorIdentity: guess.card.colorIdentity,
-                      types: guess.card.types,
-                      subtypes: guess.card.subtypes,
-                      power: guess.card.power,
-                      toughness: guess.card.toughness,
-                      legStatus: guess.card.legStatus,
-                      rarity: guess.card.rarity,
-                      releaseSet: guess.card.releaseSet,
-                    };
+                </tbody>
+              )}
+              <tbody>
+                {guesses.toReversed().map((guess, index) => {
+                  const isLastGuess = index === 0;
+                  const card = {
+                    manaValue: guess.card.manaValue,
+                    colorIdentity: guess.card.colorIdentity,
+                    types: guess.card.types,
+                    subtypes: guess.card.subtypes,
+                    power: guess.card.power,
+                    toughness: guess.card.toughness,
+                    legStatus: guess.card.legStatus,
+                    rarity: guess.card.rarity,
+                    releaseSet: guess.card.releaseSet,
+                  };
 
-                    return (
-                      <tr key={guess.card.name}>
-                        {/* <td className="p-2">{guess.card.name}</td> */}
-                        <td className="p-2">
+                  return (
+                    <tr key={guess.card.name}>
+                      <td className="pr-3">
+                        {/* tooltip on the right: the scrolling table wrapper would clip
+                            one shown above the first row */}
+                        <div className="tooltip tooltip-right" data-tip={guess.card.name}>
                           <img
-                            className="h-14 max-w-19"
+                            className="h-14 max-w-19 rounded-lg object-cover"
                             src={guess.card.artUrl}
-                            title={guess.card.name}
                             alt={guess.card.name}
                           />
+                        </div>
+                      </td>
+                      {Object.entries(card).map(([name, value], i) => (
+                        <td key={name} className={cellClass(i)}>
+                          {name === 'releaseSet' ? (
+                            <AttributeCell
+                              value={guess.card.releaseYear}
+                              value3={guess.card.releaseSet}
+                              comp={guess.comp['releaseYear']}
+                              lastGuess={isLastGuess}
+                              delay={400 * i}
+                            />
+                          ) : (
+                            <AttributeCell
+                              value={value}
+                              comp={guess.comp[name]}
+                              lastGuess={isLastGuess}
+                              delay={400 * i}
+                            />
+                          )}
                         </td>
-                        {Object.entries(card).map(([name, value], i) => {
-                          return (
-                            <td key={name} className="p-2 w-26">
-                              {name === 'releaseSet' ? (
-                                <AttributeCell
-                                  value={guess.card.releaseYear}
-                                  value3={guess.card.releaseSet}
-                                  comp={guess.comp['releaseYear']}
-                                  lastGuess={isLastGuess}
-                                  delay={400 * i}
-                                />
-                              ) : (
-                                <AttributeCell
-                                  value={value}
-                                  comp={guess.comp[name]}
-                                  lastGuess={isLastGuess}
-                                  delay={400 * i}
-                                />
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
-      </section>
+      </Panel>
     </main>
   );
 }

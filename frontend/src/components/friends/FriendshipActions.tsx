@@ -1,13 +1,15 @@
 import { useFriendship } from '../hooks/useFriendship';
+import ErrorMessage from '../ErrorMessage';
+import Spinner from '../Spinner';
 
 function FriendshipActions({ username }: { username: string }) {
   const { state, busy, sendRequest, accept, remove } = useFriendship(username);
 
   if (state.status === 'loading') {
-    return <span className="loading loading-spinner loading-sm self-start"></span>;
+    return <Spinner size="sm" />;
   }
   if (state.status === 'error') {
-    return <p className="text-error text-sm">Could not load your friendship with this user.</p>;
+    return <ErrorMessage size="sm" message="Could not load your friendship with this user." />;
   }
 
   const friendship = state.friendship;

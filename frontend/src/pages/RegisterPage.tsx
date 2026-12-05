@@ -4,7 +4,7 @@ import AuthLayout from '../components/auth/AuthLayout';
 import TextField from '../components/auth/TextField';
 import PasswordField from '../components/auth/PasswordField';
 import SubmitButton from '../components/auth/SubmitButton';
-import FormError from '../components/auth/FormError';
+import ErrorMessage from '../components/ErrorMessage';
 import DiscordButton from '../components/auth/DiscordButton';
 import { User as UserIcon, KeyRound, Mail } from 'lucide-react';
 import { useAuth } from '../useAuth';
@@ -109,7 +109,7 @@ export default function RegisterPage() {
       </p>
       <SubmitButton loading={loading} label="Create account" loadingLabel="Creating account…" />
       <DiscordButton label="Sign up with Discord" />
-      <FormError message={errorMsg} />
+      <ErrorMessage message={errorMsg} />
     </AuthLayout>
   );
 }

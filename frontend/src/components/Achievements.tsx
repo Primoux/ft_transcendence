@@ -1,4 +1,5 @@
 import { Lock, Trophy } from 'lucide-react';
+import ErrorMessage from './ErrorMessage';
 import { useAchievements } from './hooks/useAchievements';
 import Spinner from './Spinner';
 
@@ -10,7 +11,7 @@ function Achievements({ username }: AchievementsProps) {
   if (result.status === 'loading') return <Spinner />;
   if (result.status === 'private') return null; // UserStats already says the profile is private, no need to say it twice
   if (result.status === 'error')
-    return <p className="text-error text-sm">Error while loading achievements.</p>;
+    return <ErrorMessage size="sm" message="Error while loading achievements." />;
 
   const achievements = result.achievements;
   const unlockedCount = achievements.filter(

@@ -1,3 +1,4 @@
+import { Crown, X } from 'lucide-react';
 import type { AttributeStatus } from '../../types/game.ts';
 import DelayedDiv from './DelayedDiv.tsx';
 import SwapRes from './SwapRes.tsx';
@@ -10,6 +11,36 @@ interface IAttributeCell {
   lastGuess?: boolean;
   delay: number;
 }
+
+// Every tile (both faces, every row) has the same fixed size so columns line up and
+// the flip never resizes anything. 7rem fits the longest single word ("Enchantment")
+// and 5rem fits 4 lines of text, enough for long type/subtype lists.
+const tileClass =
+  'flex h-20 w-28 flex-col items-center justify-center overflow-hidden rounded-md p-2 text-center text-sm leading-4 break-words';
+
+// numbers (mana value, power, toughness, ranges, years) stand out from text values
+const numberClass = 'text-xl leading-6 font-semibold';
+
+const isNumeric = (v: unknown) =>
+  typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v)));
+
+function LegendaryIcon({ legendary }: { legendary: boolean }) {
+  const label = legendary ? 'Legendary' : 'Not legendary';
+  const Icon = legendary ? Crown : X;
+  return (
+    <span title={label}>
+      <Icon className="size-6" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+// face shown before the cell flips to reveal the hint
+const hiddenFace = (
+  <div className={`${tileClass} bg-base-300`}>
+    <img src="/planeswalker-icon.svg" alt="" className="h-7 opacity-40" />
+  </div>
+);
 
 function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }: IAttributeCell) {
   if (
@@ -26,16 +57,17 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
     }
   }
 
+  // theme colours (success / error / warning) as soft tints, with the theme's text colour
   const color =
     comp === 'correct' || (comp === undefined && value3 === undefined)
-      ? 'bg-green-100 text-green-900'
+      ? 'bg-success/25 text-base-content'
       : comp === 'incorrect'
-        ? 'bg-red-100 text-red-900'
-        : 'bg-yellow-100 text-yellow-900';
+        ? 'bg-error/25 text-base-content'
+        : 'bg-warning/30 text-base-content';
 
   const content =
     value3 === undefined ? (
-      <div className={`rounded-md p-3 text-sm ${color}`}>
+      <div className={`${tileClass} ${color}`}>
         {Array.isArray(value) ? (
           value.length > 0 ? (
             value.every((v) => ['White', 'Blue', 'Black', 'Red', 'Green'].includes(v)) ? (
@@ -58,26 +90,30 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
             'N/A'
           )
         ) : value2 !== undefined && value !== undefined && value2 !== value ? (
-          `${value} - ${value2}`
+          <span className={numberClass}>{`${value} - ${value2}`}</span>
+        ) : typeof value === 'boolean' ? (
+          <LegendaryIcon legendary={value} />
         ) : (
-          <>
+          <span className={isNumeric(value ?? value2) ? numberClass : ''}>
             {value?.toString() ?? value2?.toString() ?? 'N/A'}
             {comp === 'higher' ? '↑' : comp === 'lower' ? '↓' : ''}
-          </>
+          </span>
         )}
       </div>
     ) : (
-      <div className={`rounded-md p-3 text-sm ${color}`}>
-        {value3}
-        <br />
-        {value2 !== undefined && value !== undefined && value2 !== value ? (
-          `${value} - ${value2}`
-        ) : (
-          <>
-            {value ?? value2}
-            {comp === 'higher' ? '↑' : comp === 'lower' ? '↓' : ''}
-          </>
-        )}
+      <div className={`${tileClass} ${color}`}>
+        {/* set codes read as codes: LEA, not lea (CSS only, the data is unchanged) */}
+        <span className="uppercase">{value3}</span>
+        <span className={numberClass}>
+          {value2 !== undefined && value !== undefined && value2 !== value ? (
+            `${value} - ${value2}`
+          ) : (
+            <>
+              {value ?? value2}
+              {comp === 'higher' ? '↑' : comp === 'lower' ? '↓' : ''}
+            </>
+          )}
+        </span>
       </div>
     );
 
@@ -87,7 +123,7 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
 
   return (
     <DelayedDiv delay={delay}>
-      <SwapRes delay={delay + 300} onMsg={content} offMsg="idk" />
+      <SwapRes delay={delay + 300} onMsg={content} offMsg={hiddenFace} />
     </DelayedDiv>
   );
 }

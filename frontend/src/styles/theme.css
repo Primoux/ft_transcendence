@@ -30,17 +30,41 @@
   src: url('../assets/font/Matrix-Bold.ttf') format('truetype');
   font-weight: 700;
   font-display: swap;
+  /* The font's own metrics (ascent 633, descent 167, capitals 590, per 1000) leave far
+     more room below the letters than above the capitals, so text centred by the browser
+     looked lifted. Same 800 total (line heights unchanged), but split so the capitals
+     sit centred: 695 - 590 = 105 above them, 105 below the baseline. The overrides also
+     apply on Windows, which otherwise uses different metrics from the file. */
+  ascent-override: 69.5%;
+  descent-override: 10.5%;
+  line-gap-override: 0%;
 }
 
 @theme {
-  --font-sans: 'Matrix', sans-serif;
+  /* default text: the system's plain sans-serif, so it doesn't compete with the Magic
+     fonts (Beleren, Matrix), which are kept for titles, headings, navbar and footer */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-beleren: 'Beleren', serif;
   --font-beleren-sc: 'Beleren Small Caps', serif;
   --font-matrix: 'Matrix', serif;
+
+  /* landing page motion; animate `transform` so it stacks with the
+     translate/scale utilities, which use their own CSS properties */
+  --animate-float: float 4s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
 }
 
 @plugin "daisyui/theme" {
-  name: 'mtgdle';
+  name: 'magicdle';
   default: true;
   prefersdark: false;
   color-scheme: 'light';
@@ -75,3 +99,15 @@
 }
 
 /* color palette from coolors.co */
+
+/* headings without an explicit font class keep a Magic font (their font-beleren* classes win) */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-matrix);
+  }
+}

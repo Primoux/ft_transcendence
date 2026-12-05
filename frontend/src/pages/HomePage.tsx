@@ -1,27 +1,40 @@
-import DlePreview from '../components/DlePreview';
-import type { Dle } from '../types/dle';
+import { useState } from 'react';
+import Backdrop from '../components/Backdrop';
+import GameModeCard from '../components/GameModeCard';
+import { gameModes, getGameMode } from '../gameModes';
 
-const dles: Dle[] = [
-  // Mock data for Dle games
-  { id: 'magic-dle', name: 'MagicDle', players: 2, status: 'not started', link: '/dle' },
-  // { id: "magic-image", name: "MagicImage", players: 3, status: "in progress", link: "/dle" },
-  // { id: "magic-quote", name: "MagicQuote", players: 30, status: "completed", link: "/dle" },
-];
+// shown until the first hover/focus: the playable mode's wallpaper
+const defaultWallpaper = getGameMode('classic').wallpaper;
+const wallpapers = gameModes.map((mode) => mode.wallpaper);
 
 function HomePage() {
+  // last hovered/focused card's wallpaper; it's kept after leaving
+  const [activeWallpaper, setActiveWallpaper] = useState(defaultWallpaper);
+
   return (
-    <div className="pt-12 grid place-items-center rounded-sm">
-      <h1 className="font-beleren-sc text-4xl">MtgDle</h1>
-      <section className="shadow-lg p-10 bg-base-200 rounded-sm">
-        <h2 className="m-4 text-3xl">Today Dle games :</h2>
-        <ul className="flex flex-row flex-wrap justify-center gap-4">
-          {dles.map((dle) => (
-            <li key={dle.id}>
-              <DlePreview {...dle} />
-            </li>
-          ))}
-        </ul>
-      </section>
+    <div className="w-full flex flex-col items-center gap-12 py-12">
+      <Backdrop
+        sources={wallpapers}
+        active={activeWallpaper}
+        // white veil keeps text and cards readable over the art
+        overlayClassName="bg-base-100/30"
+      />
+      <header className="text-center flex flex-col gap-2">
+        <h1 className="font-beleren-sc text-5xl">MagicDle</h1>
+        <p className="font-matrix opacity-70">Chose a game mode : </p>
+      </header>
+      <ul className="flex w-full flex-col items-center gap-10 xl:flex-row xl:items-stretch xl:justify-evenly">
+        {gameModes.map(({ order, ...mode }) => (
+          <li
+            key={mode.id}
+            className={`flex w-full max-w-lg xl:w-[31%] xl:max-w-xl ${order}`}
+            onMouseEnter={() => setActiveWallpaper(mode.wallpaper)}
+            onFocus={() => setActiveWallpaper(mode.wallpaper)}
+          >
+            <GameModeCard {...mode} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

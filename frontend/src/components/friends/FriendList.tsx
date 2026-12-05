@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import Panel from '../Panel';
 import { Avatar } from '../Avatar';
 import { usePresence } from '../../SocketContext';
 import FriendStats from './FriendStats';
@@ -14,7 +15,7 @@ function FriendList({ friends }: { friends: Friend[] }) {
   const { onlineFriends } = usePresence();
 
   return (
-    <div className="card bg-base-100 border border-base-300 w-full max-w-sm">
+    <Panel className="w-full max-w-sm">
       <div className="card-body">
         <h2 className="card-title font-beleren-sc">Friends</h2>
         {friends.length === 0 ? (
@@ -43,7 +44,7 @@ function FriendList({ friends }: { friends: Friend[] }) {
           </ul>
         )}
       </div>
-    </div>
+    </Panel>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { User } from '../../types/user';
 import CodeForm from '../auth/CodeForm';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 import { useAuth } from '../../useAuth';
 
 type TwoFactorToggleProps = { user: User };
@@ -92,7 +92,7 @@ export function TwoFactorToggle({ user }: TwoFactorToggleProps) {
           </button>
         </>
       )}
-      <FormError message={error} />
+      <ErrorMessage message={error} />
     </div>
   );
 }
