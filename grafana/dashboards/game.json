@@ -627,8 +627,10 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "clamp_min(sum (mtgdle_games_started_total{job=\"$job\"}) - sum (mtgdle_games_started_total{job=\"$job\"} offset $__interval), 0)",
-                        "legendFormat": "games started"
+                        "expr": "round(sum(increase(mtgdle_games_started_total{job=\"$job\"}[$__range])))",
+                        "legendFormat": "games started",
+                        "instant": true,
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -646,8 +648,10 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "clamp_min(sum (mtgdle_guesses_total{job=\"$job\"}) - sum (mtgdle_guesses_total{job=\"$job\"} offset $__interval), 0)",
-                        "legendFormat": "guesses"
+                        "expr": "round(sum(increase(mtgdle_guesses_total{job=\"$job\"}[$__range])))",
+                        "legendFormat": "guesses",
+                        "instant": true,
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -665,8 +669,10 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "clamp_min(sum (mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"}) - sum (mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"} offset $__interval), 0)",
-                        "legendFormat": "sign-ups"
+                        "expr": "round(sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"}[$__range])))",
+                        "legendFormat": "sign-ups",
+                        "instant": true,
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -674,18 +680,16 @@
                   }
                 }
               ],
-              "queryOptions": {
-                "interval": "5m"
-              },
+              "queryOptions": {},
               "transformations": []
             }
           },
-          "description": "Games started, guesses made and sign-ups per interval (bar width, 5 minutes minimum).",
+          "description": "Games started, guesses made and sign-ups over the selected time range.",
           "id": 14,
           "links": [],
           "title": "Activity",
           "vizConfig": {
-            "group": "timeseries",
+            "group": "bargauge",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
@@ -693,42 +697,7 @@
                   "color": {
                     "mode": "palette-classic"
                   },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": -1,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "bars",
-                    "fillOpacity": 80,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "normal"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    },
-                    "axisSoftMin": 0,
-                    "axisSoftMax": 5
-                  },
+                  "min": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -743,17 +712,29 @@
                 "overrides": []
               },
               "options": {
+                "displayMode": "gradient",
                 "legend": {
                   "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true
+                  "showLegend": false
                 },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "desc"
-                }
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
               }
             },
             "version": "13.3.0"
@@ -1374,8 +1355,10 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "clamp_min(sum by (event, result) (mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"}) - sum by (event, result) (mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"} offset $__interval), 0)",
-                        "legendFormat": "{{event}} {{result}}"
+                        "expr": "round(sum by (event, result) (increase(mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"}[$__range])))",
+                        "legendFormat": "{{event}} {{result}}",
+                        "instant": true,
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -1383,18 +1366,16 @@
                   }
                 }
               ],
-              "queryOptions": {
-                "interval": "5m"
-              },
+              "queryOptions": {},
               "transformations": []
             }
           },
-          "description": "Authentication events per interval (bar width, 5 minutes minimum): password logins, 2FA code checks and logouts. Green = success, red = failure, blue = logout.",
+          "description": "Authentication events over the selected time range: password logins, 2FA code checks and logouts. Green = success, red = failure, blue = logout.",
           "id": 22,
           "links": [],
           "title": "Auth events",
           "vizConfig": {
-            "group": "timeseries",
+            "group": "bargauge",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
@@ -1402,42 +1383,7 @@
                   "color": {
                     "mode": "palette-classic"
                   },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": -1,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "bars",
-                    "fillOpacity": 80,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "normal"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    },
-                    "axisSoftMin": 0,
-                    "axisSoftMax": 5
-                  },
+                  "min": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -1528,17 +1474,29 @@
                 ]
               },
               "options": {
+                "displayMode": "gradient",
                 "legend": {
                   "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true
+                  "showLegend": false
                 },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "desc"
-                }
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showUnfilled": true,
+                "sizing": "auto",
+                "textMode": "auto",
+                "valueMode": "color"
               }
             },
             "version": "13.3.0"
