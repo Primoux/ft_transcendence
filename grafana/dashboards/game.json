@@ -627,7 +627,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(mtgdle_games_started_total{job=\"$job\"}[1h]))",
+                        "expr": "clamp_min(sum (mtgdle_games_started_total{job=\"$job\"}) - sum (mtgdle_games_started_total{job=\"$job\"} offset $__interval), 0)",
                         "legendFormat": "games started"
                       },
                       "version": "v0"
@@ -646,7 +646,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(mtgdle_guesses_total{job=\"$job\"}[1h]))",
+                        "expr": "clamp_min(sum (mtgdle_guesses_total{job=\"$job\"}) - sum (mtgdle_guesses_total{job=\"$job\"} offset $__interval), 0)",
                         "legendFormat": "guesses"
                       },
                       "version": "v0"
@@ -665,7 +665,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"}[1h]))",
+                        "expr": "clamp_min(sum (mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"}) - sum (mtgdle_auth_events_total{job=\"$job\",event=\"register\",result=\"success\"} offset $__interval), 0)",
                         "legendFormat": "sign-ups"
                       },
                       "version": "v0"
@@ -674,14 +674,16 @@
                   }
                 }
               ],
-              "queryOptions": {},
+              "queryOptions": {
+                "interval": "5m"
+              },
               "transformations": []
             }
           },
-          "description": "Games started, guesses made and sign-ups over the past hour, at each point in time.",
+          "description": "Games started, guesses made and sign-ups per interval (bar width, 5 minutes minimum).",
           "id": 14,
           "links": [],
-          "title": "Activity per hour",
+          "title": "Activity",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -697,10 +699,10 @@
                     "axisColorMode": "text",
                     "axisLabel": "",
                     "axisPlacement": "auto",
-                    "barAlignment": 0,
+                    "barAlignment": -1,
                     "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 15,
+                    "drawStyle": "bars",
+                    "fillOpacity": 80,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -709,7 +711,7 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "linear",
-                    "lineWidth": 2,
+                    "lineWidth": 1,
                     "pointSize": 5,
                     "scaleDistribution": {
                       "type": "linear"
@@ -719,7 +721,7 @@
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "none"
+                      "mode": "normal"
                     },
                     "thresholdsStyle": {
                       "mode": "off"
@@ -1372,7 +1374,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "round(sum by (event, result) (increase(mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"}[1h])))",
+                        "expr": "clamp_min(sum by (event, result) (mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"}) - sum by (event, result) (mtgdle_auth_events_total{job=\"$job\",event=~\"login|login_2fa|logout\"} offset $__interval), 0)",
                         "legendFormat": "{{event}} {{result}}"
                       },
                       "version": "v0"
@@ -1381,14 +1383,16 @@
                   }
                 }
               ],
-              "queryOptions": {},
+              "queryOptions": {
+                "interval": "5m"
+              },
               "transformations": []
             }
           },
-          "description": "Authentication events per hour: password logins, 2FA code checks and logouts. Green = success, red = failure, blue = logout.",
+          "description": "Authentication events per interval (bar width, 5 minutes minimum): password logins, 2FA code checks and logouts. Green = success, red = failure, blue = logout.",
           "id": 22,
           "links": [],
-          "title": "Auth events per hour",
+          "title": "Auth events",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -1404,10 +1408,10 @@
                     "axisColorMode": "text",
                     "axisLabel": "",
                     "axisPlacement": "auto",
-                    "barAlignment": 0,
+                    "barAlignment": -1,
                     "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 15,
+                    "drawStyle": "bars",
+                    "fillOpacity": 80,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -1416,7 +1420,7 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "linear",
-                    "lineWidth": 2,
+                    "lineWidth": 1,
                     "pointSize": 5,
                     "scaleDistribution": {
                       "type": "linear"
@@ -1426,7 +1430,7 @@
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "none"
+                      "mode": "normal"
                     },
                     "thresholdsStyle": {
                       "mode": "off"
