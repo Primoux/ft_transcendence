@@ -2,7 +2,7 @@ import { Message, Prisma } from '../../../generated/client.ts';
 import { prisma } from '../prisma.ts';
 
 export const messageRepository = {
-  async create(data: Prisma.MessageCreateInput) {
+  async create(data: Prisma.MessageUncheckedCreateInput) {
     return prisma.message.create({ data });
   },
   async findById(id: string) {

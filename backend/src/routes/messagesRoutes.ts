@@ -1,10 +1,11 @@
 import express from 'express';
 import { userRepository } from '../data/repositories/index.ts';
+import { MAX_MESSAGE_LENGTH, messagesService } from '../services/messages.ts';
 import {
-  DEFAULT_MESSAGES_LIMIT,
-  MAX_MESSAGES_LIMIT,
-  messagesService,
-} from '../services/messages.ts';
+  getConversationQuerySchema,
+  sendMessageBodySchema,
+} from '../utils/validation/zodSchema.ts';
+import * as zod from 'zod';
 
 const router = express.Router();
 
@@ -13,35 +14,12 @@ router.get('/with/:username', async (req, res) => {
     return res.status(401).json({ err: 'no user logged' });
   }
 
-  const rawLimit = typeof req.query.limit === 'string' ? req.query.limit : undefined;
-  let limit: number | undefined;
-
-  if (rawLimit !== undefined) {
-    const parsedLimit = Number(rawLimit);
-    if (
-      rawLimit === '' ||
-      !Number.isInteger(parsedLimit) ||
-      parsedLimit < 1 ||
-      parsedLimit > MAX_MESSAGES_LIMIT
-    ) {
-      return res.status(400).json({
-        err: `limit must be an integer between 1 and ${MAX_MESSAGES_LIMIT}`,
-      });
-    }
-    limit = parsedLimit;
-  } else {
-    limit = DEFAULT_MESSAGES_LIMIT;
+  const parsedQuery = getConversationQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
   }
 
-  const rawCursor = typeof req.query.limit === 'string' ? req.query.limit : undefined;
-  let cursor: string | undefined;
-
-  if (rawCursor !== undefined) {
-    if (rawCursor.trim() === '') {
-      return res.status(400).json({ err: 'cursor must be a non-empty string' });
-    }
-    cursor = rawCursor.trim();
-  }
+  const { limit, cursor } = parsedQuery.data;
 
   const otherUser = await userRepository.findByUsername(req.params.username);
   if (!otherUser) {
@@ -62,6 +40,40 @@ router.get('/with/:username', async (req, res) => {
     messages: result.messages,
     nextCursor: result.nextCursor,
   });
+});
+
+router.post('/with/:username', async (req, res) => {
+  if (!req.userId) {
+    return res.status(401).json({ err: 'no user logged' });
+  }
+
+  const parsedBody = sendMessageBodySchema.safeParse(req.body);
+  if (!parsedBody.success) {
+	return res.status(400).json({ err: zod.flattenError(parsedBody.error) });
+  }
+
+  const { content } = parsedBody.data;
+
+  const otherUser = await userRepository.findByUsername(req.params.username);
+  if (!otherUser) {
+    return res.status(404).json({ err: 'User not found' });
+  }
+
+  const result = await messagesService.sendMessage(req.userId, otherUser.id, content);
+  if (!result.ok) {
+    switch (result.reason) {
+      case 'SELF_MESSAGE':
+        return res.status(400).json({ err: 'Cannot send a message to yourself' });
+      case 'EMPTY_CONTENT':
+        return res.status(400).json({ err: 'Message content cannot be empty' });
+      case 'CONTENT_TOO_LONG':
+        return res.status(400).json({ err: `Message exceeds ${MAX_MESSAGE_LENGTH} characters` });
+      case 'NOT_FRIENDS':
+        return res.status(403).json({ err: 'You are not friends with this user' });
+    }
+  }
+
+  return res.status(201).json({ message: result.message });
 });
 
 export default router;

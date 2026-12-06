@@ -1,4 +1,9 @@
 import * as zod from 'zod';
+import {
+  DEFAULT_MESSAGES_LIMIT,
+  MAX_MESSAGE_LENGTH,
+  MAX_MESSAGES_LIMIT,
+} from '../../services/messages.ts';
 
 const minUsernameLength = 3;
 const maxUsernameLength = 15;
@@ -63,4 +68,18 @@ export const changeRoleSchema = zod.object({
 export const guessSchema = zod.object({
   session: zod.string().nonempty(),
   card: zod.string().nonempty(),
+});
+
+export const getConversationQuerySchema = zod.object({
+  limit: zod.coerce.number().int().min(1).max(MAX_MESSAGES_LIMIT).default(DEFAULT_MESSAGES_LIMIT),
+  cursor: zod.string().min(1).optional(),
+});
+
+export const sendMessageBodySchema = zod.object({
+  content: zod
+    .string()
+    .max(MAX_MESSAGE_LENGTH)
+    .refine((val) => val.trim().length > 0, {
+      message: 'Message content cannot be empty',
+    }),
 });
