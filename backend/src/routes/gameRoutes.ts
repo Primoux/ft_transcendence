@@ -1,11 +1,12 @@
 import type { Request, Response } from 'express';
 import express from 'express';
+import * as zod from 'zod';
 import {
   DailyGame,
   Rarity as DatabaseRarity,
   GameMode,
-  GameStatus,
   GameSession,
+  GameStatus,
   MagicCard,
   Prisma,
 } from '../../generated/client.ts';
@@ -15,6 +16,7 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
+import { leaderboardService } from '../services/leaderboard.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -23,9 +25,16 @@ import {
   GuessEntity,
   GuessResult,
 } from '../types/game.types.ts';
-import { guessSchema } from '../utils/validation/zodSchema.ts';
+import { normalizeToUtcDay } from '../utils/date.ts';
+import {
+  friendsLeaderboardQuerySchema,
+  globalLeaderboardQuerySchema,
+  guessSchema,
+} from '../utils/validation/zodSchema.ts';
 
 const router = express.Router();
+
+const DEFAULT_PLAYABLE_CARDS_LIMIT = 5000;
 
 router.get('/', (req: Request, res: Response) => {
   res.json({ msg: 'hw' });
@@ -37,8 +46,9 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   }
   res.status(200);
   try {
-    var cardPool: MagicCard[] = await cardRepository.findAllPlayable();
-    const today: Date = new Date();
+    var cardPool: MagicCard[] = await cardRepository.findAllPlayable(DEFAULT_PLAYABLE_CARDS_LIMIT);
+    const today: Date = normalizeToUtcDay(new Date());
+
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
       req.userId,
       today,
@@ -58,6 +68,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
     var dailyCardEntity: CardEntity = buildCardEntity(dailyCard);
     console.log(dailyCard.name);
     var guessCardList: MagicCard[] = await guessRepository.findGuessedCardsBySession(session.id);
+    var totalWinners = await gameSessionRepository.countWinnersByDailyGameId(session.dailyGameId);
   } catch (err) {
     return res.status(500).json({ err: 'database issue' });
   }
@@ -79,7 +90,12 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   } catch (err) {
     return res.status(500).json({ err: "couldn't resolve card properties" });
   }
-  return res.json({ pool: frontCardPool, session: session.id, guessResultList: guessResultList });
+  return res.json({
+    pool: frontCardPool,
+    session: session.id,
+    guessResultList: guessResultList,
+    totalWinners,
+  });
 });
 
 router.post('/guess', async (req: Request, res: Response) => {
@@ -91,7 +107,7 @@ router.post('/guess', async (req: Request, res: Response) => {
     return res.status(404).json({ err: parsedInput.error.issues });
   }
   try {
-    const today: Date = new Date();
+    const today: Date = normalizeToUtcDay(new Date());
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
       req.userId,
       today,
@@ -128,12 +144,52 @@ router.post('/guess', async (req: Request, res: Response) => {
     comp: buildGuessComp(guessEntity, answerEntity),
   };
   if (result.win) {
-    session = await gameSessionRepository.updateById(session.id, { status: GameStatus.WON });
+    const now = new Date();
+    const elapsedTimeMs = Math.max(0, now.getTime() - session.createdAt.getTime());
+
+    session = await gameSessionRepository.updateById(session.id, {
+      status: GameStatus.WON,
+      elapsedTimeMs,
+    });
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });
     }
   }
   return res.status(200).json({ result: result });
+});
+
+router.get('/classic/leaderboard/friends', async (req: Request, res: Response) => {
+  if (!req.userId) {
+    return res.status(401).json({ err: 'no user logged' });
+  }
+
+  const parsedQuery = friendsLeaderboardQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+  }
+
+  const { date } = parsedQuery.data;
+
+  const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
+    req.userId,
+    date,
+    GameMode.CLASSIC,
+  );
+
+  return res.status(200).json({ leaderboard });
+});
+
+router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
+  const parsedQuery = globalLeaderboardQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+  }
+
+  const { limit } = parsedQuery.data;
+
+  const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
+
+  return res.status(200).json({ leaderboard });
 });
 
 // router.post("/classic/session", async (req: Request, res: Response) => {

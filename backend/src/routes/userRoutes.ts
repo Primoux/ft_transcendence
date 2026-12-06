@@ -361,7 +361,7 @@ router.post('/:username/friend-request', async (req, res) => {
     return res.status(201).json(friendshipStateFor(req.userId, created));
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      return res.status(409).json({ error: 'friend request already sent' });
+      return res.status(409).json({ error: 'friend request conflict' });
     }
     throw error;
   }

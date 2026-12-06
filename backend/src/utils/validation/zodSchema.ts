@@ -1,4 +1,5 @@
 import * as zod from 'zod';
+import { DEFAULT_LEADERBOARD_LIMIT, MAX_LEADERBOARD_LIMIT } from '../../services/leaderboard.ts';
 
 const minUsernameLength = 3;
 const maxUsernameLength = 15;
@@ -63,4 +64,20 @@ export const changeRoleSchema = zod.object({
 export const guessSchema = zod.object({
   session: zod.string().nonempty(),
   card: zod.string().nonempty(),
+});
+
+export const friendsLeaderboardQuerySchema = zod.object({
+  date: zod.iso
+    .date('invalid date format, expected YYYY-MM-DD')
+    .transform((val) => new Date(val))
+    .default(() => new Date()),
+});
+
+export const globalLeaderboardQuerySchema = zod.object({
+  limit: zod.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_LEADERBOARD_LIMIT)
+    .default(DEFAULT_LEADERBOARD_LIMIT),
 });

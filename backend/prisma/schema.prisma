@@ -138,7 +138,7 @@ model Friendship {
   id        String           @id @default(cuid(2))
   status    FriendshipStatus @default(PENDING)
   createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  updatedAt DateTime         @default(now()) @updatedAt
 
   senderId String
   sender   User   @relation("SentFriendships", fields: [senderId], references: [id], onDelete: Cascade)
@@ -190,10 +190,11 @@ model UserAchievement {
 model GameSession {
   id        String     @id @default(cuid(2))
   createdAt DateTime   @default(now())
+  elapsedTimeMs Int?
   status    GameStatus @default(IN_PROGRESS)
 
-  userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   dailyGameId String
   dailyGame   DailyGame @relation(fields: [dailyGameId], references: [id], onDelete: Cascade)
@@ -213,7 +214,7 @@ model DailyGame {
 
   sessions GameSession[]
 
-  @@unique([date, mode])
+  @@unique([mode, date])
 }
 
 model MagicCard {

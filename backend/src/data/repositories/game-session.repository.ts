@@ -1,5 +1,30 @@
-import { GameMode, GameStatus, Prisma } from '../../../generated/client.js';
+import { GameStatus, type GameMode, type Prisma } from '../../../generated/client.ts';
 import { prisma } from '../prisma.ts';
+
+export interface GlobalLeaderboardStats {
+  username: string;
+  avatarKey: string | null;
+  wins: number;
+  avgGuessesOnWins: number;
+  totalGuesses: number;
+  avgTimeMsOnWins: number | null;
+}
+
+export interface DailyLeaderboardStats {
+  username: string;
+  avatarKey: string | null;
+  totalGuesses: number;
+  timeMs: number | null;
+}
+
+interface GlobalLeaderboardRow {
+  username: string;
+  avatarKey: string | null;
+  wins: bigint;
+  avgGuessesOnWins: number;
+  totalGuesses: bigint;
+  avgTimeMsOnWins: number | null;
+}
 
 export const gameSessionRepository = {
   async create(data: Prisma.GameSessionUncheckedCreateInput) {
@@ -40,10 +65,94 @@ export const gameSessionRepository = {
     });
     return wonSessions.map(({ _count: { guesses } }) => guesses);
   },
+  async findDailyLeaderboardByUserIds(
+    dailyGameId: string,
+    userIds: string[],
+  ): Promise<DailyLeaderboardStats[]> {
+    const wonSessions = await prisma.gameSession.findMany({
+      where: {
+        userId: { in: userIds },
+        status: GameStatus.WON,
+        dailyGameId,
+      },
+      select: {
+        user: {
+          select: {
+            username: true,
+            avatarKey: true,
+          },
+        },
+        _count: {
+          select: { guesses: true },
+        },
+        elapsedTimeMs: true,
+      },
+      orderBy: [{ guesses: { _count: 'asc' } }, { elapsedTimeMs: { sort: 'asc', nulls: 'last' } }],
+    });
+    return wonSessions.map((wonSession): DailyLeaderboardStats => {
+      return {
+        username: wonSession.user.username,
+        avatarKey: wonSession.user.avatarKey,
+        totalGuesses: wonSession._count.guesses,
+        timeMs: wonSession.elapsedTimeMs,
+      };
+    });
+  },
+  async findGlobalLeaderboard(mode: GameMode, limit: number): Promise<GlobalLeaderboardStats[]> {
+    const rows = await prisma.$queryRaw<GlobalLeaderboardRow[]>`
+      SELECT
+        u.username,
+        u."avatarKey",
+        COUNT(*) FILTER (WHERE gs.status = 'WON') AS wins,
+        COALESCE(
+          AVG(g.guess_count) FILTER (WHERE gs.status = 'WON'),
+          0
+        )::float AS "avgGuessesOnWins",
+        COALESCE(SUM(g.guess_count), 0)::bigint AS "totalGuesses",
+        COALESCE(
+          AVG(gs."elapsedTimeMs") FILTER (WHERE gs.status = 'WON'),
+          0
+        )::float AS "avgTimeMsOnWins"
+      FROM "User" u
+      JOIN "GameSession" gs ON gs."userId" = u.id
+      JOIN "DailyGame" dg ON dg.id = gs."dailyGameId"
+      LEFT JOIN (
+        SELECT "gameSessionId", COUNT(*) AS guess_count
+        FROM "Guess"
+        GROUP BY "gameSessionId"
+      ) g ON g."gameSessionId" = gs.id
+      WHERE dg.mode = ${mode}::"GameMode"
+        AND u."privateProfile" = false
+      GROUP BY u.username, u."avatarKey"
+      HAVING COUNT(*) FILTER (WHERE gs.status = 'WON') > 0
+      ORDER BY
+        wins DESC,
+        "avgGuessesOnWins" ASC,
+        "avgTimeMsOnWins" ASC
+      LIMIT ${limit}
+    `;
+
+    return rows.map((row): GlobalLeaderboardStats => ({
+      username: row.username,
+      avatarKey: row.avatarKey,
+      wins: Number(row.wins),
+      avgGuessesOnWins: Number(row.avgGuessesOnWins.toFixed(2)),
+      totalGuesses: Number(row.totalGuesses),
+      avgTimeMsOnWins: row.avgTimeMsOnWins,
+    }));
+  },
   async updateById(id: string, data: Prisma.GameSessionUpdateInput) {
     return prisma.gameSession.update({
       where: { id },
       data,
+    });
+  },
+  async countWinnersByDailyGameId(dailyGameId: string) {
+    return prisma.gameSession.count({
+      where: {
+        dailyGameId,
+        status: GameStatus.WON,
+      },
     });
   },
   async countSince(startDate: Date) {
