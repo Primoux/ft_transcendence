@@ -5,10 +5,10 @@ export const messageRepository = {
   async create(data: Prisma.MessageCreateInput) {
     return prisma.message.create({ data });
   },
-  findById(id: string) {
+  async findById(id: string) {
     return prisma.message.findUnique({ where: { id } });
   },
-  findConversation(
+  async findConversation(
     userId1: string,
     userId2: string,
     options: { limit: number; cursor?: string },
@@ -28,7 +28,7 @@ export const messageRepository = {
       }),
     });
   },
-  deleteById(id: string) {
+  async deleteById(id: string) {
     return prisma.message.delete({ where: { id } });
   },
 };

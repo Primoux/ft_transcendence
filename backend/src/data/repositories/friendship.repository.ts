@@ -89,6 +89,19 @@ export const friendshipRepository = {
       sentAt: request.createdAt,
     }));
   },
+  async areFriends(userId1: string, userId2: string): Promise<boolean> {
+    const friendship = await prisma.friendship.findFirst({
+      where: {
+        OR: [
+          { senderId: userId1, receiverId: userId2 },
+          { senderId: userId2, receiverId: userId1 },
+        ],
+        status: FriendshipStatus.ACCEPTED,
+      },
+      select: {id: true}
+    });
+    return friendship != null;
+  },
   async delete(id: string) {
     return prisma.friendship.delete({
       where: { id },
