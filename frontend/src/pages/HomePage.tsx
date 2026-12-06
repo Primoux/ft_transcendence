@@ -21,7 +21,7 @@ function HomePage() {
       />
       <header className="text-center flex flex-col gap-2">
         <h1 className="font-beleren-sc text-5xl">MagicDle</h1>
-        <p className="font-matrix opacity-70">Chose a game mode : </p>
+        <p className="font-matrix opacity-70">Choose a game mode:</p>
       </header>
       <ul className="flex w-full flex-col items-center gap-10 xl:flex-row xl:items-stretch xl:justify-evenly">
         {gameModes.map(({ order, ...mode }) => (

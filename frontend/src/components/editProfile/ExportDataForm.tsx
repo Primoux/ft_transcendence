@@ -5,7 +5,7 @@ import ErrorMessage from '../ErrorMessage';
 // "idle": shows the button. "confirm": a code was mailed, waiting for it.
 type Step = 'idle' | 'confirm';
 
-const FALLBACK_FILENAME = 'mtgdle-data.json';
+const FALLBACK_FILENAME = 'magicdle-data.json';
 
 // The backend suggests a name in `Content-Disposition: attachment; filename="..."`.
 function filenameFrom(response: Response): string {
