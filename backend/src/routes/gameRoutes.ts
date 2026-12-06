@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import express from 'express';
+import * as zod from 'zod';
 import {
   DailyGame,
   Rarity as DatabaseRarity,
@@ -15,11 +16,7 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
-import {
-  DEFAULT_LEADERBOARD_LIMIT,
-  leaderboardService,
-  MAX_LEADERBOARD_LIMIT,
-} from '../services/leaderboard.ts';
+import { leaderboardService } from '../services/leaderboard.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -29,7 +26,11 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { normalizeToUtcDay } from '../utils/date.ts';
-import { guessSchema } from '../utils/validation/zodSchema.ts';
+import {
+  friendsLeaderboardQuerySchema,
+  globalLeaderboardQuerySchema,
+  guessSchema,
+} from '../utils/validation/zodSchema.ts';
 
 const router = express.Router();
 
@@ -162,25 +163,16 @@ router.get('/classic/leaderboard/friends', async (req: Request, res: Response) =
     return res.status(401).json({ err: 'no user logged' });
   }
 
-  const rawDate = typeof req.query.date === 'string' ? req.query.date : undefined;
-  let targetDate: Date | undefined;
-
-  if (rawDate !== undefined) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-      return res.status(400).json({ err: 'invalid date format, expected YYYY-MM-DD' });
-    }
-    const parsedDate = new Date(rawDate);
-    if (Number.isNaN(parsedDate.getTime())) {
-      return res.status(400).json({ err: 'invalid calendar date' });
-    }
-    targetDate = parsedDate;
-  } else {
-    targetDate = new Date();
+  const parsedQuery = friendsLeaderboardQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
   }
+
+  const { date } = parsedQuery.data;
 
   const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
     req.userId,
-    targetDate,
+    date,
     GameMode.CLASSIC,
   );
 
@@ -188,25 +180,12 @@ router.get('/classic/leaderboard/friends', async (req: Request, res: Response) =
 });
 
 router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
-  const rawLimit = typeof req.query.limit === 'string' ? req.query.limit : undefined;
-  let limit: number | undefined;
-
-  if (rawLimit !== undefined) {
-    const parsedLimit = Number(rawLimit);
-    if (
-      rawLimit === '' ||
-      !Number.isInteger(parsedLimit) ||
-      parsedLimit < 1 ||
-      parsedLimit > MAX_LEADERBOARD_LIMIT
-    ) {
-      return res.status(400).json({
-        err: `limit must be an integer between 1 and ${MAX_LEADERBOARD_LIMIT}`,
-      });
-    }
-    limit = parsedLimit;
-  } else {
-    limit = DEFAULT_LEADERBOARD_LIMIT;
+  const parsedQuery = globalLeaderboardQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
   }
+
+  const { limit } = parsedQuery.data;
 
   const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
 
