@@ -35,7 +35,6 @@ router.get('/with/:username', async (req, res) => {
         return res.status(403).json({ err: 'You are not friends with this user' });
     }
   }
-
   return res.status(200).json({
     messages: result.messages,
     nextCursor: result.nextCursor,
