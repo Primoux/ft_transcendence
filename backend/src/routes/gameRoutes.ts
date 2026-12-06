@@ -4,8 +4,8 @@ import {
   DailyGame,
   Rarity as DatabaseRarity,
   GameMode,
-  GameStatus,
   GameSession,
+  GameStatus,
   MagicCard,
   Prisma,
 } from '../../generated/client.ts';
@@ -15,6 +15,7 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
+import { cardService } from '../services/card.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -37,7 +38,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   }
   res.status(200);
   try {
-    var cardPool: MagicCard[] = await cardRepository.findAllPlayable();
+    var cardPool: MagicCard[] = await cardService.getPlayableCardsForMode(GameMode.CLASSIC);
     const today: Date = new Date();
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
       req.userId,

@@ -1,8 +1,6 @@
 import type { Prisma } from '../../../generated/client.ts';
 import { prisma } from '../prisma.ts';
 
-const DEFAULT_PLAYABLE_CARDS_LIMIT = 5000;
-
 export const cardRepository = {
   async upsert(card: Prisma.MagicCardCreateInput) {
     const { oracleId, ...updateFields } = card;
@@ -90,9 +88,18 @@ export const cardRepository = {
       "releaseSetName" = EXCLUDED."releaseSetName";
     `;
   },
-  async findAllPlayable(maxCards: number = DEFAULT_PLAYABLE_CARDS_LIMIT) {
+  async findAllPlayable(maxCards: number, cardType?: string) {
     return prisma.magicCard.findMany({
-      where: { edhrecRank: { not: null } },
+      where: {
+        edhrecRank: { not: null },
+        ...(cardType && {
+          OR: [
+            { types: { has: cardType }},
+            { supertypes: { has: cardType } },
+            { subtypes: { has: cardType } },
+          ],
+        }),
+      },
       orderBy: { edhrecRank: 'asc' },
       take: maxCards,
     });
