@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import type { User } from '../types/user';
+import Panel from '../components/Panel';
 import { ChangeUsernameForm } from '../components/editProfile/ChangeUsernameForm';
 import { ChangePasswordForm } from '../components/editProfile/ChangePasswordForm';
 import { TogglePrivateProfile } from '../components/editProfile/TogglePrivateProfile';
@@ -25,16 +26,14 @@ type SectionProps = {
 // the border, padding and spacing all come from here.
 function Section({ title, danger = false, children }: SectionProps) {
   return (
-    <section
-      className={`card bg-base-100 border shadow-xl ${danger ? 'border-error' : 'border-base-300'}`}
-    >
+    <Panel as="section" danger={danger}>
       <div className="card-body">
         <h2 className={`card-title font-beleren-sc ${danger ? 'text-error' : ''}`}>{title}</h2>
         {/* divide-y: a thin line between each setting. "*:" applies to every direct child:
             vertical padding around each setting, none below the last one. */}
         <div className="flex flex-col divide-y divide-base-300 *:py-4 *:last:pb-0">{children}</div>
       </div>
-    </section>
+    </Panel>
   );
 }
 

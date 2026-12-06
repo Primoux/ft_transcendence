@@ -1,4 +1,5 @@
 import { useUserStats } from './hooks/useUser';
+import ErrorMessage from './ErrorMessage';
 import Spinner from './Spinner';
 
 type userStatProps = { username: string };
@@ -10,7 +11,7 @@ function UserStats({ username }: userStatProps) {
     return <p className="text-sm text-base-content/70">This user has made their stats private.</p>;
   if (stats.status === 'loading') return <Spinner />;
   if (stats.status === 'error')
-    return <p className="text-error text-sm">Error while fetching user's stats.</p>;
+    return <ErrorMessage size="sm" message="Error while fetching user's stats." />;
 
   return (
     <section className="flex flex-col gap-3">

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import CodeForm from '../auth/CodeForm';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 
 // "idle": shows the button. "confirm": a code was mailed, waiting for it.
 type Step = 'idle' | 'confirm';
 
-const FALLBACK_FILENAME = 'mtgdle-data.json';
+const FALLBACK_FILENAME = 'magicdle-data.json';
 
 // The backend suggests a name in `Content-Disposition: attachment; filename="..."`.
 function filenameFrom(response: Response): string {
@@ -96,7 +96,7 @@ export function ExportDataForm() {
         </>
       )}
       {info && <p className="text-success">{info}</p>}
-      <FormError message={error} />
+      <ErrorMessage message={error} />
     </div>
   );
 }

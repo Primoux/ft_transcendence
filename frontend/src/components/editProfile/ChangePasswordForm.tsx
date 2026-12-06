@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PasswordField from '../auth/PasswordField';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 import type { User } from '../../types/user';
 import { useAuth } from '../../useAuth';
 
@@ -142,7 +142,7 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
               Cancel
             </button>
           </div>
-          <FormError message={error} />
+          <ErrorMessage message={error} />
         </form>
       )}
 

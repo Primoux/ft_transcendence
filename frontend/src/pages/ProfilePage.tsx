@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router';
+import Panel from '../components/Panel';
 import UserStats from '../components/UserStats.tsx';
 import Achievements from '../components/Achievements.tsx';
 import { ProfileDetails } from '../components/profile/ProfileDetails.tsx';
@@ -30,7 +31,7 @@ function ProfilePage() {
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 items-start justify-center w-full max-w-4xl">
-      <section className="card bg-base-100 border border-base-300 shadow-xl w-full lg:flex-1">
+      <Panel as="section" className="w-full lg:flex-1">
         <div className="card-body gap-4">
           <ProfileDetails userToView={user.user} />
           <UserStats username={user.user.username} />
@@ -44,7 +45,7 @@ function ProfilePage() {
             <FriendshipActions key={user.user.username} username={user.user.username} />
           )}
         </div>
-      </section>
+      </Panel>
       {!isOwnProfile ? null : (
         <>
           <div className="divider divider-horizontal"></div>

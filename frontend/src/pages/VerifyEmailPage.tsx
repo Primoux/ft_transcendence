@@ -3,7 +3,7 @@ import { Mail } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import CodeForm from '../components/auth/CodeForm';
 import TextField from '../components/auth/TextField';
-import FormError from '../components/auth/FormError';
+import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../useAuth';
 import { api } from '../api.ts';
 
@@ -66,7 +66,7 @@ function VerifyEmailPage() {
           icon={<Mail className="h-[1em] opacity-50" />}
         />
         <button className="btn btn-outline btn-sm">Send a code to this address</button>
-        <FormError message={addressMsg} />
+        <ErrorMessage message={addressMsg} />
       </form>
 
       <button type="button" className="btn btn-ghost btn-sm" onClick={auth.logout}>

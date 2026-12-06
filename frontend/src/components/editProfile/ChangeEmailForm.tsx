@@ -3,7 +3,7 @@ import { Mail, KeyRound } from 'lucide-react';
 import type { User } from '../../types/user';
 import TextField from '../auth/TextField';
 import CodeForm from '../auth/CodeForm';
-import FormError from '../auth/FormError';
+import ErrorMessage from '../ErrorMessage';
 import { useAuth } from '../../useAuth';
 
 type ChangeEmailFormProps = { user: User };
@@ -170,7 +170,7 @@ export function ChangeEmailForm({ user }: ChangeEmailFormProps) {
         </>
       )}
 
-      <FormError message={error} />
+      <ErrorMessage message={error} />
     </div>
   );
 }

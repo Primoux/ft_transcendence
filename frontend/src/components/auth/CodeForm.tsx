@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import SubmitButton from './SubmitButton';
-import FormError from './FormError';
+import ErrorMessage from '../ErrorMessage';
 
 type CodeFormProps = {
   // Both callbacks return an error message to display, or null when it worked.
@@ -64,7 +64,7 @@ function CodeForm({ onSubmit, onResend, submitLabel = 'Verify' }: CodeFormProps)
         </button>
       )}
       {info && <p className="text-success">{info}</p>}
-      <FormError message={error} />
+      <ErrorMessage message={error} />
     </form>
   );
 }
