@@ -18,7 +18,6 @@ router.get('/with/:username', async (req, res) => {
 
   if (rawLimit !== undefined) {
     const parsedLimit = Number(rawLimit);
-
     if (
       rawLimit === '' ||
       !Number.isInteger(parsedLimit) ||
@@ -50,7 +49,6 @@ router.get('/with/:username', async (req, res) => {
   }
 
   const result = await messagesService.getConversation(req.userId, otherUser.id, { limit, cursor });
-
   if (!result.ok) {
     switch (result.reason) {
       case 'SELF_CONVERSATION':
@@ -59,6 +57,7 @@ router.get('/with/:username', async (req, res) => {
         return res.status(403).json({ err: 'You are not friends with this user' });
     }
   }
+
   return res.status(200).json({
     messages: result.messages,
     nextCursor: result.nextCursor,
