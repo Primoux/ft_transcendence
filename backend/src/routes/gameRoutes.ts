@@ -163,13 +163,19 @@ router.get('/classic/leaderboard/friends', async (req: Request, res: Response) =
   }
 
   const rawDate = typeof req.query.date === 'string' ? req.query.date : undefined;
-  if (rawDate && !/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-    return res.status(400).json({ err: 'invalid date format, expected YYYY-MM-DD' });
-  }
+  let targetDate: Date | undefined;
 
-  const targetDate = rawDate ? new Date(rawDate) : new Date();
-  if (Number.isNaN(targetDate.getTime())) {
-    return res.status(400).json({ err: 'invalid calendar date' });
+  if (rawDate !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      return res.status(400).json({ err: 'invalid date format, expected YYYY-MM-DD' });
+    }
+    const parsedDate = new Date(rawDate);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ err: 'invalid calendar date' });
+    }
+    targetDate = parsedDate;
+  } else {
+    targetDate = new Date();
   }
 
   const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
@@ -183,10 +189,10 @@ router.get('/classic/leaderboard/friends', async (req: Request, res: Response) =
 
 router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
   const rawLimit = typeof req.query.limit === 'string' ? req.query.limit : undefined;
+  let limit: number | undefined;
 
   if (rawLimit !== undefined) {
     const parsedLimit = Number(rawLimit);
-
     if (
       rawLimit === '' ||
       !Number.isInteger(parsedLimit) ||
@@ -197,9 +203,10 @@ router.get('/classic/leaderboard/global', async (req: Request, res: Response) =>
         err: `limit must be an integer between 1 and ${MAX_LEADERBOARD_LIMIT}`,
       });
     }
+    limit = parsedLimit;
+  } else {
+    limit = DEFAULT_LEADERBOARD_LIMIT;
   }
-
-  const limit = rawLimit !== undefined ? Number(rawLimit) : DEFAULT_LEADERBOARD_LIMIT;
 
   const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
 
