@@ -16,6 +16,7 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
+import { cardService } from '../services/card.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -43,9 +44,8 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   }
   res.status(200);
   try {
-    var cardPool: MagicCard[] = await cardRepository.findAllPlayable(DEFAULT_PLAYABLE_CARDS_LIMIT);
+    var cardPool: MagicCard[] = await cardService.getPlayableCardsForMode(GameMode.CLASSIC);
     const today: Date = normalizeToUtcDay(new Date());
-
     var session: GameSession | null = await gameSessionRepository.findByUserAndDateAndMode(
       req.userId,
       today,
