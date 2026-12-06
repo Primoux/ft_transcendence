@@ -98,7 +98,7 @@ export const friendshipRepository = {
         ],
         status: FriendshipStatus.ACCEPTED,
       },
-      select: {id: true}
+      select: { id: true },
     });
     return friendship != null;
   },

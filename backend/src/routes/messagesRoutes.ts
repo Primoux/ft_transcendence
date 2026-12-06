@@ -49,7 +49,7 @@ router.post('/with/:username', async (req, res) => {
 
   const parsedBody = sendMessageBodySchema.safeParse(req.body);
   if (!parsedBody.success) {
-	return res.status(400).json({ err: zod.flattenError(parsedBody.error) });
+    return res.status(400).json({ err: zod.flattenError(parsedBody.error) });
   }
 
   const { content } = parsedBody.data;
