@@ -31,6 +31,11 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
 
   async function handleSubmitPassword(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    // the browser checks each field's length, not that both fields match: same check as register
+    if (newPassword !== newPasswordConfirmation) {
+      setError('Passwords must match');
+      return;
+    }
     setError(null);
     try {
       setLoading(true);
@@ -46,7 +51,12 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
       });
       const body = await response.json();
       if (!response.ok) {
-        setError(body.error || body.fieldErrors?.newPassword?.[0] || 'unknown error');
+        setError(
+          body.error ||
+            body.fieldErrors?.newPassword?.[0] ||
+            body.fieldErrors?.newPasswordConfirmation?.[0] ||
+            'unknown error',
+        );
       } else {
         close();
         setInfo(hasPassword ? 'Password changed.' : 'Password set.');
@@ -104,6 +114,9 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
             placeholder=""
             autoComplete="new-password"
             onChange={setNewPassword}
+            minLength={8}
+            maxLength={64}
+            hint="Must be 8 to 64 characters"
           />
           <PasswordField
             id="confirm new password"
@@ -112,6 +125,14 @@ export function ChangePasswordForm({ user }: ChangePasswordFormProps) {
             placeholder=""
             autoComplete="new-password"
             onChange={setNewPasswordConfirmation}
+            minLength={8}
+            maxLength={64}
+            hint="Passwords must match"
+            mismatchError={
+              newPasswordConfirmation && newPassword !== newPasswordConfirmation
+                ? 'Passwords must match'
+                : undefined
+            }
           />
           <div className="flex gap-2">
             <button className="btn btn-primary btn-sm" disabled={loading}>

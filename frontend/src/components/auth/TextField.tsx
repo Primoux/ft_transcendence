@@ -27,10 +27,14 @@ function TextField({
   maxLength,
   hint,
 }: TextFieldProps) {
+  // Green/red only means something when the browser has a rule to check: with `required`
+  // alone (login), any text would turn green even if it's wrong.
+  const validates = minLength !== undefined || maxLength !== undefined || type === 'email';
+
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id}>{label}</label>
-      <label className="input validator w-full">
+      <label className={`input w-full ${validates ? 'validator' : ''}`}>
         {icon}
         <input
           id={id}

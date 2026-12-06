@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
 type PasswordFieldProps = {
@@ -13,6 +13,9 @@ type PasswordFieldProps = {
   minLength?: number;
   maxLength?: number;
   hint?: string;
+  // Set to mark the field invalid for a rule the browser can't check on its own
+  // (both passwords must match): red field, and the browser blocks the form with it.
+  mismatchError?: string;
 };
 
 function PasswordField({
@@ -26,15 +29,26 @@ function PasswordField({
   minLength,
   maxLength,
   hint,
+  mismatchError,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // setCustomValidity is a method of the DOM element, not an attribute: it needs the ref.
+  // An empty string makes the field valid again.
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(mismatchError ?? '');
+  }, [mismatchError]);
+  // Green/red only means something when the browser has a rule to check: with `required`
+  // alone (login, current password), any text would turn green even if it's wrong.
+  const validates = minLength !== undefined || maxLength !== undefined;
 
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id}>{label}</label>
-      <label className="input validator w-full">
+      <label className={`input w-full ${validates ? 'validator' : ''}`}>
         {icon}
         <input
+          ref={inputRef}
           id={id}
           name={id}
           type={visible ? 'text' : 'password'}
