@@ -9,12 +9,10 @@ import {
   scryfallSyncRepository,
   dailyGameRepository,
 } from '../data/repositories/index.ts';
+import { getOnlineUsers } from '../services/users-status.ts';
 
 const router = express.Router();
 collectDefaultMetrics(); // collect default metrics like process_cpu_user_seconds_total, process_resident_memory_bytes, etc.
-
-const ACTIVE_WINDOW = 15 * 60 * 1000; // 15 minutes in milliseconds
-export const lastSeen = new Map<string, number>(); // userId -> last seen timestamp
 
 // a failing query must not break the whole /metrics endpoint
 async function safe(fn: () => Promise<void>) {
@@ -60,6 +58,13 @@ const AUTH_EVENTS: Record<string, Record<number, { event: string; result: string
     200: { event: 'login', result: 'success' },
     401: { event: 'login', result: 'failure' },
   },
+  '/auth/login/verify': {
+    200: { event: 'login_2fa', result: 'success' },
+    400: { event: 'login_2fa', result: 'failure' },
+  },
+  '/auth/logout': {
+    200: { event: 'logout', result: 'success' },
+  },
   // registering signs the cookie itself and never goes through /auth/login,
   // so it is counted as a registration, not as a login
   '/auth/register': {
@@ -95,15 +100,12 @@ new Gauge({
   },
 });
 
+// read from the presence sockets, so it is exact and instant
 new Gauge({
-  name: 'mtgdle_active_users',
-  help: 'Users seen in the last 15 minutes',
+  name: 'mtgdle_online_users',
+  help: 'Users with at least one open socket',
   collect() {
-    const limit = Date.now() - ACTIVE_WINDOW;
-    for (const [userId, time] of lastSeen) {
-      if (time < limit) lastSeen.delete(userId);
-    }
-    this.set(lastSeen.size);
+    this.set(getOnlineUsers().length);
   },
 });
 
@@ -118,6 +120,25 @@ new Gauge({
 });
 
 // ---- Games ----
+
+// Real counters, incremented by the game routes when the action happens.
+// The gauges below count database rows, which drop when the cleanup deletes some:
+// a graph of how many happened over time must come from these counters instead.
+export const gamesStarted = new Counter({
+  name: 'mtgdle_games_started_total',
+  help: 'Game sessions started',
+});
+
+export const guessesMade = new Counter({
+  name: 'mtgdle_guesses_total',
+  help: 'Guesses made',
+});
+
+// No session is ever set to LOST (no guess limit): the dashboard shows games won / games started.
+export const gamesWon = new Counter({
+  name: 'mtgdle_games_won_total',
+  help: 'Game sessions won',
+});
 
 new Gauge({
   name: 'mtgdle_game_sessions',
