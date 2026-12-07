@@ -250,7 +250,8 @@ function LeaderboardPage() {
   }
 
   return (
-    <main className="flex w-full max-w-3xl flex-col gap-6 py-6">
+    // mb-auto: top-aligned, so switching tabs doesn't move the panel as its height changes
+    <main className="mb-auto flex w-full max-w-3xl flex-col gap-6 py-6">
       <Backdrop sources={[mode.wallpaper]} overlayClassName={darkFade} />
 
       {/* everything sits in the panel, like on the game page: the dark backdrop would
