@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import NavBar from './components/NavBar';
 import ProfilePage from './pages/ProfilePage';
 import DlePage from './pages/DlePage';
+import LeaderboardPage from './pages/LeaderboardPage';
 import EditProfilePage from './pages/EditProfilePage';
 import AdminPage from './pages/AdminPage';
 import { useAuth } from './useAuth';
@@ -28,6 +29,7 @@ function App() {
     profileElement,
     editProfileElement,
     dleElement,
+    leaderboardElement,
     verifyEmailElement,
     verify2faElement,
     homeElement,
@@ -39,6 +41,7 @@ function App() {
     homeElement = <HomePage />;
     editProfileElement = <EditProfilePage user={auth.authState.user} />;
     dleElement = <DlePage />;
+    leaderboardElement = <LeaderboardPage />;
     const role = auth.authState.user.role;
     if (role === 'MODERATOR' || role === 'ADMIN' || role === 'OWNER') {
       adminElement = <AdminPage />;
@@ -54,6 +57,7 @@ function App() {
     profileElement = <Navigate to="/verify-email" replace />;
     editProfileElement = <Navigate to="/verify-email" replace />;
     dleElement = <Navigate to="/verify-email" replace />;
+    leaderboardElement = <Navigate to="/verify-email" replace />;
     homeElement = <Navigate to="/verify-email" replace />;
     verify2faElement = <Navigate to="/" replace />;
     adminElement = <Navigate to="/verify-email" replace />;
@@ -64,6 +68,7 @@ function App() {
     profileElement = <Navigate to="/login" replace />;
     editProfileElement = <Navigate to="/login" replace />;
     dleElement = <Navigate to="/login" replace />;
+    leaderboardElement = <Navigate to="/login" replace />;
     adminElement = <Navigate to="/login" replace />;
     verifyEmailElement = <Navigate to="/login" replace />;
     verify2faElement = <TwoFactorLoginPage />;
@@ -82,6 +87,7 @@ function App() {
           <Route path="/users/:username" element={profileElement} />
           <Route path="/" element={homeElement} />
           <Route path="/dle" element={dleElement} />
+          <Route path="/leaderboard" element={leaderboardElement} />
           <Route path="/admin" element={adminElement} />
           {/* Public in every auth state: readable before registering, so no per-state element. */}
           <Route path="/privacy" element={<PrivacyPage />} />
