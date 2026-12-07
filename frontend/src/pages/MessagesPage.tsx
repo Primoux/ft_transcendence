@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import type { FormEvent } from 'react';
 import type { Message } from "../types/messages";
 import { useAuth } from "../useAuth";
+import { Send } from "lucide-react";
 
 interface IMessageInput {
   input: string;
@@ -12,14 +13,21 @@ interface IMessageInput {
 
 function MessageInput({ input, setInput, sendMessage }: IMessageInput) {
 	return (
-		<form onSubmit={sendMessage} className="flex w-full space-y-3">
+		<form onSubmit={sendMessage} className="flex w-full space-y-3 gap-2 pt-2">
 			<input
 				value={input}
 				onChange={(e) => {setInput(e.target.value)}}
 				placeholder="Type something..."
 				className="input input-bordered flex-1"
 			/>
-			<button type="submit" className="btn">Send</button>
+			{/* <button type="submit" className="btn btn-primary">Send</button> */}
+			<button
+				type="submit"
+				className={`btn ${input.trim() ? "btn-primary" : "btn-disabled"}`}
+				disabled={!input.trim()}
+			>
+				<Send size={18}/>
+			</button>
 		</form>
 	);
 }
@@ -87,8 +95,10 @@ export function MessagesPage() {
 	}
 
 	return (
-		<main className="w-[39rem] h-[40rem]  mx-auto">
-			<h2>Messages with {username}</h2>
+		<main className="w-[39rem] h-[43rem]  mx-auto flex flex-col">
+			<h2 className="text-lg font-semibold border-b border-base-300 pb-1 mb-4">
+				Messages with {username}
+			</h2>
 			<ul className="w-full h-full overflow-y-auto p-2">
 				{ messages.map((msg) => {
 					const isSender = userId === msg.senderId;
