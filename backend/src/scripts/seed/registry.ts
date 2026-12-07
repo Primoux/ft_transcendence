@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import {
   achievementRepository,
   cardRepository,
+  friendshipRepository,
   userRepository,
 } from '../../data/repositories/index.ts';
 import { Rarity, Color, Category } from '../../../generated/client.ts';
@@ -58,6 +59,30 @@ export const registry = {
       });
     }
     console.log(`Fake users ready, all with the password "password".`);
+  },
+  async friendships() {
+    const pairs = [
+      ['alice', 'bob'],
+      ['alice', 'diane'],
+      ['alice', 'eliott'],
+      ['bob', 'charlie'],
+      ['diane', 'eliott'],
+      ['gabin', 'ines'],
+      ['ines', 'jules'],
+    ] as const;
+
+    for (const [senderName, receiverName] of pairs) {
+      const sender = await userRepository.findByUsername(senderName);
+      const receiver = await userRepository.findByUsername(receiverName);
+      if (!sender || !receiver) continue;
+      if (await friendshipRepository.findByUsers(sender.id, receiver.id)) continue;
+      await friendshipRepository.create({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        status: 'ACCEPTED',
+      });
+    }
+    console.log('Fake friendships ready.');
   },
   async achievements() {
     const achievements = [
