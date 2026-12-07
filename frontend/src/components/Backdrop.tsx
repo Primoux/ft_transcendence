@@ -1,3 +1,9 @@
+// Near-black over most of the screen; the wallpaper only shows along the borders so
+// it doesn't pull attention away from the content. `closest-side` puts 100% at the middle
+// of each screen edge (the default, farthest-corner, would put it at the corners and
+// leave far more of the wallpaper visible).
+export const darkFade = 'bg-[radial-gradient(closest-side,rgb(0_0_0/0.95)_70%,transparent)]';
+
 type BackdropProps = {
   // every picture that may be shown; all are mounted so switching never re-downloads
   sources: string[];
