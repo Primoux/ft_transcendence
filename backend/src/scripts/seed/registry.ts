@@ -3,10 +3,55 @@ import bcrypt from 'bcryptjs';
 import {
   achievementRepository,
   cardRepository,
+  dailyGameRepository,
+  friendshipRepository,
+  gameSessionRepository,
   userRepository,
 } from '../../data/repositories/index.ts';
-import { Rarity, Color, Category } from '../../../generated/client.ts';
+import { Rarity, Color, Category, GameMode } from '../../../generated/client.ts';
 import { SpecialAchievementId } from '../../types/achievement.ts';
+import { normalizeToUtcDay } from '../../utils/date.ts';
+
+const FAKE_USERS = [
+  { username: 'alice', role: 'ADMIN' },
+  { username: 'bob', role: 'MODERATOR' },
+  { username: 'charlie', role: 'MODERATOR' },
+  { username: 'diane' },
+  { username: 'eliott' },
+  { username: 'fanny', privateProfile: true },
+  { username: 'gabin' },
+  { username: 'hugo', privateProfile: true },
+  { username: 'ines' },
+  { username: 'jules' },
+] as const;
+
+const SEEDED_DAYS = 14;
+
+function pickRandom<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function randomInt(min: number, max: number) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+// not Math.random: a skipped day must stay skipped when the seed runs again
+function playedThatDay(username: string, date: Date) {
+  let hash = 0;
+  for (const char of `${username}${date.toISOString()}`) {
+    hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  }
+  return Math.abs(hash) % 4 !== 0;
+}
+
+function shuffled<T>(items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = randomInt(0, i);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 export const registry = {
   // The password is generated here and only ever shown once, in the logs of the first startup:
@@ -34,20 +79,7 @@ export const registry = {
   // They all share one known password, which is why they must never exist in prod.
   async fakeUsers() {
     const passwordHash = await bcrypt.hash('password', 10);
-    const users = [
-      { username: 'alice', role: 'ADMIN' },
-      { username: 'bob', role: 'MODERATOR' },
-      { username: 'charlie', role: 'MODERATOR' },
-      { username: 'diane' },
-      { username: 'eliott' },
-      { username: 'fanny', privateProfile: true },
-      { username: 'gabin' },
-      { username: 'hugo', privateProfile: true },
-      { username: 'ines' },
-      { username: 'jules' },
-    ] as const;
-
-    for (const user of users) {
+    for (const user of FAKE_USERS) {
       if (await userRepository.findByUsername(user.username)) continue;
       // a fake but verified address, for the same reason as the owner
       await userRepository.create({
@@ -58,6 +90,84 @@ export const registry = {
       });
     }
     console.log(`Fake users ready, all with the password "password".`);
+  },
+  async friendships() {
+    const pairs = [
+      ['alice', 'bob'],
+      ['alice', 'diane'],
+      ['alice', 'eliott'],
+      ['bob', 'charlie'],
+      ['diane', 'eliott'],
+      ['gabin', 'ines'],
+      ['ines', 'jules'],
+    ] as const;
+
+    for (const [senderName, receiverName] of pairs) {
+      const sender = await userRepository.findByUsername(senderName);
+      const receiver = await userRepository.findByUsername(receiverName);
+      if (!sender || !receiver) continue;
+      if (await friendshipRepository.findByUsers(sender.id, receiver.id)) continue;
+      await friendshipRepository.create({
+        senderId: sender.id,
+        receiverId: receiver.id,
+        status: 'ACCEPTED',
+      });
+    }
+    console.log('Fake friendships ready.');
+  },
+  async dailyGames() {
+    const cards = await cardRepository.findAllPlayable(500);
+    if (cards.length === 0) {
+      console.log('No playable card: daily games not created.');
+      return;
+    }
+
+    const today = normalizeToUtcDay(new Date());
+    for (let daysAgo = 0; daysAgo < SEEDED_DAYS; daysAgo++) {
+      const date = new Date(today);
+      date.setUTCDate(today.getUTCDate() - daysAgo);
+      await dailyGameRepository.findOrCreate(pickRandom(cards).oracleId, date, GameMode.CLASSIC);
+    }
+    console.log(`Daily games ready for the last ${SEEDED_DAYS} days.`);
+  },
+  async gameSessions() {
+    const cards = await cardRepository.findAllPlayable(500);
+    const today = normalizeToUtcDay(new Date());
+
+    for (let daysAgo = 0; daysAgo < SEEDED_DAYS; daysAgo++) {
+      const date = new Date(today);
+      date.setUTCDate(today.getUTCDate() - daysAgo);
+      const dailyGame = await dailyGameRepository.findByDateAndMode(date, GameMode.CLASSIC);
+      if (!dailyGame) continue;
+
+      for (const { username } of FAKE_USERS) {
+        const user = await userRepository.findByUsername(username);
+        if (!user) continue;
+        if (await gameSessionRepository.findByUserAndDateAndMode(user.id, date, GameMode.CLASSIC)) {
+          continue;
+        }
+
+        if (!playedThatDay(username, date)) continue;
+        const won = Math.random() < 0.8;
+
+        // a card can't be guessed twice in a game
+        const wrongCards = shuffled(cards.filter((c) => c.oracleId !== dailyGame.targetCardId));
+        const wrongCount = Math.min(randomInt(won ? 0 : 1, 9), wrongCards.length);
+        const guessedIds = wrongCards.slice(0, wrongCount).map((c) => c.oracleId);
+        if (won) guessedIds.push(dailyGame.targetCardId);
+
+        await gameSessionRepository.create({
+          userId: user.id,
+          dailyGameId: dailyGame.id,
+          status: won ? 'WON' : 'IN_PROGRESS',
+          elapsedTimeMs: won ? randomInt(20_000, 600_000) : null,
+          guesses: {
+            create: guessedIds.map((guessedCardId, i) => ({ attemptNumber: i + 1, guessedCardId })),
+          },
+        });
+      }
+    }
+    console.log('Fake game sessions ready.');
   },
   async achievements() {
     const achievements = [
