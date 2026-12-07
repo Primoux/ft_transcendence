@@ -3,7 +3,7 @@ import Panel from '../Panel';
 import { Avatar } from '../Avatar';
 import { useSocket } from '../../SocketContext';
 import FriendStats from './FriendStats';
-import { MessageSquareMore } from 'lucide-react'
+import { MessageSquareMore } from 'lucide-react';
 
 export type Friend = {
   id: string;

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
 import { Avatar } from './components/Avatar';
 import type { User } from './types/user';
-import type { Message } from './types/messages'
+import type { Message } from './types/messages';
 
 export function SocketProvider({ children }: SocketProviderProps) {
   const { authState } = useAuth();
@@ -101,10 +101,9 @@ export function SocketProvider({ children }: SocketProviderProps) {
           label: 'View',
           onClick: () => {
             navRef.current(`/messages/${encodeURIComponent(message.senderUsername)}`);
-          }
-        }
-      }
-      );
+          },
+        },
+      });
     }
 
     socket.on('presence:sync', presenceSync);
@@ -128,7 +127,9 @@ export function SocketProvider({ children }: SocketProviderProps) {
   }, [userId]);
 
   return (
-    <SocketContext.Provider value={{ onlineFriends: visibleOnlineFriends, activeConversation, setActiveConversation }}>
+    <SocketContext.Provider
+      value={{ onlineFriends: visibleOnlineFriends, activeConversation, setActiveConversation }}
+    >
       {children}
     </SocketContext.Provider>
   );
