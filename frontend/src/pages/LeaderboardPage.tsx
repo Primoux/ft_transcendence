@@ -206,15 +206,19 @@ function emptyDailyMessage(scope: Scope, isToday: boolean) {
     : 'Neither you nor your friends found the card that day.';
 }
 
-function AllTimeRanking() {
+function AllTimeRanking({ scope }: { scope: Scope }) {
   const result = useLeaderboard<AllTimeLeaderboardEntry>(
-    '/api/dle/classic/leaderboard/all-time/global',
+    `/api/dle/classic/leaderboard/all-time/${scope}`,
   );
 
   return (
     <Ranking
       result={result}
-      empty="Nobody has won a game yet."
+      empty={
+        scope === 'global'
+          ? 'Nobody has won a game yet.'
+          : 'Neither you nor your friends have won a game yet.'
+      }
       columns={[
         { label: 'Wins', value: (entry) => entry.wins },
         { label: 'Avg. guesses', value: (entry) => entry.avgGuessesOnWins.toFixed(1) },
@@ -268,27 +272,31 @@ function LeaderboardPage() {
                 role="tab"
                 aria-selected={tab === id}
                 className={tabClass(tab === id)}
-                onClick={() => setSearchParams(id === 'daily' ? {} : { tab: id })}
+                onClick={() => {
+                  // a new tab starts on today but keeps the scope
+                  const next = new URLSearchParams();
+                  if (id !== 'daily') next.set('tab', id);
+                  if (scope === 'global') next.set('scope', 'global');
+                  setSearchParams(next);
+                }}
               >
                 {label}
               </button>
             ))}
           </div>
-          {tab === 'daily' && (
-            <div role="tablist" className="tabs tabs-box tabs-sm">
-              {scopes.map(({ id, label }) => (
-                <button
-                  key={id}
-                  role="tab"
-                  aria-selected={scope === id}
-                  className={tabClass(scope === id)}
-                  onClick={() => setParam('scope', id === 'global' ? 'global' : null)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div role="tablist" className="tabs tabs-box tabs-sm">
+            {scopes.map(({ id, label }) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={scope === id}
+                className={tabClass(scope === id)}
+                onClick={() => setParam('scope', id === 'global' ? 'global' : null)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {tab === 'daily' ? (
@@ -298,7 +306,7 @@ function LeaderboardPage() {
             onDayChange={(newDay) => setParam('date', newDay)}
           />
         ) : (
-          <AllTimeRanking />
+          <AllTimeRanking scope={scope} />
         )}
       </Panel>
     </main>
