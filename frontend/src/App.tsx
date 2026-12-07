@@ -7,6 +7,7 @@ import ProfilePage from './pages/ProfilePage';
 import DlePage from './pages/DlePage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import EditProfilePage from './pages/EditProfilePage';
+import MessagesPage from './pages/MessagesPage';
 import AdminPage from './pages/AdminPage';
 import { useAuth } from './useAuth';
 import Spinner from './components/Spinner';
@@ -28,6 +29,7 @@ function App() {
     registerElement,
     profileElement,
     editProfileElement,
+    messagesElement,
     dleElement,
     leaderboardElement,
     verifyEmailElement,
@@ -40,6 +42,7 @@ function App() {
     profileElement = <ProfilePage />;
     homeElement = <HomePage />;
     editProfileElement = <EditProfilePage user={auth.authState.user} />;
+    messagesElement = <MessagesPage />;
     dleElement = <DlePage />;
     leaderboardElement = <LeaderboardPage />;
     const role = auth.authState.user.role;
@@ -56,6 +59,7 @@ function App() {
     registerElement = <Navigate to="/verify-email" replace />;
     profileElement = <Navigate to="/verify-email" replace />;
     editProfileElement = <Navigate to="/verify-email" replace />;
+    messagesElement = <Navigate to="/verify-email" replace />;
     dleElement = <Navigate to="/verify-email" replace />;
     leaderboardElement = <Navigate to="/verify-email" replace />;
     homeElement = <Navigate to="/verify-email" replace />;
@@ -67,6 +71,7 @@ function App() {
     registerElement = <RegisterPage />;
     profileElement = <Navigate to="/login" replace />;
     editProfileElement = <Navigate to="/login" replace />;
+    messagesElement = <Navigate to="/login" replace />;
     dleElement = <Navigate to="/login" replace />;
     leaderboardElement = <Navigate to="/login" replace />;
     adminElement = <Navigate to="/login" replace />;
@@ -85,6 +90,7 @@ function App() {
           <Route path="/verify-email" element={verifyEmailElement} />
           <Route path="/2fa/verify" element={verify2faElement} />
           <Route path="/users/:username" element={profileElement} />
+          <Route path="/messages/:username" element={messagesElement} />
           <Route path="/" element={homeElement} />
           <Route path="/dle" element={dleElement} />
           <Route path="/leaderboard" element={leaderboardElement} />

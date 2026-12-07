@@ -97,6 +97,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
       socket.off('friend:offline', friendGoesOffline);
       socket.off('friend:status', friendStatus);
       socket.off('friend:accepted', friendAccepted);
+
       socket.disconnect();
     };
   }, [userId]);
