@@ -35,6 +35,12 @@ export const userRepository = {
   async findAll() {
     return prisma.user.findMany();
   },
+  async findAllIds(): Promise<string[]> {
+    const userIds = await prisma.user.findMany({
+      select: { id: true },
+    });
+    return userIds.map(({ id }) => id);
+  },
   async updateById(id: string, data: Prisma.UserUpdateInput) {
     return prisma.user.update({
       where: { id },

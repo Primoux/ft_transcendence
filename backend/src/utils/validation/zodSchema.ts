@@ -71,14 +71,20 @@ export const guessSchema = zod.object({
   card: zod.string().nonempty(),
 });
 
-export const friendsLeaderboardQuerySchema = zod.object({
+export const dailyLeaderboardQuerySchema = zod.object({
   date: zod.iso
     .date('invalid date format, expected YYYY-MM-DD')
     .transform((val) => new Date(val))
     .default(() => new Date()),
+  limit: zod.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_LEADERBOARD_LIMIT)
+    .default(DEFAULT_LEADERBOARD_LIMIT),
 });
 
-export const globalLeaderboardQuerySchema = zod.object({
+export const allTimeLeaderboardQuerySchema = zod.object({
   limit: zod.coerce
     .number()
     .int()

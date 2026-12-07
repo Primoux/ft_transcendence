@@ -1,6 +1,5 @@
 import type { Request, Response } from 'express';
 import express from 'express';
-import * as zod from 'zod';
 import {
   DailyGame,
   Rarity as DatabaseRarity,
@@ -16,7 +15,6 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
-import { leaderboardService } from '../services/leaderboard.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -26,11 +24,8 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { normalizeToUtcDay } from '../utils/date.ts';
-import {
-  friendsLeaderboardQuerySchema,
-  globalLeaderboardQuerySchema,
-  guessSchema,
-} from '../utils/validation/zodSchema.ts';
+import { guessSchema } from '../utils/validation/zodSchema.ts';
+import leaderboardRoutes from './leaderboardRoutes.ts';
 import { gamesStarted, gamesWon, guessesMade } from './metricsRoutes.ts';
 
 const router = express.Router();
@@ -162,39 +157,7 @@ router.post('/guess', async (req: Request, res: Response) => {
   return res.status(200).json({ result: result });
 });
 
-router.get('/classic/leaderboard/friends', async (req: Request, res: Response) => {
-  if (!req.userId) {
-    return res.status(401).json({ err: 'no user logged' });
-  }
-
-  const parsedQuery = friendsLeaderboardQuerySchema.safeParse(req.query);
-  if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
-  }
-
-  const { date } = parsedQuery.data;
-
-  const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
-    req.userId,
-    date,
-    GameMode.CLASSIC,
-  );
-
-  return res.status(200).json({ leaderboard });
-});
-
-router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
-  const parsedQuery = globalLeaderboardQuerySchema.safeParse(req.query);
-  if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
-  }
-
-  const { limit } = parsedQuery.data;
-
-  const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
-
-  return res.status(200).json({ leaderboard });
-});
+router.use('/classic/leaderboard', leaderboardRoutes);
 
 // router.post("/classic/session", async (req: Request, res: Response) => {
 // 	try {
