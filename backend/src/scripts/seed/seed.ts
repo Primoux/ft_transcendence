@@ -7,6 +7,7 @@ const seeds = [
   { name: 'magicCards', run: registry.magicCards, devOnly: true },
   { name: 'fakeUsers', run: registry.fakeUsers, devOnly: true },
   { name: 'friendships', run: registry.friendships, devOnly: true },
+  { name: 'dailyGames', run: registry.dailyGames, devOnly: true },
 ];
 
 try {

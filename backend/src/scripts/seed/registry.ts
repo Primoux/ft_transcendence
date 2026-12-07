@@ -3,11 +3,19 @@ import bcrypt from 'bcryptjs';
 import {
   achievementRepository,
   cardRepository,
+  dailyGameRepository,
   friendshipRepository,
   userRepository,
 } from '../../data/repositories/index.ts';
-import { Rarity, Color, Category } from '../../../generated/client.ts';
+import { Rarity, Color, Category, GameMode } from '../../../generated/client.ts';
 import { SpecialAchievementId } from '../../types/achievement.ts';
+import { normalizeToUtcDay } from '../../utils/date.ts';
+
+const SEEDED_DAYS = 14;
+
+function pickRandom<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
 
 export const registry = {
   // The password is generated here and only ever shown once, in the logs of the first startup:
@@ -83,6 +91,21 @@ export const registry = {
       });
     }
     console.log('Fake friendships ready.');
+  },
+  async dailyGames() {
+    const cards = await cardRepository.findAllPlayable(500);
+    if (cards.length === 0) {
+      console.log('No playable card: daily games not created.');
+      return;
+    }
+
+    const today = normalizeToUtcDay(new Date());
+    for (let daysAgo = 0; daysAgo < SEEDED_DAYS; daysAgo++) {
+      const date = new Date(today);
+      date.setUTCDate(today.getUTCDate() - daysAgo);
+      await dailyGameRepository.findOrCreate(pickRandom(cards).oracleId, date, GameMode.CLASSIC);
+    }
+    console.log(`Daily games ready for the last ${SEEDED_DAYS} days.`);
   },
   async achievements() {
     const achievements = [
