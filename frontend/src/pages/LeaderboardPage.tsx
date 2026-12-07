@@ -49,26 +49,38 @@ function formatDuration(ms: number) {
   return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
 }
 
-function plural(count: number, singular: string, pluralForm = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
-}
+// fixed width so the numbers of every row line up under their header
+const columnClass = 'w-14 shrink-0 text-right sm:w-24';
+
+type Player = { username: string; avatarKey: string | null };
+
+type Column<Entry> = { label: string; value: (entry: Entry) => ReactNode };
 
 type RowProps = {
   rank: number;
-  player: { username: string; avatarKey: string | null };
-  details: ReactNode;
+  player: Player;
+  values: ReactNode[];
 };
 
 // same look as the rows of the game page's DailyStats panel
-function LeaderboardRow({ rank, player, details }: RowProps) {
+function LeaderboardRow({ rank, player, values }: RowProps) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-xl border border-base-300 bg-base-100 px-4 py-2">
-      <Link to={`/users/${player.username}`} className="flex items-center gap-3 font-beleren">
-        <span className="w-8 opacity-50">#{rank}</span>
-        <Avatar user={player} className="h-8 w-8" />
-        {player.username}
+    <li className="flex items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-100 px-3 py-2 sm:gap-4 sm:px-4">
+      <Link
+        to={`/users/${player.username}`}
+        className="flex min-w-0 items-center gap-2 font-beleren sm:gap-3"
+      >
+        <span className="w-7 shrink-0 tabular-nums opacity-50">#{rank}</span>
+        <Avatar user={player} className="h-8 w-8 shrink-0" />
+        <span className="truncate">{player.username}</span>
       </Link>
-      <span className="flex gap-3 text-sm opacity-70">{details}</span>
+      <span className="flex gap-2 text-sm tabular-nums opacity-70">
+        {values.map((value, i) => (
+          <span key={i} className={columnClass}>
+            {value}
+          </span>
+        ))}
+      </span>
     </li>
   );
 }
@@ -76,15 +88,11 @@ function LeaderboardRow({ rank, player, details }: RowProps) {
 type RankingProps<Entry> = {
   result: LeaderboardStatus<Entry>;
   empty: string;
-  details: (entry: Entry) => ReactNode;
+  columns: Column<Entry>[];
 };
 
 // the loading / error / empty / list states shared by both tabs
-function Ranking<Entry extends RowProps['player']>({
-  result,
-  empty,
-  details,
-}: RankingProps<Entry>) {
+function Ranking<Entry extends Player>({ result, empty, columns }: RankingProps<Entry>) {
   if (result.status === 'loading') {
     return (
       <div className="flex justify-center">
@@ -99,11 +107,26 @@ function Ranking<Entry extends RowProps['player']>({
     return <p className="text-sm opacity-70">{empty}</p>;
   }
   return (
-    <ol className="flex flex-col gap-2">
-      {result.entries.map((entry, i) => (
-        <LeaderboardRow key={entry.username} rank={i + 1} player={entry} details={details(entry)} />
-      ))}
-    </ol>
+    <div className="flex flex-col gap-2">
+      {/* px and gap match the rows so each label sits above its column */}
+      <div className="flex justify-end gap-2 px-3 text-xs leading-tight opacity-70 sm:px-4">
+        {columns.map((column) => (
+          <span key={column.label} className={columnClass}>
+            {column.label}
+          </span>
+        ))}
+      </div>
+      <ol className="flex flex-col gap-2">
+        {result.entries.map((entry, i) => (
+          <LeaderboardRow
+            key={entry.username}
+            rank={i + 1}
+            player={entry}
+            values={columns.map((column) => column.value(entry))}
+          />
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -167,12 +190,13 @@ function DailyRanking({ day, scope, onDayChange, onScopeChange }: DailyRankingPr
       <Ranking
         result={result}
         empty={emptyDailyMessage(scope, isToday)}
-        details={(entry) => (
-          <>
-            <span>{plural(entry.totalGuesses, 'guess', 'guesses')}</span>
-            {entry.timeMs !== null && <span>{formatDuration(entry.timeMs)}</span>}
-          </>
-        )}
+        columns={[
+          { label: 'Guesses', value: (entry) => entry.totalGuesses },
+          {
+            label: 'Time',
+            value: (entry) => (entry.timeMs === null ? '–' : formatDuration(entry.timeMs)),
+          },
+        ]}
       />
     </div>
   );
@@ -194,12 +218,10 @@ function AllTimeRanking() {
     <Ranking
       result={result}
       empty="Nobody has won a game yet."
-      details={(entry) => (
-        <>
-          <span>{plural(entry.wins, 'win')}</span>
-          <span>{entry.avgGuessesOnWins.toFixed(1)} avg. guesses</span>
-        </>
-      )}
+      columns={[
+        { label: 'Wins', value: (entry) => entry.wins },
+        { label: 'Avg. guesses', value: (entry) => entry.avgGuessesOnWins.toFixed(1) },
+      ]}
     />
   );
 }
