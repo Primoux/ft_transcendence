@@ -2,17 +2,18 @@ import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 
-import gameRoutes from './routes/gameRoutes.ts';
-import achievementRoutes from './routes/achievementRoutes.ts';
-import authRoutes from './routes/authRoutes.ts';
-import oauthRoutes from './routes/oauthRoutes.ts';
-import userRoutes from './routes/userRoutes.ts';
-import adminRoutes from './routes/adminRoutes.ts';
-import healthRoutes from './routes/healthRoutes.ts';
-import metricsRoutes from './routes/metricsRoutes.ts';
-import twoFactorRoutes from './routes/twoFactorRoutes.ts';
-import confirmEmailRoutes from './routes/confirmEmailRoutes.ts';
 import metricsMiddleware from './middleware/metricsMiddleware.ts';
+import achievementRoutes from './routes/achievementRoutes.ts';
+import adminRoutes from './routes/adminRoutes.ts';
+import authRoutes from './routes/authRoutes.ts';
+import confirmEmailRoutes from './routes/confirmEmailRoutes.ts';
+import gameRoutes from './routes/gameRoutes.ts';
+import healthRoutes from './routes/healthRoutes.ts';
+import messagesRoutes from './routes/messagesRoutes.ts';
+import metricsRoutes from './routes/metricsRoutes.ts';
+import oauthRoutes from './routes/oauthRoutes.ts';
+import twoFactorRoutes from './routes/twoFactorRoutes.ts';
+import userRoutes from './routes/userRoutes.ts';
 
 import requireAuth, { requireVerifiedEmail } from './middleware/authMiddleware.ts';
 import errorCatcher from './middleware/errorMiddleware.ts';
@@ -64,6 +65,7 @@ app.use('/auth', confirmEmailRoutes);
 app.use(requireVerifiedEmail);
 app.use('/dle', gameRoutes);
 app.use('/achievements', achievementRoutes);
+app.use('/messages', messagesRoutes);
 app.use('/auth/2fa', twoFactorRoutes);
 app.use('/admin', adminRoutes);
 
