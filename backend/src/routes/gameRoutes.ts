@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import express from 'express';
+import * as zod from 'zod';
 import {
   DailyGame,
   Rarity as DatabaseRarity,
@@ -24,7 +25,7 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { normalizeToUtcDay } from '../utils/date.ts';
-import { guessSchema } from '../utils/validation/zodSchema.ts';
+import { dailyCardQuerySchema, guessSchema } from '../utils/validation/zodSchema.ts';
 import leaderboardRoutes from './leaderboardRoutes.ts';
 import { gamesStarted, gamesWon, guessesMade } from './metricsRoutes.ts';
 
@@ -93,6 +94,43 @@ router.get('/classic/init', async (req: Request, res: Response) => {
     guessResultList: guessResultList,
     totalWinners,
   });
+});
+
+// card: null when there was no game that day, or for today's card until the user has won,
+// so the leaderboard can't spoil it
+router.get('/classic/daily-card', async (req: Request, res: Response) => {
+  if (!req.userId) {
+    return res.status(401).json({ err: 'no user logged' });
+  }
+  const parsedQuery = dailyCardQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+  }
+  const day = normalizeToUtcDay(parsedQuery.data.date);
+  const today = normalizeToUtcDay(new Date());
+  if (day > today) {
+    return res.status(200).json({ card: null });
+  }
+
+  try {
+    const daily = await dailyGameRepository.findByDateAndMode(day, GameMode.CLASSIC);
+    if (!daily) {
+      return res.status(200).json({ card: null });
+    }
+    if (day.getTime() === today.getTime()) {
+      const session = await gameSessionRepository.findByUserAndGame(req.userId, daily.id);
+      if (session?.status !== GameStatus.WON) {
+        return res.status(200).json({ card: null });
+      }
+    }
+    const card = await dailyGameRepository.findTargetCard(daily.id);
+    if (!card) {
+      return res.status(200).json({ card: null });
+    }
+    return res.status(200).json({ card: { name: card.name, imageUrl: card.imageUrl } });
+  } catch (err) {
+    return res.status(500).json({ err: 'database issue' });
+  }
 });
 
 router.post('/guess', async (req: Request, res: Response) => {

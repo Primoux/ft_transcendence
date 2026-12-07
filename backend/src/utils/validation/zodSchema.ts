@@ -84,6 +84,10 @@ export const dailyLeaderboardQuerySchema = zod.object({
     .default(DEFAULT_LEADERBOARD_LIMIT),
 });
 
+export const dailyCardQuerySchema = zod.object({
+  date: zod.iso.date('invalid date format, expected YYYY-MM-DD').transform((val) => new Date(val)),
+});
+
 export const allTimeLeaderboardQuerySchema = zod.object({
   limit: zod.coerce
     .number()
