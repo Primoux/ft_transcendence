@@ -9,6 +9,7 @@ import { Avatar } from '../components/Avatar.tsx';
 import { useLeaderboard, type LeaderboardStatus } from '../components/hooks/useLeaderboard.tsx';
 import type { DailyLeaderboardEntry, GlobalLeaderboardEntry } from '../types/leaderboard.ts';
 import { getGameMode } from '../gameModes.ts';
+import { useAuth } from '../useAuth.ts';
 
 // the leaderboard routes are the classic mode's
 const mode = getGameMode('classic');
@@ -49,6 +50,8 @@ function formatDuration(ms: number) {
   return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
 }
 
+const podiumColors = ['text-amber-600', 'text-slate-500', 'text-orange-800'];
+
 // fixed width so the numbers of every row line up under their header
 const columnClass = 'w-14 shrink-0 text-right sm:w-24';
 
@@ -60,17 +63,21 @@ type RowProps = {
   rank: number;
   player: Player;
   values: ReactNode[];
+  isMe: boolean;
 };
 
 // same look as the rows of the game page's DailyStats panel
-function LeaderboardRow({ rank, player, values }: RowProps) {
+function LeaderboardRow({ rank, player, values, isMe }: RowProps) {
+  const rankColor = podiumColors[rank - 1] ?? 'opacity-50';
   return (
-    <li className="flex items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-100 px-3 py-2 sm:gap-4 sm:px-4">
+    <li
+      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 sm:gap-4 sm:px-4 ${isMe ? 'border-accent bg-accent/10' : 'border-base-300 bg-base-100'}`}
+    >
       <Link
         to={`/users/${player.username}`}
         className="flex min-w-0 items-center gap-2 font-beleren sm:gap-3"
       >
-        <span className="w-7 shrink-0 tabular-nums opacity-50">#{rank}</span>
+        <span className={`w-7 shrink-0 tabular-nums ${rankColor}`}>#{rank}</span>
         <Avatar user={player} className="h-8 w-8 shrink-0" />
         <span className="truncate">{player.username}</span>
       </Link>
@@ -93,6 +100,8 @@ type RankingProps<Entry> = {
 
 // the loading / error / empty / list states shared by both tabs
 function Ranking<Entry extends Player>({ result, empty, columns }: RankingProps<Entry>) {
+  const me = useAuth().authState.user?.username;
+
   if (result.status === 'loading') {
     return (
       <div className="flex justify-center">
@@ -123,6 +132,7 @@ function Ranking<Entry extends Player>({ result, empty, columns }: RankingProps<
             rank={i + 1}
             player={entry}
             values={columns.map((column) => column.value(entry))}
+            isMe={entry.username === me}
           />
         ))}
       </ol>
