@@ -1,7 +1,7 @@
-// Mirrors the backend's DailyLeaderboardStats / GlobalLeaderboardStats
+// Mirrors the backend's DailyLeaderboardStats / AllTimeLeaderboardStats
 // (backend/src/data/repositories/game-session.repository.ts).
 
-/** One player who won the daily game, in GET /dle/classic/leaderboard/friends. */
+/** One player who won the daily game, in GET /dle/classic/leaderboard/daily/{friends,global}. */
 export type DailyLeaderboardEntry = {
   username: string;
   avatarKey: string | null;
@@ -10,8 +10,8 @@ export type DailyLeaderboardEntry = {
   timeMs: number | null;
 };
 
-/** One player of the all-time ranking, in GET /dle/classic/leaderboard/global. */
-export type GlobalLeaderboardEntry = {
+/** One player of the all-time ranking, in GET /dle/classic/leaderboard/all-time/{friends,global}. */
+export type AllTimeLeaderboardEntry = {
   username: string;
   avatarKey: string | null;
   wins: number;

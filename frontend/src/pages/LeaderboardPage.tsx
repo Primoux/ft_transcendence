@@ -7,7 +7,7 @@ import Spinner from '../components/Spinner.tsx';
 import ErrorMessage from '../components/ErrorMessage.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { useLeaderboard, type LeaderboardStatus } from '../components/hooks/useLeaderboard.tsx';
-import type { DailyLeaderboardEntry, GlobalLeaderboardEntry } from '../types/leaderboard.ts';
+import type { DailyLeaderboardEntry, AllTimeLeaderboardEntry } from '../types/leaderboard.ts';
 import { getGameMode } from '../gameModes.ts';
 import { useAuth } from '../useAuth.ts';
 
@@ -154,10 +154,9 @@ type DailyRankingProps = {
 };
 
 function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
-  // /friends: you and your friends; /daily: every player
-  const route = scope === 'friends' ? 'friends' : 'daily';
+  // friends: you and your friends; global: every player
   const result = useLeaderboard<DailyLeaderboardEntry>(
-    `/api/dle/classic/leaderboard/${route}?date=${day}`,
+    `/api/dle/classic/leaderboard/daily/${scope}?date=${day}`,
   );
   const isToday = day === todayUtc();
 
@@ -208,7 +207,9 @@ function emptyDailyMessage(scope: Scope, isToday: boolean) {
 }
 
 function AllTimeRanking() {
-  const result = useLeaderboard<GlobalLeaderboardEntry>('/api/dle/classic/leaderboard/global');
+  const result = useLeaderboard<AllTimeLeaderboardEntry>(
+    '/api/dle/classic/leaderboard/all-time/global',
+  );
 
   return (
     <Ranking
