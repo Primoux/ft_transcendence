@@ -1,36 +1,14 @@
 import { useSearchParams } from 'react-router';
 import Panel from '../components/Panel.tsx';
 import Backdrop, { darkFade } from '../components/Backdrop.tsx';
-import { useLeaderboard } from '../components/hooks/useLeaderboard.tsx';
-import type { AllTimeLeaderboardEntry } from '../types/leaderboard.ts';
 import { getGameMode } from '../gameModes.ts';
-import Ranking, { scopes, type Scope } from '../components/leaderboard/Ranking.tsx';
+import { scopes, type Scope } from '../components/leaderboard/Ranking.tsx';
 import { parseDay } from '../components/leaderboard/days.ts';
 import DailyRanking from '../components/leaderboard/DailyRanking.tsx';
+import AllTimeRanking from '../components/leaderboard/AllTimeRanking.tsx';
 
 // the leaderboard routes are the classic mode's
 const mode = getGameMode('classic');
-
-function AllTimeRanking({ scope }: { scope: Scope }) {
-  const result = useLeaderboard<AllTimeLeaderboardEntry>(
-    `/api/dle/classic/leaderboard/all-time/${scope}`,
-  );
-
-  return (
-    <Ranking
-      result={result}
-      empty={
-        scope === 'global'
-          ? 'Nobody has won a game yet.'
-          : 'Neither you nor your friends have won a game yet.'
-      }
-      columns={[
-        { label: 'Wins', value: (entry) => entry.wins },
-        { label: 'Avg. guesses', value: (entry) => entry.avgGuessesOnWins.toFixed(1) },
-      ]}
-    />
-  );
-}
 
 // inactive daisyUI tabs are 50% grey, under WCAG AA's 4.5:1 on the tabs' background
 function tabClass(active: boolean) {
