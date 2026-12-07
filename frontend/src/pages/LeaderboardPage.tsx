@@ -151,10 +151,9 @@ type DailyRankingProps = {
   day: string;
   scope: Scope;
   onDayChange: (day: string) => void;
-  onScopeChange: (scope: Scope) => void;
 };
 
-function DailyRanking({ day, scope, onDayChange, onScopeChange }: DailyRankingProps) {
+function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
   // /friends: you and your friends; /daily: every player
   const route = scope === 'friends' ? 'friends' : 'daily';
   const result = useLeaderboard<DailyLeaderboardEntry>(
@@ -183,19 +182,6 @@ function DailyRanking({ day, scope, onDayChange, onScopeChange }: DailyRankingPr
         >
           <ChevronRight className="size-5" />
         </button>
-      </div>
-      <div role="tablist" className="tabs tabs-box tabs-sm self-center">
-        {scopes.map(({ id, label }) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={scope === id}
-            className={`tab ${scope === id ? 'tab-active' : ''}`}
-            onClick={() => onScopeChange(id)}
-          >
-            {label}
-          </button>
-        ))}
       </div>
       <Ranking
         result={result}
@@ -236,6 +222,11 @@ function AllTimeRanking() {
   );
 }
 
+// inactive daisyUI tabs are 50% grey, under WCAG AA's 4.5:1 on the tabs' background
+function tabClass(active: boolean) {
+  return `tab ${active ? 'tab-active' : 'text-base-content/70'}`;
+}
+
 const tabs = [
   { id: 'daily', label: 'Daily' },
   { id: 'all-time', label: 'All time' },
@@ -267,18 +258,35 @@ function LeaderboardPage() {
       <Panel as="section" className="gap-6 p-6 md:p-8">
         <h1 className="text-center font-beleren-sc text-5xl">Leaderboard</h1>
 
-        <div role="tablist" className="tabs tabs-box self-center">
-          {tabs.map(({ id, label }) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={tab === id}
-              className={`tab ${tab === id ? 'tab-active' : ''}`}
-              onClick={() => setSearchParams(id === 'daily' ? {} : { tab: id })}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div role="tablist" className="tabs tabs-box">
+            {tabs.map(({ id, label }) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={tab === id}
+                className={tabClass(tab === id)}
+                onClick={() => setSearchParams(id === 'daily' ? {} : { tab: id })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {tab === 'daily' && (
+            <div role="tablist" className="tabs tabs-box tabs-sm">
+              {scopes.map(({ id, label }) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={scope === id}
+                  className={tabClass(scope === id)}
+                  onClick={() => setParam('scope', id === 'global' ? 'global' : null)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {tab === 'daily' ? (
@@ -286,7 +294,6 @@ function LeaderboardPage() {
             day={day}
             scope={scope}
             onDayChange={(newDay) => setParam('date', newDay)}
-            onScopeChange={(newScope) => setParam('scope', newScope === 'global' ? 'global' : null)}
           />
         ) : (
           <AllTimeRanking />
