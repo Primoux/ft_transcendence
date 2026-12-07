@@ -19,3 +19,9 @@ export type AllTimeLeaderboardEntry = {
   totalGuesses: number;
   avgTimeMsOnWins: number | null;
 };
+
+/** The card of one day, in GET /dle/classic/daily-card. */
+export type DailyCard = {
+  name: string;
+  imageUrl: string;
+};

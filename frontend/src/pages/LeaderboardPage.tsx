@@ -6,7 +6,9 @@ import Backdrop, { darkFade } from '../components/Backdrop.tsx';
 import Spinner from '../components/Spinner.tsx';
 import ErrorMessage from '../components/ErrorMessage.tsx';
 import { Avatar } from '../components/Avatar.tsx';
+import Card3D, { CARD_BACK_URL } from '../components/Card3D.tsx';
 import { useLeaderboard, type LeaderboardStatus } from '../components/hooks/useLeaderboard.tsx';
+import { useDailyCard } from '../components/hooks/useDailyCard.tsx';
 import type { DailyLeaderboardEntry, AllTimeLeaderboardEntry } from '../types/leaderboard.ts';
 import { getGameMode } from '../gameModes.ts';
 import { useAuth } from '../useAuth.ts';
@@ -158,6 +160,7 @@ function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
   const result = useLeaderboard<DailyLeaderboardEntry>(
     `/api/dle/classic/leaderboard/daily/${scope}?date=${day}`,
   );
+  const card = useDailyCard(day);
   const isToday = day === todayUtc();
 
   return (
@@ -182,17 +185,30 @@ function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
           <ChevronRight className="size-5" />
         </button>
       </div>
-      <Ranking
-        result={result}
-        empty={emptyDailyMessage(scope, isToday)}
-        columns={[
-          { label: 'Guesses', value: (entry) => entry.totalGuesses },
-          {
-            label: 'Time',
-            value: (entry) => (entry.timeMs === null ? '–' : formatDuration(entry.timeMs)),
-          },
-        ]}
-      />
+      {/* the card back until the backend reveals it (past day, or today once found) */}
+      <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
+        <div className="mx-auto w-40 sm:w-44">
+          <Card3D
+            front={card?.imageUrl ?? CARD_BACK_URL}
+            back={CARD_BACK_URL}
+            frontAlt={card?.name}
+            showBack={!card}
+          />
+        </div>
+        <div className="min-w-0">
+          <Ranking
+            result={result}
+            empty={emptyDailyMessage(scope, isToday)}
+            columns={[
+              { label: 'Guesses', value: (entry) => entry.totalGuesses },
+              {
+                label: 'Time',
+                value: (entry) => (entry.timeMs === null ? '–' : formatDuration(entry.timeMs)),
+              },
+            ]}
+          />
+        </div>
+      </div>
     </div>
   );
 }
