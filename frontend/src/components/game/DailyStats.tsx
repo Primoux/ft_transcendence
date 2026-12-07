@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 export type PlayerResult = {
   username: string;
   guesses: number;
@@ -41,7 +43,12 @@ function DailyStats({ title, stats }: { title: string; stats: DailyStatsData }) 
       </p>
 
       <div className="flex flex-col gap-3">
-        <h2 className="font-beleren text-2xl">Friends leaderboard</h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-beleren text-2xl">Friends leaderboard</h2>
+          <Link to="/leaderboard" className="link link-hover text-sm opacity-70">
+            See all
+          </Link>
+        </div>
         {stats.friends.length > 0 ? (
           <ol className="flex flex-col gap-2">
             {stats.friends.map((friend, i) => (
