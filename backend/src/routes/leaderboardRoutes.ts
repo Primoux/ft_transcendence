@@ -10,7 +10,7 @@ import {
 
 const router = express.Router();
 
-router.get('daily/friends', async (req: Request, res: Response) => {
+router.get('/daily/friends', async (req: Request, res: Response) => {
   if (!req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
@@ -32,7 +32,7 @@ router.get('daily/friends', async (req: Request, res: Response) => {
   return res.status(200).json({ leaderboard });
 });
 
-router.get('daily/global', async (req: Request, res: Response) => {
+router.get('/daily/global', async (req: Request, res: Response) => {
   const parsedQuery = dailyLeaderboardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
     return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
@@ -49,7 +49,7 @@ router.get('daily/global', async (req: Request, res: Response) => {
   return res.status(200).json({ leaderboard });
 });
 
-router.get('all-time/friends', async (req: Request, res: Response) => {
+router.get('/all-time/friends', async (req: Request, res: Response) => {
   if (!req.userId) {
     return res.status(401).json({ err: 'no user logged' });
   }
@@ -70,7 +70,7 @@ router.get('all-time/friends', async (req: Request, res: Response) => {
   return res.status(200).json({ leaderboard });
 });
 
-router.get('all-time/global', async (req: Request, res: Response) => {
+router.get('/all-time/global', async (req: Request, res: Response) => {
   const parsedQuery = allTimeLeaderboardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
     return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
