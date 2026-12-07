@@ -6,6 +6,7 @@ import {
   sendMessageBodySchema,
 } from '../utils/validation/zodSchema.ts';
 import * as zod from 'zod';
+import { io } from '../server.ts';
 
 const router = express.Router();
 
@@ -36,6 +37,7 @@ router.get('/with/:username', async (req, res) => {
     }
   }
   return res.status(200).json({
+    user: otherUser,
     messages: result.messages,
     nextCursor: result.nextCursor,
   });
@@ -71,7 +73,7 @@ router.post('/with/:username', async (req, res) => {
         return res.status(403).json({ err: 'You are not friends with this user' });
     }
   }
-
+  io.to(`user:${result.message.senderId}`).to(`user:${result.message.receiverId}`).emit('message:new', result.message);
   return res.status(201).json({ message: result.message });
 });
 
