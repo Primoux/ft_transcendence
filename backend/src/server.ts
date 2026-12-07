@@ -23,6 +23,7 @@ import cookieParser from 'cookie-parser';
 import { UPLOADS_DIR } from './services/avatars.ts';
 import { startCleanupJob } from './services/cleanup.ts';
 
+import { socketMiddleware } from './middleware/socketMiddleware.ts';
 import { statusSocketHandlers } from './socket/socketHandlers.ts';
 
 const app = express();
@@ -78,6 +79,7 @@ app.use(errorCatcher);
 
 startCleanupJob();
 
+io.use(socketMiddleware);
 statusSocketHandlers(io);
 
 server.listen(5003, () => {

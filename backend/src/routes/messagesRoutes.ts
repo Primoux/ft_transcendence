@@ -60,6 +60,11 @@ router.post('/with/:username', async (req, res) => {
     return res.status(404).json({ err: 'User not found' });
   }
 
+  const sender = await userRepository.findById(req.userId);
+  if (!sender) {
+    return res.status(404).json({ err: 'User not found' });
+  }
+
   const result = await messagesService.sendMessage(req.userId, otherUser.id, content);
   if (!result.ok) {
     switch (result.reason) {
@@ -73,7 +78,7 @@ router.post('/with/:username', async (req, res) => {
         return res.status(403).json({ err: 'You are not friends with this user' });
     }
   }
-  io.to(`user:${result.message.senderId}`).to(`user:${result.message.receiverId}`).emit('message:new', result.message);
+  io.to(`user:${result.message.senderId}`).to(`user:${result.message.receiverId}`).emit('message:new', {...result.message, senderUsername: sender.username});
   return res.status(201).json({ message: result.message });
 });
 

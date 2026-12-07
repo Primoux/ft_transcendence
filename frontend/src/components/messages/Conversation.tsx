@@ -6,10 +6,14 @@ import { socket } from "../../socket";
 import type { User } from "../../types/user";
 import { MessageInput } from "../../components/messages/MessageInput";
 import Spinner from "../Spinner"
+import { useSocket } from "../../SocketContext"
+import { useNavigate } from "react-router";
+
 
 
 export function Conversation({ username }: { username: string }) {
 	const { authState } = useAuth();
+	const { setActiveConversation } = useSocket();
 	const userId = authState?.user?.id;
 	const [friend, setFriend] = useState<User | null>(null);
 	const [messages, setMessages] = useState<Message[]>([]);
@@ -25,6 +29,7 @@ export function Conversation({ username }: { username: string }) {
 	const topRef = useRef<HTMLLIElement>(null);
 	const firstScroll = useRef(false);
 	const oldRef = useRef(false);
+	const navigate = useNavigate();
 
 	const loadOldMessages = useCallback(async () => {
 		if (!userId || loading || !nextCursor || oldRef.current) {
@@ -54,6 +59,13 @@ export function Conversation({ username }: { username: string }) {
 			setLoadOldMsg(false);
 		}
 	}, [userId, loading, username, nextCursor]);
+
+	useEffect(() => {
+		setActiveConversation(username);
+		return () => {
+			setActiveConversation(null);
+		};
+	}, [username, setActiveConversation]);
 
 	useEffect(() => {
 		const root = listRef.current;
@@ -102,19 +114,19 @@ export function Conversation({ username }: { username: string }) {
 		const friendName = username;
 		const controller = new AbortController();
 		async function handleMessages() {
-			console.log('[INIT EFFECT]', {
-				username,
-				userId,
-				time: performance.now()
-			});
 			try {
 				const response = await fetch(`/api/messages/with/${encodeURIComponent(friendName)}`, {
 					credentials: 'include',
 					signal: controller.signal
 				});
+				if ([400, 401, 403, 404].includes(response.status)) {
+					navigate('/', { replace: true });
+					return ;
+				}
 				if (!response.ok) {
 					throw new Error("Error getting messages");
 				}
+
 
 				const data = await response.json();
 				setFriend(data.user);
@@ -136,18 +148,17 @@ export function Conversation({ username }: { username: string }) {
 		handleMessages();
 
 		return () => {
-			console.log('[INIT EFFECT CLEANUP]');
 			controller.abort();
 		}
-	}, [username, userId]);
-	
+	}, [username, userId, navigate]);
+
 	useEffect(() => {
 		if (!friend) {
 			return ;
 		}
 		const friendId = friend.id;
 
-		function newMessage(message: Message) {
+		function newMessage(message: Message & {senderUsername: string}) {
 			if (message.senderId !== friendId) {
 				return ;
 			}

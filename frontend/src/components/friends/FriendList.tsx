@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
 import Panel from '../Panel';
 import { Avatar } from '../Avatar';
-import { usePresence } from '../../SocketContext';
+import { useSocket } from '../../SocketContext';
 import FriendStats from './FriendStats';
+import { MessageSquareMore } from 'lucide-react'
 
 export type Friend = {
   id: string;
@@ -12,7 +13,7 @@ export type Friend = {
 };
 
 function FriendList({ friends }: { friends: Friend[] }) {
-  const { onlineFriends } = usePresence();
+  const { onlineFriends } = useSocket();
 
   return (
     <Panel className="w-full max-w-sm">
@@ -38,6 +39,12 @@ function FriendList({ friends }: { friends: Friend[] }) {
                       <FriendStats username={friend.username} />
                     </div>
                   </div>
+                  <Link
+                    to={`/messages/${encodeURIComponent(friend.username)}`}
+                    className="ml-auto btn btn-ghost btn-circle"
+                  >
+                    <MessageSquareMore size={20} />
+                  </Link>
                 </li>
               );
             })}
