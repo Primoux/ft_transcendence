@@ -53,8 +53,9 @@ function AddFriendForm({ onAccepted }: { onAccepted: () => void }) {
           <label className="input w-full">
             <UserPlus className="h-4 w-4 opacity-50" aria-hidden="true" />
             <input
-              type="text"
-              placeholder="Username"
+              type="search"
+              autoComplete="off"
+              placeholder="Player name"
               maxLength={15}
               value={username}
               onChange={(event) => setUsername(event.target.value)}
