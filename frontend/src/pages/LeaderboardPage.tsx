@@ -45,7 +45,7 @@ function LeaderboardPage() {
       {/* everything sits in the panel, like on the game page: the dark backdrop would
           make a title or tabs placed directly on it unreadable */}
       <Panel as="section" className="gap-6 p-6 md:p-8">
-        <h1 className="text-center font-beleren-sc text-5xl">Leaderboard</h1>
+        <h1 className="text-center font-beleren-sc text-4xl sm:text-5xl">Leaderboard</h1>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="tablist" className="tabs tabs-box">
