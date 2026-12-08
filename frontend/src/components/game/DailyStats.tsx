@@ -21,12 +21,12 @@ function formatTime(iso: string) {
 
 function ResultRow({ result, rank }: { result: PlayerResult; rank?: number }) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-xl border border-base-300 bg-base-100 px-4 py-2">
-      <span className="font-beleren">
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-base-300 bg-base-100 px-3 py-2 sm:px-4">
+      <span className="font-beleren whitespace-nowrap">
         {rank !== undefined && <span className="mr-2 opacity-50">#{rank}</span>}
         {result.username}
       </span>
-      <span className="text-sm opacity-70">
+      <span className="text-sm whitespace-nowrap opacity-70">
         {result.guesses} {result.guesses === 1 ? 'guess' : 'guesses'} · {formatTime(result.foundAt)}
       </span>
     </li>
@@ -44,8 +44,11 @@ function DailyStats({ title, stats }: { title: string; stats: DailyStatsData }) 
 
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-beleren text-2xl">Friends leaderboard</h2>
-          <Link to="/leaderboard" className="link link-hover text-sm opacity-70">
+          <h2 className="font-beleren text-xl sm:text-2xl">Friends leaderboard</h2>
+          <Link
+            to="/leaderboard"
+            className="link link-hover shrink-0 text-sm whitespace-nowrap opacity-70"
+          >
             See all
           </Link>
         </div>
@@ -61,7 +64,7 @@ function DailyStats({ title, stats }: { title: string; stats: DailyStatsData }) 
       </div>
 
       <div className="flex flex-col gap-3">
-        <h2 className="font-beleren text-2xl">Winner of the day</h2>
+        <h2 className="font-beleren text-xl sm:text-2xl">Winner of the day</h2>
         {stats.winner ? (
           <ul>
             <ResultRow result={stats.winner} />
