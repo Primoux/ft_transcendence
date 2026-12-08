@@ -33,17 +33,18 @@ function ProfilePage() {
     <div className="flex flex-col lg:flex-row gap-4 items-start justify-center w-full max-w-4xl">
       <Panel as="section" className="w-full lg:flex-1">
         <div className="card-body gap-4">
-          <ProfileDetails userToView={user.user} />
+          <ProfileDetails userToView={user.user}>
+            {!isOwnProfile ? null : (
+              <Link to="/editProfile" className="btn btn-primary btn-sm self-start">
+                Edit profile
+              </Link>
+            )}
+            {!isLoggedIn || isOwnProfile ? null : (
+              <FriendshipActions key={user.user.username} username={user.user.username} />
+            )}
+          </ProfileDetails>
           <UserStats username={user.user.username} />
           <Achievements username={user.user.username} />
-          {!isOwnProfile ? null : (
-            <Link to="/editProfile" className="btn btn-primary btn-sm self-start">
-              Edit profile
-            </Link>
-          )}
-          {!isLoggedIn || isOwnProfile ? null : (
-            <FriendshipActions key={user.user.username} username={user.user.username} />
-          )}
         </div>
       </Panel>
       {!isOwnProfile ? null : (
