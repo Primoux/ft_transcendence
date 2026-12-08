@@ -23,11 +23,11 @@ function HomePage() {
         <h1 className="font-beleren-sc text-5xl">MagicDle</h1>
         <p className="font-matrix opacity-70">Choose a game mode:</p>
       </header>
-      <ul className="flex w-full flex-col items-center gap-10 xl:flex-row xl:items-stretch xl:justify-evenly">
+      <ul className="flex w-full flex-col items-center gap-10 lg:flex-row lg:items-stretch lg:justify-evenly">
         {gameModes.map(({ order, ...mode }) => (
           <li
             key={mode.id}
-            className={`flex w-full max-w-lg xl:w-[31%] xl:max-w-xl ${order}`}
+            className={`flex w-full max-w-lg lg:w-[31%] lg:max-w-xl ${order}`}
             onMouseEnter={() => setActiveWallpaper(mode.wallpaper)}
             onFocus={() => setActiveWallpaper(mode.wallpaper)}
           >
