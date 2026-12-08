@@ -31,13 +31,14 @@ function LeaderboardRow({ rank, player, values, isMe }: RowProps) {
     >
       <Link
         to={`/users/${player.username}`}
-        className="flex min-w-0 items-center gap-2 font-beleren sm:gap-3"
+        className="flex min-w-0 flex-1 items-center gap-2 font-beleren sm:gap-3"
       >
         <span className={`w-7 shrink-0 tabular-nums ${rankColor}`}>#{rank}</span>
-        <Avatar user={player} className="h-8 w-8 shrink-0" />
+        {/* hidden on the narrowest phones so the username keeps some room */}
+        <Avatar user={player} className="hidden h-8 w-8 shrink-0 min-[360px]:block" />
         <span className="truncate">{player.username}</span>
       </Link>
-      <span className="flex gap-2 text-sm tabular-nums opacity-70">
+      <span className="flex shrink-0 gap-2 text-sm tabular-nums opacity-70">
         {values.map((value, i) => (
           <span key={i} className={columnClass}>
             {value}
