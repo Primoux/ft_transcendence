@@ -1,10 +1,10 @@
 import type { GameMode } from '../../generated/client.ts';
 import {
-  dailyGameRepository,
   friendshipRepository,
   gameSessionRepository,
+  userRepository,
+  type AllTimeLeaderboardStats,
   type DailyLeaderboardStats,
-  type GlobalLeaderboardStats,
 } from '../data/repositories/index.ts';
 import { normalizeToUtcDay } from '../utils/date.ts';
 
@@ -16,23 +16,54 @@ export const leaderboardService = {
     userId: string,
     date: Date,
     mode: GameMode,
+    limit: number = DEFAULT_LEADERBOARD_LIMIT,
   ): Promise<DailyLeaderboardStats[]> {
     const normalizedDate = normalizeToUtcDay(date);
 
-    const [friendIds, dailyGame] = await Promise.all([
-      friendshipRepository.findFriendIds(userId),
-      dailyGameRepository.findByDateAndMode(normalizedDate, mode),
-    ]);
-    if (!dailyGame) return [];
-
+    const friendIds = await friendshipRepository.findFriendIds(userId);
     const participantIds = [userId, ...friendIds];
 
-    return gameSessionRepository.findDailyLeaderboardByUserIds(dailyGame.id, participantIds);
+    return gameSessionRepository.findDailyLeaderboardByUserIds(
+      normalizedDate,
+      mode,
+      participantIds,
+      true,
+      limit,
+    );
   },
-  async getGlobalLeaderboard(
+  async getDailyGlobalLeaderboard(
+    date: Date,
     mode: GameMode,
     limit: number = DEFAULT_LEADERBOARD_LIMIT,
-  ): Promise<GlobalLeaderboardStats[]> {
-    return gameSessionRepository.findGlobalLeaderboard(mode, limit);
+  ): Promise<DailyLeaderboardStats[]> {
+    const normalizedDate = normalizeToUtcDay(date);
+
+    const userIds = await userRepository.findAllIds();
+
+    return gameSessionRepository.findDailyLeaderboardByUserIds(
+      normalizedDate,
+      mode,
+      userIds,
+      false,
+      limit,
+    );
+  },
+  async getAllTimeFriendsLeaderboard(
+    userId: string,
+    mode: GameMode,
+    limit: number = DEFAULT_LEADERBOARD_LIMIT,
+  ): Promise<AllTimeLeaderboardStats[]> {
+    const friendIds = await friendshipRepository.findFriendIds(userId);
+    const participantIds = [userId, ...friendIds];
+
+    return gameSessionRepository.findAlltimeLeaderboardByUserIds(mode, participantIds, true, limit);
+  },
+  async getAllTimeGlobalLeaderboard(
+    mode: GameMode,
+    limit: number = DEFAULT_LEADERBOARD_LIMIT,
+  ): Promise<AllTimeLeaderboardStats[]> {
+    const userIds = await userRepository.findAllIds();
+
+    return gameSessionRepository.findAlltimeLeaderboardByUserIds(mode, userIds, false, limit);
   },
 };

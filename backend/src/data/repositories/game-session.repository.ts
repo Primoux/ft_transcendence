@@ -1,7 +1,7 @@
-import { GameStatus, type GameMode, type Prisma } from '../../../generated/client.ts';
+import { GameStatus, type GameMode, Prisma } from '../../../generated/client.ts';
 import { prisma } from '../prisma.ts';
 
-export interface GlobalLeaderboardStats {
+export interface AllTimeLeaderboardStats {
   username: string;
   avatarKey: string | null;
   wins: number;
@@ -17,7 +17,7 @@ export interface DailyLeaderboardStats {
   timeMs: number | null;
 }
 
-interface GlobalLeaderboardRow {
+interface AllTimeLeaderboardRow {
   username: string;
   avatarKey: string | null;
   wins: bigint;
@@ -66,14 +66,25 @@ export const gameSessionRepository = {
     return wonSessions.map(({ _count: { guesses } }) => guesses);
   },
   async findDailyLeaderboardByUserIds(
-    dailyGameId: string,
+    date: Date,
+    mode: GameMode,
     userIds: string[],
+    includePrivate: boolean,
+    limit: number,
   ): Promise<DailyLeaderboardStats[]> {
+    if (userIds.length === 0) {
+      return [];
+    }
+
     const wonSessions = await prisma.gameSession.findMany({
       where: {
         userId: { in: userIds },
         status: GameStatus.WON,
-        dailyGameId,
+        dailyGame: {
+          date,
+          mode,
+        },
+        ...(includePrivate ? {} : { user: { privateProfile: false } }),
       },
       select: {
         user: {
@@ -88,6 +99,7 @@ export const gameSessionRepository = {
         elapsedTimeMs: true,
       },
       orderBy: [{ guesses: { _count: 'asc' } }, { elapsedTimeMs: { sort: 'asc', nulls: 'last' } }],
+      take: limit,
     });
     return wonSessions.map((wonSession): DailyLeaderboardStats => {
       return {
@@ -98,8 +110,21 @@ export const gameSessionRepository = {
       };
     });
   },
-  async findGlobalLeaderboard(mode: GameMode, limit: number): Promise<GlobalLeaderboardStats[]> {
-    const rows = await prisma.$queryRaw<GlobalLeaderboardRow[]>`
+  async findAlltimeLeaderboardByUserIds(
+    mode: GameMode,
+    userIds: string[],
+    includePrivate: boolean,
+    limit: number,
+  ): Promise<AllTimeLeaderboardStats[]> {
+    if (userIds.length === 0) {
+      return [];
+    }
+
+    const privateFilter = includePrivate
+      ? Prisma.empty
+      : Prisma.sql`AND u."privateProfile" = false`;
+
+    const rows = await prisma.$queryRaw<AllTimeLeaderboardRow[]>`
       SELECT
         u.username,
         u."avatarKey",
@@ -113,7 +138,11 @@ export const gameSessionRepository = {
           AVG(gs."elapsedTimeMs") FILTER (WHERE gs.status = 'WON'),
           0
         )::float AS "avgTimeMsOnWins"
-      FROM "User" u
+      FROM (
+        SELECT id, username, "avatarKey", "privateProfile"
+        FROM "User"
+        WHERE id = ANY(${userIds})
+      ) u
       JOIN "GameSession" gs ON gs."userId" = u.id
       JOIN "DailyGame" dg ON dg.id = gs."dailyGameId"
       LEFT JOIN (
@@ -122,7 +151,7 @@ export const gameSessionRepository = {
         GROUP BY "gameSessionId"
       ) g ON g."gameSessionId" = gs.id
       WHERE dg.mode = ${mode}::"GameMode"
-        AND u."privateProfile" = false
+        ${privateFilter}
       GROUP BY u.username, u."avatarKey"
       HAVING COUNT(*) FILTER (WHERE gs.status = 'WON') > 0
       ORDER BY
@@ -132,7 +161,7 @@ export const gameSessionRepository = {
       LIMIT ${limit}
     `;
 
-    return rows.map((row): GlobalLeaderboardStats => ({
+    return rows.map((row): AllTimeLeaderboardStats => ({
       username: row.username,
       avatarKey: row.avatarKey,
       wins: Number(row.wins),

@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import type { KeyboardEvent } from 'react';
-import { ChevronDown, Menu } from 'lucide-react';
+import { ChevronDown, Menu, Trophy } from 'lucide-react';
 import { useAuth } from '../useAuth';
 import { getGameMode } from '../gameModes';
 import { Avatar } from './Avatar';
@@ -116,6 +116,18 @@ function NavBar() {
       )}
     </li>
   ));
+  // not a game mode: a plain link beside the account menu, accent colour when active
+  const isLeaderboard = location.pathname === '/leaderboard';
+  const leaderboardLink = (
+    <Link
+      to="/leaderboard"
+      aria-label="Leaderboard"
+      className={`flex items-center gap-1.5 px-2 text-base hover:underline ${isLeaderboard ? 'text-accent' : ''}`}
+    >
+      <Trophy className="size-5" aria-hidden="true" />
+      <span className="hidden lg:inline">Leaderboard</span>
+    </Link>
+  );
 
   return (
     // sticky: stays at the top while scrolling; select-none: double-clicking the bar
@@ -147,7 +159,10 @@ function NavBar() {
       <div className="navbar-center hidden md:flex">
         <ul className="menu menu-horizontal gap-1">{modeItems}</ul>
       </div>
-      <div className="navbar-end min-w-0">{accountElement}</div>
+      <div className="navbar-end min-w-0 gap-1">
+        {user && leaderboardLink}
+        {accountElement}
+      </div>
     </div>
   );
 }

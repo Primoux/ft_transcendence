@@ -16,7 +16,6 @@ import {
   gameSessionRepository,
   guessRepository,
 } from '../data/repositories/index.ts';
-import { leaderboardService } from '../services/leaderboard.ts';
 import {
   AttributeStatus,
   CardEntity,
@@ -26,11 +25,8 @@ import {
   GuessResult,
 } from '../types/game.types.ts';
 import { normalizeToUtcDay } from '../utils/date.ts';
-import {
-  friendsLeaderboardQuerySchema,
-  globalLeaderboardQuerySchema,
-  guessSchema,
-} from '../utils/validation/zodSchema.ts';
+import { dailyCardQuerySchema, guessSchema } from '../utils/validation/zodSchema.ts';
+import leaderboardRoutes from './leaderboardRoutes.ts';
 import { gamesStarted, gamesWon, guessesMade } from './metricsRoutes.ts';
 
 const router = express.Router();
@@ -100,6 +96,43 @@ router.get('/classic/init', async (req: Request, res: Response) => {
   });
 });
 
+// card: null when there was no game that day, or for today's card until the user has won,
+// so the leaderboard can't spoil it
+router.get('/classic/daily-card', async (req: Request, res: Response) => {
+  if (!req.userId) {
+    return res.status(401).json({ err: 'no user logged' });
+  }
+  const parsedQuery = dailyCardQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+  }
+  const day = normalizeToUtcDay(parsedQuery.data.date);
+  const today = normalizeToUtcDay(new Date());
+  if (day > today) {
+    return res.status(200).json({ card: null });
+  }
+
+  try {
+    const daily = await dailyGameRepository.findByDateAndMode(day, GameMode.CLASSIC);
+    if (!daily) {
+      return res.status(200).json({ card: null });
+    }
+    if (day.getTime() === today.getTime()) {
+      const session = await gameSessionRepository.findByUserAndGame(req.userId, daily.id);
+      if (session?.status !== GameStatus.WON) {
+        return res.status(200).json({ card: null });
+      }
+    }
+    const card = await dailyGameRepository.findTargetCard(daily.id);
+    if (!card) {
+      return res.status(200).json({ card: null });
+    }
+    return res.status(200).json({ card: { name: card.name, imageUrl: card.imageUrl } });
+  } catch (err) {
+    return res.status(500).json({ err: 'database issue' });
+  }
+});
+
 router.post('/guess', async (req: Request, res: Response) => {
   if (!req.userId) {
     return res.status(401).json({ err: 'no user logged' });
@@ -162,39 +195,7 @@ router.post('/guess', async (req: Request, res: Response) => {
   return res.status(200).json({ result: result });
 });
 
-router.get('/classic/leaderboard/friends', async (req: Request, res: Response) => {
-  if (!req.userId) {
-    return res.status(401).json({ err: 'no user logged' });
-  }
-
-  const parsedQuery = friendsLeaderboardQuerySchema.safeParse(req.query);
-  if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
-  }
-
-  const { date } = parsedQuery.data;
-
-  const leaderboard = await leaderboardService.getDailyFriendsLeaderboard(
-    req.userId,
-    date,
-    GameMode.CLASSIC,
-  );
-
-  return res.status(200).json({ leaderboard });
-});
-
-router.get('/classic/leaderboard/global', async (req: Request, res: Response) => {
-  const parsedQuery = globalLeaderboardQuerySchema.safeParse(req.query);
-  if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
-  }
-
-  const { limit } = parsedQuery.data;
-
-  const leaderboard = await leaderboardService.getGlobalLeaderboard(GameMode.CLASSIC, limit);
-
-  return res.status(200).json({ leaderboard });
-});
+router.use('/classic/leaderboard', leaderboardRoutes);
 
 // router.post("/classic/session", async (req: Request, res: Response) => {
 // 	try {

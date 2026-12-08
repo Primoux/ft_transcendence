@@ -14,19 +14,13 @@ import GuessInput from '../components/game/GuessInput.tsx';
 import AttributeCell from '../components/game/AttributeCell.tsx';
 import { getGuessEntities } from '../cardSearchCache.ts';
 import { getSummaryEntity, setSummaryEntity, defaultSummary } from '../summaryCache.ts';
-import Backdrop from '../components/Backdrop.tsx';
+import Backdrop, { darkFade } from '../components/Backdrop.tsx';
 import Panel from '../components/Panel.tsx';
 import Card3D, { CARD_BACK_URL } from '../components/Card3D.tsx';
 import DailyStats, { type DailyStatsData } from '../components/game/DailyStats.tsx';
 import { getGameMode } from '../gameModes.ts';
 
 const mode = getGameMode('classic');
-
-// Near-black over most of the screen; the wallpaper only shows along the borders so
-// it doesn't pull attention away from the game. `closest-side` puts 100% at the middle
-// of each screen edge (the default, farthest-corner, would put it at the corners and
-// leave far more of the wallpaper visible).
-const darkFade = 'bg-[radial-gradient(closest-side,rgb(0_0_0/0.95)_70%,transparent)]';
 
 const panelPadding = 'p-6 md:p-8';
 
