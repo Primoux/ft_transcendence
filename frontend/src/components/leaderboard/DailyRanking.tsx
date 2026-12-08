@@ -29,7 +29,7 @@ function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-center gap-4">
+      <div className="flex items-center justify-center gap-2 sm:gap-4">
         <button
           className="btn btn-ghost btn-sm btn-square"
           aria-label="Previous day"
@@ -37,7 +37,7 @@ function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
         >
           <ChevronLeft className="size-5" />
         </button>
-        <h2 className="min-w-48 text-center font-beleren text-2xl">
+        <h2 className="min-w-0 flex-1 text-center font-beleren text-xl sm:min-w-48 sm:flex-none sm:text-2xl">
           {isToday ? 'Today' : formatDay(day)}
         </h2>
         <button
