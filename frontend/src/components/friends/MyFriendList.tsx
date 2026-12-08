@@ -8,7 +8,7 @@ function MyFriendList() {
   const { state: friends, reload } = useFriends();
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-sm">
+    <div className="flex flex-col gap-4 w-full lg:max-w-sm">
       <FriendRequests onAccepted={reload} />
       {friends.status === 'loading' ? (
         <Spinner />

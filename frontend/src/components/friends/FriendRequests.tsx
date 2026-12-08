@@ -14,7 +14,7 @@ function FriendRequests({ onAccepted }: { onAccepted: () => void }) {
   }
 
   return (
-    <Panel className="w-full max-w-sm">
+    <Panel className="w-full">
       <div className="card-body">
         <h2 className="card-title font-beleren-sc">Friend requests</h2>
         <ul className="list">

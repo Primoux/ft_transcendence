@@ -47,12 +47,7 @@ function ProfilePage() {
           <Achievements username={user.user.username} />
         </div>
       </Panel>
-      {!isOwnProfile ? null : (
-        <>
-          <div className="divider divider-horizontal"></div>
-          <MyFriendList />
-        </>
-      )}
+      {!isOwnProfile ? null : <MyFriendList />}
     </div>
   );
 }
