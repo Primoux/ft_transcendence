@@ -1,5 +1,6 @@
 import FriendList from './FriendList';
 import FriendRequests from './FriendRequests';
+import AddFriendForm from './AddFriendForm';
 import Spinner from '../Spinner';
 import { useFriends } from '../hooks/useFriends';
 
@@ -9,6 +10,7 @@ function MyFriendList() {
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-sm">
+      <AddFriendForm onAccepted={reload} />
       <FriendRequests onAccepted={reload} />
       {friends.status === 'loading' ? (
         <Spinner />
