@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { UserPlus } from 'lucide-react';
-import Panel from '../Panel';
 import ErrorMessage from '../ErrorMessage';
 import { api } from '../../api';
 import type { FriendshipState } from '../../types/friendship';
@@ -46,29 +45,30 @@ function AddFriendForm({ onAccepted }: { onAccepted: () => void }) {
   }
 
   return (
-    <Panel className="w-full max-w-sm">
-      <form className="card-body" onSubmit={handleSubmit}>
-        <h2 className="card-title font-beleren-sc">Add a friend</h2>
-        <div className="flex gap-2">
-          <label className="input w-full">
-            <UserPlus className="h-4 w-4 opacity-50" aria-hidden="true" />
-            <input
-              type="search"
-              autoComplete="off"
-              placeholder="Player name"
-              maxLength={15}
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-            />
-          </label>
-          <button type="submit" className="btn btn-primary" disabled={busy || !username.trim()}>
-            Add
-          </button>
-        </div>
+    <form onSubmit={handleSubmit}>
+      <div className="flex gap-2">
+        <label className="input w-full">
+          <UserPlus className="h-4 w-4 opacity-50" aria-hidden="true" />
+          <input
+            type="search"
+            className="[&::-webkit-search-cancel-button]:appearance-none"
+            autoComplete="off"
+            placeholder="Player name"
+            maxLength={15}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+          />
+        </label>
+        <button type="submit" className="btn btn-primary" disabled={busy || !username.trim()}>
+          Add
+        </button>
+      </div>
+      {/* one line kept even when empty, so the card doesn't grow when a message shows */}
+      <div className="mt-1 min-h-5">
         <ErrorMessage size="sm" message={error} />
         {info && <p className="text-sm text-success">{info}</p>}
-      </form>
-    </Panel>
+      </div>
+    </form>
   );
 }
 

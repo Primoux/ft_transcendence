@@ -10,14 +10,15 @@ function MyFriendList() {
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-sm">
-      <AddFriendForm onAccepted={reload} />
       <FriendRequests onAccepted={reload} />
       {friends.status === 'loading' ? (
         <Spinner />
       ) : friends.status === 'error' ? (
         <p>Error while loading your friends.</p>
       ) : (
-        <FriendList friends={friends.friends} />
+        <FriendList friends={friends.friends}>
+          <AddFriendForm onAccepted={reload} />
+        </FriendList>
       )}
     </div>
   );
