@@ -43,7 +43,15 @@ const hiddenFace = (
   </div>
 );
 
-function AttributeCell({ value, value2, value3, setName, comp, lastGuess = true, delay }: IAttributeCell) {
+function AttributeCell({
+  value,
+  value2,
+  value3,
+  setName,
+  comp,
+  lastGuess = true,
+  delay,
+}: IAttributeCell) {
   if (
     comp !== 'correct' &&
     !isNaN(Number(value)) &&
