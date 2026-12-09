@@ -1,12 +1,9 @@
 import type { Server, Socket } from 'socket.io';
-import { socketMiddleware } from '../middleware/socketMiddleware.ts';
 import { addUser, deleteUser, isUserOnline } from '../services/users-status.ts';
 import { friendshipRepository } from '../data/repositories/friendship.repository.ts';
 import { userRepository } from '../data/repositories/user.repository.ts';
 
 export function statusSocketHandlers(io: Server) {
-  io.use(socketMiddleware);
-
   io.on('connection', async (socket: Socket) => {
     try {
       const userId = socket.data.userId;

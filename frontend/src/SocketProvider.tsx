@@ -6,18 +6,25 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
 import { Avatar } from './components/Avatar';
 import type { User } from './types/user';
+import type { Message } from './types/messages';
 
 export function SocketProvider({ children }: SocketProviderProps) {
   const { authState } = useAuth();
   const [onlineFriends, setOnlineFriends] = useState<Set<string>>(new Set());
+  const [activeConversation, setActiveConversation] = useState<string | null>(null);
   const userId = authState.authStatus === 'logged-in' ? authState.user.id : null;
   const visibleOnlineFriends = userId ? onlineFriends : new Set<string>();
   const navigate = useNavigate();
   const navRef = useRef(navigate);
+  const activeRef = useRef(activeConversation);
 
   useEffect(() => {
     navRef.current = navigate;
   }, [navigate]);
+
+  useEffect(() => {
+    activeRef.current = activeConversation;
+  }, [activeConversation]);
 
   useEffect(() => {
     if (!userId) {
@@ -99,11 +106,27 @@ export function SocketProvider({ children }: SocketProviderProps) {
       });
     }
 
+    function newMessage(message: Message & { senderUsername: string }) {
+      if (message.senderId === userId || activeRef.current === message.senderUsername) {
+        return;
+      }
+      toast.info(`${message.senderUsername} said:`, {
+        description: message.content,
+        action: {
+          label: 'View',
+          onClick: () => {
+            navRef.current(`/messages/${encodeURIComponent(message.senderUsername)}`);
+          },
+        },
+      });
+    }
+
     socket.on('presence:sync', presenceSync);
     socket.on('friend:online', friendGoesOnline);
     socket.on('friend:offline', friendGoesOffline);
     socket.on('friend:status', friendStatus);
     socket.on('friend:accepted', friendAccepted);
+    socket.on('message:new', newMessage);
     socket.on('friend:request', friendRequest);
 
     socket.connect();
@@ -113,13 +136,17 @@ export function SocketProvider({ children }: SocketProviderProps) {
       socket.off('friend:offline', friendGoesOffline);
       socket.off('friend:status', friendStatus);
       socket.off('friend:accepted', friendAccepted);
+      socket.off('message:new', newMessage);
+
       socket.off('friend:request', friendRequest);
       socket.disconnect();
     };
   }, [userId]);
 
   return (
-    <SocketContext.Provider value={{ onlineFriends: visibleOnlineFriends }}>
+    <SocketContext.Provider
+      value={{ onlineFriends: visibleOnlineFriends, activeConversation, setActiveConversation }}
+    >
       {children}
     </SocketContext.Provider>
   );

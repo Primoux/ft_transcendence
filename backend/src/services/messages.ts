@@ -35,8 +35,8 @@ export const messagesService = {
     });
 
     const hasMore = rows.length > limit;
-    const messages = hasMore ? rows.slice(0, limit) : rows;
-    const nextCursor = hasMore ? messages[messages.length - 1].id : null;
+    const messages = rows.slice(0, limit).reverse();
+    const nextCursor = hasMore ? rows[limit - 1].id : null;
     return { ok: true, messages, nextCursor };
   },
   async sendMessage(
