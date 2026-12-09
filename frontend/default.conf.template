@@ -23,6 +23,16 @@ server {
     root /usr/share/nginx/html;
     location /         { try_files $uri $uri/ /index.html; }
     location /assets/  { try_files $uri $uri/ =404; }
+    # No trailing slash: Grafana keeps the /grafana prefix (serve_from_sub_path in grafana.ini).
+    location /grafana/ {
+        proxy_pass http://grafana:3000;
+        # Grafana rejects POSTs whose Origin doesn't match Host; $http_host keeps the :8443.
+        proxy_set_header Host $http_host;
+        # Grafana Live websocket (/grafana/api/live/ws).
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+    }
     # BACKEND ends with a slash, so nginx strips the /api prefix.
     location /api/     { client_max_body_size 3m; proxy_pass ${BACKEND}; }
     location /socket.io/ {

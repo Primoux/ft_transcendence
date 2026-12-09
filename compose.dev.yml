@@ -91,6 +91,10 @@ services:
           path: ./frontend/package.json
         - action: rebuild
           path: ./frontend/package-lock.json
+  grafana:
+    environment:
+      # Dev reaches Grafana directly on its port (Vite doesn't proxy it), not through nginx.
+      GF_SERVER_ROOT_URL: http://localhost:3000/grafana/
 
 volumes:
   postgres_dev_data:
