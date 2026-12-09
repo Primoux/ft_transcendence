@@ -136,65 +136,67 @@ function AdminPage() {
       {error && <p>Error while loading users.</p>}
       {actionError && <p>{actionError}</p>}
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Joined</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {users
-            .filter((user) => user.username.includes(search.trim().toLowerCase()))
-            .map((user) => (
-              <tr key={user.id}>
-                <td>
-                  <div className="flex items-center gap-2">
-                    <Avatar user={user} className="h-8 w-8" />
-                    {user.username}
-                  </div>
-                </td>
-                <td>
-                  {!canManage(user) ? (
-                    user.role
-                  ) : (
-                    <select
-                      className="select select-sm"
-                      value={user.role}
-                      onChange={(e) => changeRole(user.id, e.target.value as Role)}
-                    >
-                      <option value="USER">USER</option>
-                      <option value="MODERATOR">MODERATOR</option>
-                      {canManageAdmins && <option value="ADMIN">ADMIN</option>}
-                    </select>
-                  )}
-                </td>
-                <td>{new Date(user.createdAt).toLocaleDateString()}</td>
-                <td>
-                  <div className="flex gap-2">
-                    {outranks(user) && (
-                      <button className="btn btn-sm" onClick={() => resetUsername(user)}>
-                        Reset username
-                      </button>
+      <div className="overflow-x-auto">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {users
+              .filter((user) => user.username.includes(search.trim().toLowerCase()))
+              .map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    <div className="flex items-center gap-2">
+                      <Avatar user={user} className="h-8 w-8" />
+                      {user.username}
+                    </div>
+                  </td>
+                  <td>
+                    {!canManage(user) ? (
+                      user.role
+                    ) : (
+                      <select
+                        className="select select-sm w-36"
+                        value={user.role}
+                        onChange={(e) => changeRole(user.id, e.target.value as Role)}
+                      >
+                        <option value="USER">USER</option>
+                        <option value="MODERATOR">MODERATOR</option>
+                        {canManageAdmins && <option value="ADMIN">ADMIN</option>}
+                      </select>
                     )}
-                    {outranks(user) && user.avatarKey && (
-                      <button className="btn btn-sm" onClick={() => removeAvatar(user)}>
-                        Remove avatar
-                      </button>
-                    )}
-                    {canManage(user) && (
-                      <button className="btn btn-error btn-sm" onClick={() => deleteUser(user)}>
-                        Delete
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
+                  </td>
+                  <td>{new Date(user.createdAt).toLocaleDateString()}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
+                      {outranks(user) && (
+                        <button className="btn btn-sm" onClick={() => resetUsername(user)}>
+                          Reset username
+                        </button>
+                      )}
+                      {outranks(user) && user.avatarKey && (
+                        <button className="btn btn-sm" onClick={() => removeAvatar(user)}>
+                          Remove avatar
+                        </button>
+                      )}
+                      {canManage(user) && (
+                        <button className="btn btn-error btn-sm" onClick={() => deleteUser(user)}>
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

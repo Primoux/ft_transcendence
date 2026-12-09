@@ -37,7 +37,7 @@ function Achievements({ username }: AchievementsProps) {
         value={unlockedCount}
         max={Math.max(achievements.length, 1)}
       />
-      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-96 overflow-y-auto pr-1">
+      <ul className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-3">
         {sorted.map((achievement) => {
           const { unlockedAt } = achievement;
           const unlocked = unlockedAt !== null;

@@ -69,16 +69,18 @@ export function TwoFactorToggle({ user }: TwoFactorToggleProps) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h3 className="font-semibold flex items-center gap-2">
-            Two-factor authentication
-            <span className={`badge badge-sm ${enabled ? 'badge-success' : 'badge-ghost'}`}>
+          <h3 className="font-semibold">
+            Two-factor authentication{' '}
+            <span
+              className={`badge badge-sm align-middle ${enabled ? 'badge-success' : 'badge-ghost'}`}
+            >
               {enabled ? 'On' : 'Off'}
             </span>
           </h3>
           <p className="text-sm opacity-70">A code is emailed to you at each login.</p>
         </div>
         {step === 'idle' && (
-          <button type="button" className="btn btn-sm btn-outline" onClick={handleStart}>
+          <button type="button" className="btn btn-sm btn-outline shrink-0" onClick={handleStart}>
             {enabled ? 'Turn off' : 'Turn on'}
           </button>
         )}

@@ -57,6 +57,10 @@ const placeholderStats: DailyStatsData = {
   winner: { username: 'First public player', guesses: 3, foundAt: placeholderAt(0, 7) },
 };
 
+// same year: the set status says green or yellow; otherwise keep the year's arrow
+const setTileStatus = (comp: Record<string, AttributeStatus>) =>
+  comp['releaseYear'] === 'correct' ? comp['releaseSet'] : comp['releaseYear'];
+
 function DlePage() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);
@@ -289,6 +293,7 @@ function DlePage() {
         break;
       case 'releaseSet':
         dst.releaseSet = src.releaseSet;
+        dst.releaseSetName = src.releaseSetName;
         break;
       case 'releaseYear':
         {
@@ -375,7 +380,8 @@ function DlePage() {
       value: summary.releaseYearLow,
       value2: summary.releaseYearHigh,
       value3: summary.releaseSet,
-      comp: summary.comp['releaseYear'],
+      setName: summary.releaseSetName,
+      comp: setTileStatus(summary.comp),
     },
   ];
 
@@ -419,8 +425,9 @@ function DlePage() {
         )}
 
         {guesses.length > 0 && (
-          // the 9 categories don't fit narrow screens: scroll sideways instead of squashing
-          <div className="overflow-x-auto">
+          // the 9 categories don't fit narrow screens: scroll sideways instead of squashing.
+          // contain-paint: without it the flipping (3D) cells still widen the whole page
+          <div className="overflow-x-auto contain-paint">
             <table className="mx-auto border-separate border-spacing-y-2">
               <thead>
                 <tr>
@@ -482,7 +489,8 @@ function DlePage() {
                             <AttributeCell
                               value={guess.card.releaseYear}
                               value3={guess.card.releaseSet}
-                              comp={guess.comp['releaseYear']}
+                              setName={guess.card.releaseSetName}
+                              comp={setTileStatus(guess.comp)}
                               lastGuess={isLastGuess}
                               delay={400 * i}
                             />

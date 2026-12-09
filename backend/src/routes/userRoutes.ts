@@ -358,6 +358,10 @@ router.post('/:username/friend-request', async (req, res) => {
       senderId: req.userId,
       receiverId: user.id,
     });
+    const sender = await userRepository.findById(req.userId);
+    if (sender) {
+      io.to(`user:${user.id}`).emit('friend:request', sender);
+    }
     return res.status(201).json(friendshipStateFor(req.userId, created));
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

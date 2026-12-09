@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import Panel from '../Panel';
 import { Avatar } from '../Avatar';
@@ -12,13 +13,14 @@ export type Friend = {
   presence: 'online' | 'offline';
 };
 
-function FriendList({ friends }: { friends: Friend[] }) {
+function FriendList({ friends, children }: { friends: Friend[]; children?: ReactNode }) {
   const { onlineFriends } = useSocket();
 
   return (
-    <Panel className="w-full max-w-sm">
+    <Panel className="w-full">
       <div className="card-body">
         <h2 className="card-title font-beleren-sc">Friends</h2>
+        {children}
         {friends.length === 0 ? (
           <p className="text-base-content/60">No friends yet.</p>
         ) : (

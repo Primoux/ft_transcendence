@@ -21,6 +21,7 @@ export type CardEntity = {
   toughness?: string;
   rarity: Rarity;
   releaseSet: string;
+  releaseSetName: string;
   releaseYear: number;
 };
 
