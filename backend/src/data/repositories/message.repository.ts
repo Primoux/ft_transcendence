@@ -20,7 +20,7 @@ export const messageRepository = {
           { senderId: userId2, receiverId: userId1 },
         ],
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: options.limit,
       ...(options?.cursor && {
         cursor: { id: options.cursor },
