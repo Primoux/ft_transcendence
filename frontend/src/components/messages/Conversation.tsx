@@ -8,11 +8,13 @@ import { MessageInput } from '../../components/messages/MessageInput';
 import Spinner from '../Spinner';
 import { useSocket } from '../../SocketContext';
 import { useNavigate } from 'react-router';
+import { toast } from 'sonner';
 
 export function Conversation({ username }: { username: string }) {
   const { authState } = useAuth();
   const { setActiveConversation } = useSocket();
   const userId = authState?.user?.id;
+  const userMe = authState?.user?.username || "";
   const [friend, setFriend] = useState<User | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -123,9 +125,15 @@ export function Conversation({ username }: { username: string }) {
           credentials: 'include',
           signal: controller.signal,
         });
-        if ([400, 401, 403, 404].includes(response.status)) {
-          navigate('/', { replace: true });
-          return;
+        if (response.status === 404) {
+          toast.error("This user doesn't exist.");
+          navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
+          return ;
+        }
+        if ( response.status === 403) {
+          toast.error(`You are no longer friends with ${friendName}.`);
+          navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
+          return ;
         }
         if (!response.ok) {
           throw new Error('Error getting messages');
@@ -154,6 +162,39 @@ export function Conversation({ username }: { username: string }) {
       controller.abort();
     };
   }, [username, userId, navigate]);
+
+  useEffect(() => {
+    if (!friend) {
+      return;
+    }
+    
+    const friendName = username;
+    const checkConversation = async() => {
+      try {
+        const response = await fetch(`/api/messages/with/${encodeURIComponent(friendName)}`, {
+          credentials: 'include',
+        });
+        if (response.status === 404) {
+          toast.error("This user doesn't exist.");
+          navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
+          return ;
+        }
+        if ( response.status === 403) {
+          toast.error(`You are no longer friends with ${friendName}.`);
+          navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
+          return ;
+        }
+        if (!response.ok) {
+          throw new Error('Error getting messages');
+        }
+      } catch (error) {
+        console.error('Error getting messages: ', error);
+      }
+    };
+
+    const interval = window.setInterval(checkConversation, 5000);
+    return () => window.clearInterval(interval);
+  }, [friend, userId, username, navigate, userMe]);
 
   useEffect(() => {
     if (!friend) {

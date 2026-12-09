@@ -10,13 +10,21 @@ interface IMessageInput {
 export function MessageInput({ input, setInput, sendMessage }: IMessageInput) {
   return (
     <form onSubmit={sendMessage} className="flex w-full gap-2 pt-2">
-      <input
+      <textarea
         value={input}
         onChange={(e) => {
           setInput(e.target.value);
         }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }
+        }}
         placeholder="Type something..."
-        className="input input-bordered flex-1"
+        className="textarea textarea-bordered flex-1 resize-none min-h-11 max-h-36"
+        maxLength={2000}
+        rows={1}
       />
       <button type="submit" className="btn btn-primary" disabled={!input.trim()}>
         <Send size={18} />
