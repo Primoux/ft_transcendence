@@ -44,6 +44,21 @@ export function SocketProvider({ children }: SocketProviderProps) {
       );
     }
 
+    function friendRequest(user: User) {
+      toast.info(
+        <div className="flex items-center gap-1">
+          <button
+            className="flex items-center gap-1 link link-hover font-bold"
+            onClick={() => navRef.current(`/users/${encodeURIComponent(user.username)}`)}
+          >
+            <Avatar user={user} className="h-6 w-6" />
+            {user.username}
+          </button>
+          {' sent you a friend request!'}
+        </div>,
+      );
+    }
+
     function friendStatus(data: { userId: string; online: boolean }) {
       setOnlineFriends((prev: Set<string>) => {
         const cpy = new Set(prev);
@@ -89,6 +104,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
     socket.on('friend:offline', friendGoesOffline);
     socket.on('friend:status', friendStatus);
     socket.on('friend:accepted', friendAccepted);
+    socket.on('friend:request', friendRequest);
 
     socket.connect();
     return () => {
@@ -97,6 +113,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
       socket.off('friend:offline', friendGoesOffline);
       socket.off('friend:status', friendStatus);
       socket.off('friend:accepted', friendAccepted);
+      socket.off('friend:request', friendRequest);
       socket.disconnect();
     };
   }, [userId]);

@@ -1,5 +1,6 @@
 import FriendList from './FriendList';
 import FriendRequests from './FriendRequests';
+import AddFriendForm from './AddFriendForm';
 import Spinner from '../Spinner';
 import { useFriends } from '../hooks/useFriends';
 
@@ -15,7 +16,9 @@ function MyFriendList() {
       ) : friends.status === 'error' ? (
         <p>Error while loading your friends.</p>
       ) : (
-        <FriendList friends={friends.friends} />
+        <FriendList friends={friends.friends}>
+          <AddFriendForm onAccepted={reload} />
+        </FriendList>
       )}
     </div>
   );
