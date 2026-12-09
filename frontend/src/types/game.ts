@@ -21,6 +21,7 @@ export type CardEntity = {
   legStatus: boolean;
   rarity: Rarity;
   releaseSet: string;
+  releaseSetName: string;
   releaseYear: number;
 };
 
@@ -50,6 +51,7 @@ export type SummaryEntity = {
   legStatus: boolean;
   rarity?: Rarity;
   releaseSet?: string;
+  releaseSetName?: string;
   releaseYearHigh?: number;
   releaseYearLow?: number;
   comp: Record<string, AttributeStatus>;
