@@ -57,6 +57,10 @@ const placeholderStats: DailyStatsData = {
   winner: { username: 'First public player', guesses: 3, foundAt: placeholderAt(0, 7) },
 };
 
+// same year: the set status says green or yellow; otherwise keep the year's arrow
+const setTileStatus = (comp: Record<string, AttributeStatus>) =>
+  comp['releaseYear'] === 'correct' ? comp['releaseSet'] : comp['releaseYear'];
+
 function DlePage() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);
@@ -375,7 +379,7 @@ function DlePage() {
       value: summary.releaseYearLow,
       value2: summary.releaseYearHigh,
       value3: summary.releaseSet,
-      comp: summary.comp['releaseYear'],
+      comp: setTileStatus(summary.comp),
     },
   ];
 
@@ -482,7 +486,7 @@ function DlePage() {
                             <AttributeCell
                               value={guess.card.releaseYear}
                               value3={guess.card.releaseSet}
-                              comp={guess.comp['releaseYear']}
+                              comp={setTileStatus(guess.comp)}
                               lastGuess={isLastGuess}
                               delay={400 * i}
                             />
