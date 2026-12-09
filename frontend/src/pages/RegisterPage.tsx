@@ -103,11 +103,11 @@ export default function RegisterPage() {
 
       <p className="text-sm opacity-70">
         By creating an account, you accept the{' '}
-        <Link to="/terms" className="underline">
+        <Link to="/terms" className="whitespace-nowrap underline">
           Terms of Service
         </Link>{' '}
         and the{' '}
-        <Link to="/privacy" className="underline">
+        <Link to="/privacy" className="whitespace-nowrap underline">
           Privacy Policy
         </Link>
         .

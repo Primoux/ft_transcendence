@@ -419,8 +419,9 @@ function DlePage() {
         )}
 
         {guesses.length > 0 && (
-          // the 9 categories don't fit narrow screens: scroll sideways instead of squashing
-          <div className="overflow-x-auto">
+          // the 9 categories don't fit narrow screens: scroll sideways instead of squashing.
+          // contain-paint: without it the flipping (3D) cells still widen the whole page
+          <div className="overflow-x-auto contain-paint">
             <table className="mx-auto border-separate border-spacing-y-2">
               <thead>
                 <tr>

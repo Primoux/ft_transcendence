@@ -17,11 +17,11 @@ function UserStats({ username }: userStatProps) {
     <section className="flex flex-col gap-3">
       <h2 className="font-beleren text-lg">Game stats</h2>
       <div className="stats stats-horizontal bg-base-200 w-full">
-        <div className="stat">
+        <div className="stat px-4 sm:px-6">
           <div className="stat-title">Games won</div>
           <div className="stat-value text-2xl">{stats.wonSessionsCount}</div>
         </div>
-        <div className="stat">
+        <div className="stat px-4 sm:px-6">
           <div className="stat-title">Avg. guesses</div>
           <div className="stat-value text-2xl">
             {stats.avgGuessCount === null ? '—' : stats.avgGuessCount.toFixed(1)}

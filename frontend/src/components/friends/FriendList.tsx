@@ -16,7 +16,7 @@ function FriendList({ friends, children }: { friends: Friend[]; children?: React
   const { onlineFriends } = usePresence();
 
   return (
-    <Panel className="w-full max-w-sm">
+    <Panel className="w-full">
       <div className="card-body">
         <h2 className="card-title font-beleren-sc">Friends</h2>
         {children}
