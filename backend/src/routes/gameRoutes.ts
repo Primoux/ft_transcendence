@@ -267,6 +267,7 @@ function buildCardEntity(rawCard: MagicCard): CardEntity {
         throw new Error('cannot match rarities');
       })(),
     releaseSet: rawCard.releaseSet,
+    releaseSetName: rawCard.releaseSetName,
     releaseYear: rawCard.releaseDate.getFullYear(),
   };
 }

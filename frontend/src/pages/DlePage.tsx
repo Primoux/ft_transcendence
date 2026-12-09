@@ -293,6 +293,7 @@ function DlePage() {
         break;
       case 'releaseSet':
         dst.releaseSet = src.releaseSet;
+        dst.releaseSetName = src.releaseSetName;
         break;
       case 'releaseYear':
         {
@@ -379,6 +380,7 @@ function DlePage() {
       value: summary.releaseYearLow,
       value2: summary.releaseYearHigh,
       value3: summary.releaseSet,
+      setName: summary.releaseSetName,
       comp: setTileStatus(summary.comp),
     },
   ];
@@ -487,6 +489,7 @@ function DlePage() {
                             <AttributeCell
                               value={guess.card.releaseYear}
                               value3={guess.card.releaseSet}
+                              setName={guess.card.releaseSetName}
                               comp={setTileStatus(guess.comp)}
                               lastGuess={isLastGuess}
                               delay={400 * i}

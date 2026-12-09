@@ -7,6 +7,7 @@ interface IAttributeCell {
   value?: string | number | string[] | boolean;
   value2?: number;
   value3?: string;
+  setName?: string;
   comp?: AttributeStatus;
   lastGuess?: boolean;
   delay: number;
@@ -42,7 +43,7 @@ const hiddenFace = (
   </div>
 );
 
-function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }: IAttributeCell) {
+function AttributeCell({ value, value2, value3, setName, comp, lastGuess = true, delay }: IAttributeCell) {
   if (
     comp !== 'correct' &&
     !isNaN(Number(value)) &&
@@ -103,7 +104,9 @@ function AttributeCell({ value, value2, value3, comp, lastGuess = true, delay }:
     ) : (
       <div className={`${tileClass} ${color}`}>
         {/* set codes read as codes: LEA, not lea (CSS only, the data is unchanged) */}
-        <span className="uppercase">{value3}</span>
+        <span className="uppercase" title={setName}>
+          {value3}
+        </span>
         <span className={numberClass}>
           {value2 !== undefined && value !== undefined && value2 !== value ? (
             `${value} - ${value2}`
