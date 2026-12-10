@@ -75,4 +75,5 @@ export type CardSearchCache = {
   cards: GuessEntity[];
   session: string;
   history: GuessResult[];
+  totalWinners: number;
 };

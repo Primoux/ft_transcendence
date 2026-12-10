@@ -17,7 +17,7 @@ import { getSummaryEntity, setSummaryEntity, defaultSummary } from '../summaryCa
 import Backdrop, { darkFade } from '../components/Backdrop.tsx';
 import Panel from '../components/Panel.tsx';
 import Card3D, { CARD_BACK_URL } from '../components/Card3D.tsx';
-import DailyStats, { type DailyStatsData } from '../components/game/DailyStats.tsx';
+import DailyStats from '../components/game/DailyStats.tsx';
 import { getGameMode } from '../gameModes.ts';
 
 const mode = getGameMode('classic');
@@ -43,20 +43,6 @@ function cellClass(index: number) {
   return `bg-base-200 px-1 py-2 ${ends}`;
 }
 
-// TODO: replace with real data once the backend serves it. "Found today" and the
-// friends list can come from GameSession/Friendship, but the finding time and the
-// winner of the day need a "won at" timestamp, which GameSession doesn't store yet.
-const placeholderAt = (hours: number, minutes: number) =>
-  new Date(new Date().setHours(hours, minutes, 0, 0)).toISOString();
-const placeholderStats: DailyStatsData = {
-  foundCount: 42,
-  friends: [
-    { username: 'Friend 1', guesses: 4, foundAt: placeholderAt(9, 12) },
-    { username: 'Friend 2', guesses: 7, foundAt: placeholderAt(13, 47) },
-  ],
-  winner: { username: 'First public player', guesses: 3, foundAt: placeholderAt(0, 7) },
-};
-
 // same year: the set status says green or yellow; otherwise keep the year's arrow
 const setTileStatus = (comp: Record<string, AttributeStatus>) =>
   comp['releaseYear'] === 'correct' ? comp['releaseSet'] : comp['releaseYear'];
@@ -69,6 +55,7 @@ function DlePage() {
     cards: [],
     session: '',
     history: [],
+    totalWinners: 0,
   });
   const [summary, setSummary] = useState<SummaryEntity>({
     legStatus: false,
@@ -167,6 +154,7 @@ function DlePage() {
       }
 
       if (result.result.win) {
+        setGameInfo((info) => ({ ...info, totalWinners: info.totalWinners + 1 }));
         const res_achi_win = await fetch(`/api/achievements/win`, {
           method: 'POST',
         });
@@ -390,24 +378,36 @@ function DlePage() {
     <main className="flex w-full max-w-7xl flex-col gap-6 py-6">
       <Backdrop sources={[mode.wallpaper]} overlayClassName={darkFade} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,40rem)_auto] lg:justify-center">
         {/* The card sets the row height. On wide screens the stats panel is taken out
             of the flow (absolute inset-0) so it can't make the row taller: it fills the
-            card's height exactly and scrolls if its content ever doesn't fit. */}
+            card's height exactly and scrolls if its content ever doesn't fit. Its column
+            is capped at 40rem and centred with the card, so it doesn't span the page. */}
         <div className="relative">
           <Panel className={`${panelPadding} lg:absolute lg:inset-0 lg:overflow-y-auto`}>
-            <DailyStats title={mode.title} stats={placeholderStats} />
+            {/* remounted on a win so the rankings are fetched again with the player in them */}
+            {loading ? null : (
+              <DailyStats
+                key={showWin ? 'won' : 'playing'}
+                title={mode.title}
+                foundCount={gameInfo.totalWinners}
+              />
+            )}
           </Panel>
         </div>
-        {/* back of the card until found, then it flips to the real card once the
-            hint cells have finished revealing (same delay as the win message) */}
-        <div className="mx-auto w-64 lg:w-80">
-          <Card3D
-            front={winningGuess?.fullCardUrl ?? CARD_BACK_URL}
-            back={CARD_BACK_URL}
-            frontAlt={winningGuess?.card.name}
-            showBack={!showWin}
-          />
+        {/* back of the card until found, then it flips to the real card once the hint cells
+            have finished revealing (same delay as the win message). The box keeps the card's
+            size while loading; the card itself waits for the game, so a reloaded won game
+            starts on the front unflipped. */}
+        <div className="mx-auto aspect-[63/88] w-64 lg:w-80">
+          {loading ? null : (
+            <Card3D
+              front={winningGuess?.fullCardUrl ?? CARD_BACK_URL}
+              back={CARD_BACK_URL}
+              frontAlt={winningGuess?.card.name}
+              showBack={!showWin}
+            />
+          )}
         </div>
       </div>
 
