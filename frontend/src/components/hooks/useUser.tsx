@@ -54,9 +54,10 @@ export function useUserStats(
           });
         }
       } catch (error) {
-        console.error(error);
-        if (!abortController.signal.aborted)
+        if (!abortController.signal.aborted) {
+          console.error(error);
           setUserStats({ username, userStats: { status: 'error' } });
+        }
       }
     }
 
@@ -111,9 +112,10 @@ export function useUser(
           setUserState({ username: username, result: { user: userConst, status: 'loaded' } });
         }
       } catch (error) {
-        if (!abortController.signal.aborted)
+        if (!abortController.signal.aborted) {
+          console.error(error);
           setUserState({ username, result: { status: 'error' } });
-        console.error(error);
+        }
       }
     }
 

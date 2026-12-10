@@ -31,8 +31,10 @@ export function useLeaderboard<Entry>(url: string): LeaderboardStatus<Entry> {
         const body: { leaderboard: Entry[] } = await response.json();
         setState({ url, result: { status: 'loaded', entries: body.leaderboard } });
       } catch (error) {
-        console.error(error);
-        if (!abortController.signal.aborted) setState({ url, result: { status: 'error' } });
+        if (!abortController.signal.aborted) {
+          console.error(error);
+          setState({ url, result: { status: 'error' } });
+        }
       }
     }
 
