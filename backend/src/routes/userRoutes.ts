@@ -142,6 +142,9 @@ router.delete('/me/friendships/:friendshipId', async (req, res) => {
   }
 
   await friendshipRepository.delete(friendship.id);
+  const otherId = friendship.senderId === req.userId ? friendship.receiverId : friendship.senderId;
+  io.to(`user:${otherId}`).emit('friend:removed', { userId: req.userId });
+  io.to(`user:${req.userId}`).emit('friend:removed', { userId: otherId });
   return res.status(204).end();
 });
 

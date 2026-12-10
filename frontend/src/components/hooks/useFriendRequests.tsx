@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSocket } from '../../SocketContext';
 import type { FriendRequest } from '../../types/friendship';
 
 type RequestsLoading = { status: 'loading' };
@@ -6,6 +7,7 @@ type RequestsError = { status: 'error' };
 type RequestsLoaded = { status: 'loaded'; requests: FriendRequest[] };
 
 export function useFriendRequests() {
+  const { friendsVersion } = useSocket();
   const [state, setState] = useState<RequestsLoading | RequestsError | RequestsLoaded>({
     status: 'loading',
   });
@@ -35,7 +37,7 @@ export function useFriendRequests() {
 
     fetchRequests();
     return () => abortController.abort('stale content');
-  }, [reloadKey]);
+  }, [reloadKey, friendsVersion]);
 
   async function respond(friendshipId: string, action: 'accept' | 'decline'): Promise<boolean> {
     setBusyId(friendshipId);

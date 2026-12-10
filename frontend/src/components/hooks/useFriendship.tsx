@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FriendshipState } from '../../types/friendship';
+import { useSocket } from '../../SocketContext';
 
 type FriendshipLoading = { status: 'loading' };
 type FriendshipError = { status: 'error' };
@@ -19,6 +20,7 @@ async function fetchFriendship(username: string, signal?: AbortSignal): Promise<
 }
 
 export function useFriendship(username: string) {
+  const { friendsVersion } = useSocket();
   const [stored, setStored] = useState<StoredFriendship | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -33,7 +35,7 @@ export function useFriendship(username: string) {
         }
       });
     return () => abortController.abort('stale content');
-  }, [username]);
+  }, [username, friendsVersion]);
 
   async function send(path: string, method: 'POST' | 'DELETE') {
     setBusy(true);
