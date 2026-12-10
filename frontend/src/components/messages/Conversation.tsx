@@ -14,7 +14,7 @@ export function Conversation({ username }: { username: string }) {
   const { authState } = useAuth();
   const { setActiveConversation } = useSocket();
   const userId = authState?.user?.id;
-  const userMe = authState?.user?.username || "";
+  const userMe = authState?.user?.username || '';
   const [friend, setFriend] = useState<User | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -128,12 +128,12 @@ export function Conversation({ username }: { username: string }) {
         if (response.status === 404) {
           toast.error("This user doesn't exist.");
           navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
-          return ;
+          return;
         }
-        if ( response.status === 403) {
+        if (response.status === 403) {
           toast.error(`You are no longer friends with ${friendName}.`);
           navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
-          return ;
+          return;
         }
         if (!response.ok) {
           throw new Error('Error getting messages');
@@ -167,9 +167,9 @@ export function Conversation({ username }: { username: string }) {
     if (!friend) {
       return;
     }
-    
+
     const friendName = username;
-    const checkConversation = async() => {
+    const checkConversation = async () => {
       try {
         const response = await fetch(`/api/messages/with/${encodeURIComponent(friendName)}`, {
           credentials: 'include',
@@ -177,12 +177,12 @@ export function Conversation({ username }: { username: string }) {
         if (response.status === 404) {
           toast.error("This user doesn't exist.");
           navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
-          return ;
+          return;
         }
-        if ( response.status === 403) {
+        if (response.status === 403) {
           toast.error(`You are no longer friends with ${friendName}.`);
           navigate(`'/users/${encodeURIComponent(userMe)}`, { replace: true });
-          return ;
+          return;
         }
         if (!response.ok) {
           throw new Error('Error getting messages');
