@@ -184,6 +184,21 @@ export const gameSessionRepository = {
       },
     });
   },
+  // The player's place among the day's winners (1 = first to find the card), from the
+  // win time: createdAt + elapsedTimeMs. Wins saved before elapsedTimeMs existed count
+  // as won at createdAt.
+  async findWinnerRank(sessionId: string): Promise<number> {
+    const rows = await prisma.$queryRaw<{ rank: number }[]>`
+      SELECT COUNT(*)::int AS rank
+      FROM "GameSession" me
+      JOIN "GameSession" other ON other."dailyGameId" = me."dailyGameId"
+      WHERE me.id = ${sessionId}
+        AND other.status = 'WON'
+        AND other."createdAt" + COALESCE(other."elapsedTimeMs", 0) * interval '1 millisecond'
+          <= me."createdAt" + COALESCE(me."elapsedTimeMs", 0) * interval '1 millisecond'
+    `;
+    return rows[0].rank;
+  },
   async countSince(startDate: Date) {
     return prisma.gameSession.count({
       where: { createdAt: { gte: startDate } },

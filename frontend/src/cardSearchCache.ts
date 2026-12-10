@@ -7,6 +7,7 @@ type CardSearchCache = {
   session: string;
   history: GuessResult[];
   totalWinners: number;
+  winnerRank: number | null;
 };
 
 function checkDate(dateString: string): boolean {
@@ -48,6 +49,7 @@ export async function getGuessEntities(): Promise<CardSearchCache> {
     session: game_info.session,
     history: game_info.guessResultList,
     totalWinners: game_info.totalWinners,
+    winnerRank: game_info.winnerRank,
   };
 
   return guesses;

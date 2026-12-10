@@ -56,6 +56,7 @@ function DlePage() {
     session: '',
     history: [],
     totalWinners: 0,
+    winnerRank: null,
   });
   const [summary, setSummary] = useState<SummaryEntity>({
     legStatus: false,
@@ -154,7 +155,11 @@ function DlePage() {
       }
 
       if (result.result.win) {
-        setGameInfo((info) => ({ ...info, totalWinners: info.totalWinners + 1 }));
+        setGameInfo((info) => ({
+          ...info,
+          totalWinners: info.totalWinners + 1,
+          winnerRank: result.winnerRank,
+        }));
         const res_achi_win = await fetch(`/api/achievements/win`, {
           method: 'POST',
         });
@@ -417,9 +422,18 @@ function DlePage() {
             <Spinner size="lg" />
           </div>
         ) : showWin ? (
-          <p className="text-center font-beleren text-2xl">
-            GG! You've won in {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'}!
-          </p>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <p className="font-beleren text-2xl">
+              GG! You've won in {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'}!
+            </p>
+            {gameInfo.winnerRank !== null && (
+              <p className="font-matrix opacity-70">
+                {/* Matrix draws "#" small and raised: the rank uses Beleren, like the leaderboard */}
+                Player <span className="font-beleren">#{gameInfo.winnerRank}</span> to find it
+                today.
+              </p>
+            )}
+          </div>
         ) : (
           <div className="mx-auto w-full max-w-3xl">{guessInput}</div>
         )}
