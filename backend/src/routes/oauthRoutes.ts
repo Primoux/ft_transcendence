@@ -59,6 +59,7 @@ const oauthCookieOptions = {
 // Absolute path: the browser resolves it against the site, so this lands on the React login page.
 const FAILURE_REDIRECT = '/login?error=oauth';
 const RATE_LIMIT_REDIRECT = '/login?error=rate_limit';
+const EMAIL_IN_USE_REDIRECT = '/login?error=email_in_use';
 
 const router = express.Router();
 
@@ -139,6 +140,8 @@ router.get('/discord/callback', async (req, res) => {
     let user = await userRepository.findByOAuthAccount('discord', profile.id);
     let isNew = false;
     if (!user) {
+      if (profile.email && (await userRepository.findByEmail(profile.email)))
+        return res.redirect(EMAIL_IN_USE_REDIRECT);
       const base = baseUsername(profile.username);
       for (let attempt = 0; attempt < 5 && !user; attempt++) {
         const username = attempt === 0 ? base : withSuffix(base);
@@ -153,30 +156,21 @@ router.get('/discord/callback', async (req, res) => {
       if (!user) throw new Error('could not find a free username');
       isNew = true;
     }
+    if (user.emailVerifiedAt === null && profile.email) {
+      try {
+        const takenBy = await userRepository.findByEmail(profile.email);
+        if (!takenBy && profile.verified) await userRepository.confirmEmail(user.id, profile.email);
+        else if (!takenBy) await startEmailVerification(user.id, profile.email);
+      } catch (err) {
+        console.error('could not set or verify discord email', err);
+      }
+    }
     if (isNew && profile.avatar) {
       try {
         const avatarKey = await copyDiscordAvatar(profile.id, profile.avatar);
         await userRepository.updateById(user.id, { avatarKey });
       } catch (err) {
         console.error('could not copy discord avatar', err); // the user just gets the default avatar
-      }
-    }
-    if (isNew && profile.email) {
-      const existingEmailUser = await userRepository.findByEmail(profile.email);
-      if (!existingEmailUser && profile.verified) {
-        try {
-          await userRepository.confirmEmail(user.id, profile.email);
-        } catch (err) {
-          console.error('could not set user email', err);
-        }
-      } else if (!existingEmailUser) {
-        try {
-          const startEmailVerifResult = await startEmailVerification(user.id, profile.email);
-          if (startEmailVerifResult.status === 'error')
-            throw new Error(startEmailVerifResult.error);
-        } catch (err) {
-          console.error('could not send verification email', err);
-        }
       }
     }
     const loginResult = await completeLogin(req, res, user.id);
