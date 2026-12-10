@@ -7,6 +7,7 @@ import {
 } from '../utils/validation/zodSchema.ts';
 import * as zod from 'zod';
 import { io } from '../server.ts';
+import { sendValidationError } from '../utils/validation/validationError.ts';
 
 const router = express.Router();
 
@@ -17,7 +18,7 @@ router.get('/with/:username', async (req, res) => {
 
   const parsedQuery = getConversationQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+    return sendValidationError(res, parsedQuery.error);
   }
 
   const { limit, cursor } = parsedQuery.data;
@@ -31,7 +32,7 @@ router.get('/with/:username', async (req, res) => {
   if (!result.ok) {
     switch (result.reason) {
       case 'SELF_CONVERSATION':
-        return res.status(400).json({ err: 'Cannot fetch conversation with yourself' });
+        return res.status(400).json({ error: 'Cannot fetch conversation with yourself' });
       case 'NOT_FRIENDS':
         return res.status(403).json({ err: 'You are not friends with this user' });
     }
@@ -50,7 +51,7 @@ router.post('/with/:username', async (req, res) => {
 
   const parsedBody = sendMessageBodySchema.safeParse(req.body);
   if (!parsedBody.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedBody.error) });
+    return sendValidationError(res, parsedBody.error);
   }
 
   const { content } = parsedBody.data;
@@ -69,7 +70,7 @@ router.post('/with/:username', async (req, res) => {
   if (!result.ok) {
     switch (result.reason) {
       case 'SELF_MESSAGE':
-        return res.status(400).json({ err: 'Cannot send a message to yourself' });
+        return res.status(400).json({ error: 'Cannot send a message to yourself' });
       case 'EMPTY_CONTENT':
         return res.status(400).json({ err: 'Message content cannot be empty' });
       case 'CONTENT_TOO_LONG':

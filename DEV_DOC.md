@@ -219,6 +219,7 @@ Every backend response is JSON, including successes with nothing to return (`{ "
 
 | `code` | Status | Meaning |
 |---|---|---|
+| `VALIDATION_ERROR` | 400 | the request body or query failed validation: `error` is the first problem, `fieldErrors` lists every message per field |
 | `UNAUTHENTICATED` / `INVALID_SESSION` | 401 | no valid session |
 | `EMAIL_UNVERIFIED` | 403 | the user must verify their email first |
 | `2FA_REQUIRED` | 200 | password OK, a code is needed (`codeSent: false` means the previous code is still valid) |

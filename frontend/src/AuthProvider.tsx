@@ -35,7 +35,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
       const data = await response.json();
       if (!response.ok) {
-        return { status: 'error', error: data.error };
+        // fallback so the form never shows an empty error
+        return { status: 'error', error: data.error ?? 'Registration failed' };
       } else {
         setAuthState({ user: data, authStatus: 'logged-in' });
         socket.connect();
