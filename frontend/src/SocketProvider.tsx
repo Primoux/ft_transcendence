@@ -111,7 +111,8 @@ export function SocketProvider({ children }: SocketProviderProps) {
         return;
       }
       toast.info(`${message.senderUsername} said:`, {
-        description: message.content,
+        description:
+          message.content.length > 53 ? `${message.content.slice(0, 50)}...` : message.content,
         action: {
           label: 'View',
           onClick: () => {
