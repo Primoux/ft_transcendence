@@ -193,6 +193,7 @@ router.post('/guess', async (req: Request, res: Response) => {
     session = await gameSessionRepository.updateById(session.id, {
       status: GameStatus.WON,
       elapsedTimeMs,
+      wonAt: now,
     });
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });

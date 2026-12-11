@@ -156,11 +156,13 @@ export const registry = {
         const guessedIds = wrongCards.slice(0, wrongCount).map((c) => c.oracleId);
         if (won) guessedIds.push(dailyGame.targetCardId);
 
+        const elapsedTimeMs = won ? randomInt(20_000, 600_000) : null;
         await gameSessionRepository.create({
           userId: user.id,
           dailyGameId: dailyGame.id,
           status: won ? 'WON' : 'IN_PROGRESS',
-          elapsedTimeMs: won ? randomInt(20_000, 600_000) : null,
+          elapsedTimeMs,
+          wonAt: elapsedTimeMs !== null ? new Date(Date.now() + elapsedTimeMs) : null,
           guesses: {
             create: guessedIds.map((guessedCardId, i) => ({ attemptNumber: i + 1, guessedCardId })),
           },
