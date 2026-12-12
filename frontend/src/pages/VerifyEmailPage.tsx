@@ -49,7 +49,7 @@ function VerifyEmailPage() {
   return (
     <AuthLayout
       title="Check your inbox"
-      subtitle="We sent a 6-digit code to your email address. It expires in 5 minutes."
+      subtitle="Enter the code sent to your email, or use another address below."
     >
       <CodeForm onSubmit={verify} onResend={resend} />
 

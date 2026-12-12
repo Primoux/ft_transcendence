@@ -12,6 +12,7 @@ import { useAuth } from '../useAuth';
 const LOGIN_ERRORS: Record<string, string> = {
   oauth: 'Discord login failed. Please try again.',
   rate_limit: 'Too many attempts, wait a minute and try again',
+  email_in_use: 'This email is already in use. Log in with your password instead.',
 };
 
 function LoginPage() {
