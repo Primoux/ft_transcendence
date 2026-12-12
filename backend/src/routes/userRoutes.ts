@@ -43,6 +43,15 @@ async function getStatData(userId: string) {
   return { wonSessionsCount, avgGuessCount };
 }
 
+async function canViewStats(
+  viewerId: string | undefined,
+  owner: { id: string; privateProfile: boolean },
+): Promise<boolean> {
+  if (!owner.privateProfile || viewerId === owner.id) return true;
+  if (!viewerId) return false;
+  return friendshipRepository.areFriends(viewerId, owner.id);
+}
+
 /**
  * NOTE : the existence of this route makes any user with the username 'me' unable to access their profile.
  * Indeed, "/me" shadows "/:username where 'username' is 'me'. "
@@ -231,7 +240,7 @@ router.get('/:username/stats', async (req, res) => {
   if (user === null) {
     return res.status(404).json({ error: 'User not found' });
   }
-  if (user.id !== req.userId && user.privateProfile) {
+  if (!(await canViewStats(req.userId, user))) {
     return res.status(403).json({ error: "This user's profile is private." });
   }
   const userStats = await getStatData(user.id);
@@ -248,7 +257,7 @@ router.get('/:username/achievements', async (req, res) => {
   if (user === null) {
     return res.status(404).json({ error: 'User not found' });
   }
-  if (user.id !== req.userId && user.privateProfile) {
+  if (!(await canViewStats(req.userId, user))) {
     return res.status(403).json({ error: "This user's profile is private." });
   }
 
