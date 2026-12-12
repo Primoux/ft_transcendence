@@ -32,6 +32,16 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
+
+        # PromQL looks like SQL/shell injection to the CRS, and Grafana's API uses PUT.
+        location /grafana/api/ {
+            modsecurity_rules '
+                SecRuleRemoveById 911100
+                SecRuleRemoveByTag attack-sqli
+                SecRuleRemoveByTag attack-rce
+            ';
+            proxy_pass http://grafana:3000;
+        }
     }
     # BACKEND ends with a slash, so nginx strips the /api prefix.
     location /api/     { client_max_body_size 3m; proxy_pass ${BACKEND}; }
