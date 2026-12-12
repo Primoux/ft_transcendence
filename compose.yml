@@ -140,6 +140,8 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      # Public URL, behind the frontend's nginx.
+      GF_SERVER_ROOT_URL: ${FRONTEND_URL:-https://localhost:8443}/grafana/
       # Read by contactpoints.yml. Without it, alerts are evaluated but not delivered.
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-https://discord.invalid/webhook-not-configured}
     volumes:
