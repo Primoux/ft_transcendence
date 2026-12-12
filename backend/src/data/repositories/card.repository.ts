@@ -88,9 +88,18 @@ export const cardRepository = {
       "releaseSetName" = EXCLUDED."releaseSetName";
     `;
   },
-  async findAllPlayable(maxCards: number) {
+  async findAllPlayable(maxCards: number, cardType?: string) {
     return prisma.magicCard.findMany({
-      where: { edhrecRank: { not: null } },
+      where: {
+        edhrecRank: { not: null },
+        ...(cardType && {
+          OR: [
+            { types: { has: cardType } },
+            { supertypes: { has: cardType } },
+            { subtypes: { has: cardType } },
+          ],
+        }),
+      },
       orderBy: { edhrecRank: 'asc' },
       take: maxCards,
     });
