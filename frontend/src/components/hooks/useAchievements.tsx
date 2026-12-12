@@ -35,8 +35,10 @@ export function useAchievements(username: string): AchievementsResult | Achievem
         const achievements: Achievement[] = await response.json();
         setState({ username, result: { status: 'loaded', achievements } });
       } catch (error) {
-        console.error(error);
-        if (!abortController.signal.aborted) setState({ username, result: { status: 'error' } });
+        if (!abortController.signal.aborted) {
+          console.error(error);
+          setState({ username, result: { status: 'error' } });
+        }
       }
     }
 

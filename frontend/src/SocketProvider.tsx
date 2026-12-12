@@ -17,6 +17,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
   const navigate = useNavigate();
   const navRef = useRef(navigate);
   const activeRef = useRef(activeConversation);
+  const [friendsVersion, setFriendsVersion] = useState<number>(0);
 
   useEffect(() => {
     navRef.current = navigate;
@@ -49,6 +50,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
           {' and you are now friends!'}
         </div>,
       );
+      setFriendsVersion((version) => version + 1);
     }
 
     function friendRequest(user: User) {
@@ -64,6 +66,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
           {' sent you a friend request!'}
         </div>,
       );
+      setFriendsVersion((version) => version + 1);
     }
 
     function friendStatus(data: { userId: string; online: boolean }) {
@@ -98,6 +101,15 @@ export function SocketProvider({ children }: SocketProviderProps) {
       );
     }
 
+    function friendRemoved(data: { userId: string }) {
+      setOnlineFriends((prev: Set<string>) => {
+        const cpy = new Set(prev);
+        cpy.delete(data.userId);
+        return cpy;
+      });
+      setFriendsVersion((version) => version + 1);
+    }
+
     function friendGoesOffline(data: { userId: string }) {
       setOnlineFriends((prev: Set<string>) => {
         const cpy = new Set(prev);
@@ -129,6 +141,7 @@ export function SocketProvider({ children }: SocketProviderProps) {
     socket.on('friend:accepted', friendAccepted);
     socket.on('message:new', newMessage);
     socket.on('friend:request', friendRequest);
+    socket.on('friend:removed', friendRemoved);
 
     socket.connect();
     return () => {
@@ -140,13 +153,19 @@ export function SocketProvider({ children }: SocketProviderProps) {
       socket.off('message:new', newMessage);
 
       socket.off('friend:request', friendRequest);
+      socket.off('friend:removed', friendRemoved);
       socket.disconnect();
     };
   }, [userId]);
 
   return (
     <SocketContext.Provider
-      value={{ onlineFriends: visibleOnlineFriends, activeConversation, setActiveConversation }}
+      value={{
+        onlineFriends: visibleOnlineFriends,
+        friendsVersion,
+        activeConversation,
+        setActiveConversation,
+      }}
     >
       {children}
     </SocketContext.Provider>

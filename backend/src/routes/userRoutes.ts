@@ -122,11 +122,12 @@ router.post('/me/friend-requests/:friendshipId/accept', async (req, res) => {
   if (!user) {
     return res.status(404).json({ error: 'user not found' });
   }
-  io.to(`user:${friendship.senderId}`).emit('friend:accepted', user);
 
   const accepted = await friendshipRepository.updateById(friendship.id, {
     status: FriendshipStatus.ACCEPTED,
   });
+  // after the update: the sender refetches as soon as this arrives
+  io.to(`user:${friendship.senderId}`).emit('friend:accepted', user);
 
   return res.status(200).json(friendshipStateFor(req.userId, accepted));
 });
@@ -142,6 +143,9 @@ router.delete('/me/friendships/:friendshipId', async (req, res) => {
   }
 
   await friendshipRepository.delete(friendship.id);
+  const otherId = friendship.senderId === req.userId ? friendship.receiverId : friendship.senderId;
+  io.to(`user:${otherId}`).emit('friend:removed', { userId: req.userId });
+  io.to(`user:${req.userId}`).emit('friend:removed', { userId: otherId });
   return res.status(204).end();
 });
 

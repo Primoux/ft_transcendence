@@ -6,6 +6,7 @@ export type SocketProviderProps = {
 
 type SocketContextValueType = {
   onlineFriends: Set<string>;
+  friendsVersion: number;
   activeConversation: string | null;
   setActiveConversation: (username: string | null) => void;
 };

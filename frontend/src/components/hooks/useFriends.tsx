@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { User } from '../../types/user';
 import type { Friend } from '../friends/FriendList';
+import { useSocket } from '../../SocketContext';
 
 /** Shape of one entry of GET /api/users/me/friends (FriendSummary on the backend). */
 type FriendSummaryResponse = {
@@ -14,6 +15,7 @@ type FriendsError = { status: 'error' };
 type FriendsLoaded = { status: 'loaded'; friends: Friend[] };
 
 export function useFriends() {
+  const { friendsVersion } = useSocket();
   const [state, setState] = useState<FriendsLoading | FriendsError | FriendsLoaded>({
     status: 'loading',
   });
@@ -49,7 +51,7 @@ export function useFriends() {
 
     fetchFriends();
     return () => abortController.abort('stale content');
-  }, [reloadKey]);
+  }, [reloadKey, friendsVersion]);
 
   return { state, reload: () => setReloadKey((key) => key + 1) };
 }
