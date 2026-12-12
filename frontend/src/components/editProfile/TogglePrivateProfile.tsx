@@ -26,7 +26,8 @@ export function TogglePrivateProfile({ user }: TogglePrivateProfileProps) {
       <div>
         <h3 className="font-semibold">Private profile</h3>
         <p className="text-sm opacity-70">
-          Your stats are currently <strong>{user.privateProfile ? 'private' : 'public'}</strong>.
+          Your stats are currently visible to{' '}
+          <strong>{user.privateProfile ? 'you and your friends only' : 'everyone'}</strong>.
         </p>
       </div>
       {/* checked comes from the user, not local state: it flips once the backend agreed */}
