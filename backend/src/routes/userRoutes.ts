@@ -122,11 +122,12 @@ router.post('/me/friend-requests/:friendshipId/accept', async (req, res) => {
   if (!user) {
     return res.status(404).json({ error: 'user not found' });
   }
-  io.to(`user:${friendship.senderId}`).emit('friend:accepted', user);
 
   const accepted = await friendshipRepository.updateById(friendship.id, {
     status: FriendshipStatus.ACCEPTED,
   });
+  // after the update: the sender refetches as soon as this arrives
+  io.to(`user:${friendship.senderId}`).emit('friend:accepted', user);
 
   return res.status(200).json(friendshipStateFor(req.userId, accepted));
 });
