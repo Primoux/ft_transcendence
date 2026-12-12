@@ -27,6 +27,7 @@ import { io } from '../server.ts';
 import { isUserOnline } from '../services/users-status.ts';
 import { attemptCode, startOtp } from '../services/emailVerification.ts';
 import { emailNotice, sendMail } from '../services/mailer.ts';
+import { sendValidationError } from '../utils/validation/validationError.ts';
 
 const router = express.Router();
 
@@ -154,7 +155,7 @@ router.patch('/me/username', async (req, res) => {
     return res.status(401).json({ error: 'No token provided' });
   }
   const parsedData = zod.safeParse(changeUsernameSchema, req.body);
-  if (!parsedData.success) return res.status(400).send(zod.flattenError(parsedData.error));
+  if (!parsedData.success) return sendValidationError(res, parsedData.error);
 
   const { newUsername } = parsedData.data;
 
@@ -193,7 +194,7 @@ router.patch('/me/privateProfile', async (req, res) => {
 router.post('/me/changePassword', async (req, res) => {
   if (!req.userId) return res.status(401).json({ error: 'no user provided' });
   const parsedData = zod.safeParse(changePasswordSchema, req.body);
-  if (!parsedData.success) return res.status(400).send(zod.flattenError(parsedData.error));
+  if (!parsedData.success) return sendValidationError(res, parsedData.error);
 
   const response = await userRepository.findForAuthById(req.userId);
   if (!response) {

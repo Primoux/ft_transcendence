@@ -8,6 +8,7 @@ import { Prisma, type Role } from '../../generated/client.ts';
 import { deleteAvatar } from '../services/avatars.ts';
 import { deleteAccount } from '../services/accounts.ts';
 import { notifyUsernameReset } from '../services/notifications.ts';
+import { sendValidationError } from '../utils/validation/validationError.ts';
 
 const router = express.Router();
 
@@ -40,7 +41,7 @@ router.get('/users', async (req, res) => {
  */
 router.patch('/users/:id/role', requireRole('ADMIN', 'OWNER'), async (req, res) => {
   const parsedData = zod.safeParse(changeRoleSchema, req.body);
-  if (!parsedData.success) return res.status(400).send(zod.flattenError(parsedData.error));
+  if (!parsedData.success) return sendValidationError(res, parsedData.error);
 
   const { role } = parsedData.data;
 

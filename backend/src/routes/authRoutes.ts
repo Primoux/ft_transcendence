@@ -13,6 +13,7 @@ import {
 import { requireAuth } from '../middleware/authMiddleware.ts';
 import { attemptCode, startEmailVerification } from '../services/emailVerification.ts';
 import { completeLogin, startSession } from '../services/login.ts';
+import { sendValidationError } from '../utils/validation/validationError.ts';
 
 const router = express.Router();
 
@@ -24,7 +25,7 @@ const DUMMY_HASH = bcrypt.hashSync('timing-equalizer', 10);
 
 router.post('/login', async (req, res) => {
   const parsedData = zod.safeParse(loginSchema, req.body);
-  if (!parsedData.success) return res.status(400).send(zod.flattenError(parsedData.error));
+  if (!parsedData.success) return sendValidationError(res, parsedData.error);
   const { username, password } = parsedData.data;
   try {
     const user = await userRepository.findForAuthByUsername(username);
@@ -86,7 +87,7 @@ router.post('/login/verify', async (req, res) => {
 router.post('/register', async (req, res) => {
   const parsedData = zod.safeParse(registerSchema, req.body);
   if (!parsedData.success) {
-    return res.status(400).send(zod.flattenError(parsedData.error));
+    return sendValidationError(res, parsedData.error);
   }
   const { username, password, email } = parsedData.data;
 

@@ -7,6 +7,7 @@ import {
   allTimeLeaderboardQuerySchema,
   dailyLeaderboardQuerySchema,
 } from '../utils/validation/zodSchema.ts';
+import { sendValidationError } from '../utils/validation/validationError.ts';
 
 const router = express.Router();
 
@@ -17,7 +18,7 @@ router.get('/daily/friends', async (req: Request, res: Response) => {
 
   const parsedQuery = dailyLeaderboardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+    return sendValidationError(res, parsedQuery.error);
   }
 
   const { date, limit } = parsedQuery.data;
@@ -35,7 +36,7 @@ router.get('/daily/friends', async (req: Request, res: Response) => {
 router.get('/daily/global', async (req: Request, res: Response) => {
   const parsedQuery = dailyLeaderboardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+    return sendValidationError(res, parsedQuery.error);
   }
 
   const { date, limit } = parsedQuery.data;
@@ -56,7 +57,7 @@ router.get('/all-time/friends', async (req: Request, res: Response) => {
 
   const parsedQuery = allTimeLeaderboardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+    return sendValidationError(res, parsedQuery.error);
   }
 
   const { limit } = parsedQuery.data;
@@ -73,7 +74,7 @@ router.get('/all-time/friends', async (req: Request, res: Response) => {
 router.get('/all-time/global', async (req: Request, res: Response) => {
   const parsedQuery = allTimeLeaderboardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+    return sendValidationError(res, parsedQuery.error);
   }
 
   const { limit } = parsedQuery.data;

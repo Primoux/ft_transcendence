@@ -28,6 +28,7 @@ import { normalizeToUtcDay } from '../utils/date.ts';
 import { dailyCardQuerySchema, guessSchema } from '../utils/validation/zodSchema.ts';
 import leaderboardRoutes from './leaderboardRoutes.ts';
 import { gamesStarted, gamesWon, guessesMade } from './metricsRoutes.ts';
+import { sendValidationError } from '../utils/validation/validationError.ts';
 
 const router = express.Router();
 
@@ -110,7 +111,7 @@ router.get('/classic/daily-card', async (req: Request, res: Response) => {
   }
   const parsedQuery = dailyCardQuerySchema.safeParse(req.query);
   if (!parsedQuery.success) {
-    return res.status(400).json({ err: zod.flattenError(parsedQuery.error) });
+    return sendValidationError(res, parsedQuery.error);
   }
   const day = normalizeToUtcDay(parsedQuery.data.date);
   const today = normalizeToUtcDay(new Date());

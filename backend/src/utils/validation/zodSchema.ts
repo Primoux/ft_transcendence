@@ -18,12 +18,19 @@ export const usernameSchema = zod
   .string()
   .trim()
   .toLowerCase()
-  .min(minUsernameLength)
-  .max(maxUsernameLength)
+  .min(minUsernameLength, `Username must be at least ${minUsernameLength} characters`)
+  .max(maxUsernameLength, `Username must be at most ${maxUsernameLength} characters`)
   .regex(/^[a-z0-9_]+$/, 'Only letters, digits and underscores');
 
-const passwordSchema = zod.string().min(minPasswordLength).max(maxPasswordLength);
-export const emailSchema = zod.string().trim().toLowerCase().pipe(zod.email());
+const passwordSchema = zod
+  .string()
+  .min(minPasswordLength, `Password must be at least ${minPasswordLength} characters`)
+  .max(maxPasswordLength, `Password must be at most ${maxPasswordLength} characters`);
+export const emailSchema = zod
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(zod.email('Invalid email address'));
 export const otpSchema = zod
   .string()
   .trim()
