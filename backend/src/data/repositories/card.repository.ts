@@ -94,7 +94,7 @@ export const cardRepository = {
         edhrecRank: { not: null },
         ...(cardType && {
           OR: [
-            { types: { has: cardType }},
+            { types: { has: cardType } },
             { supertypes: { has: cardType } },
             { subtypes: { has: cardType } },
           ],

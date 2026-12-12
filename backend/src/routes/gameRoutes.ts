@@ -32,8 +32,6 @@ import { gamesStarted, gamesWon, guessesMade } from './metricsRoutes.ts';
 
 const router = express.Router();
 
-const DEFAULT_PLAYABLE_CARDS_LIMIT = 5000;
-
 router.get('/', (req: Request, res: Response) => {
   res.json({ msg: 'hw' });
 });
