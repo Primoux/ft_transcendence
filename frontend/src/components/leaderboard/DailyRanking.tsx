@@ -3,15 +3,8 @@ import Card3D, { CARD_BACK_URL } from '../Card3D.tsx';
 import { useLeaderboard } from '../hooks/useLeaderboard.tsx';
 import { useDailyCard } from '../hooks/useDailyCard.tsx';
 import type { DailyLeaderboardEntry } from '../../types/leaderboard.ts';
-import { formatDay, shiftDay, todayUtc } from './days.ts';
+import { dailyColumns, formatDay, shiftDay, todayUtc } from './days.ts';
 import Ranking, { type Scope } from './Ranking.tsx';
-
-function formatDuration(ms: number) {
-  const totalSeconds = Math.round(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-}
 
 type DailyRankingProps = {
   day: string;
@@ -63,13 +56,7 @@ function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
           <Ranking
             result={result}
             empty={emptyDailyMessage(scope, isToday)}
-            columns={[
-              { label: 'Guesses', value: (entry) => entry.totalGuesses },
-              {
-                label: 'Time',
-                value: (entry) => (entry.timeMs === null ? '–' : formatDuration(entry.timeMs)),
-              },
-            ]}
+            columns={dailyColumns}
           />
         </div>
       </div>

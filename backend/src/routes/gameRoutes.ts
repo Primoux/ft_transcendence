@@ -67,6 +67,11 @@ router.get('/classic/init', async (req: Request, res: Response) => {
     console.log(dailyCard.name);
     var guessCardList: MagicCard[] = await guessRepository.findGuessedCardsBySession(session.id);
     var totalWinners = await gameSessionRepository.countWinnersByDailyGameId(session.dailyGameId);
+    // so a reloaded won game still shows the player's place among the day's winners
+    var winnerRank =
+      session.status === GameStatus.WON
+        ? await gameSessionRepository.findWinnerRank(session.id)
+        : null;
   } catch (err) {
     return res.status(500).json({ err: 'database issue' });
   }
@@ -93,6 +98,7 @@ router.get('/classic/init', async (req: Request, res: Response) => {
     session: session.id,
     guessResultList: guessResultList,
     totalWinners,
+    winnerRank,
   });
 });
 
@@ -179,6 +185,7 @@ router.post('/guess', async (req: Request, res: Response) => {
     card: guessEntity,
     comp: buildGuessComp(guessEntity, answerEntity),
   };
+  let winnerRank: number | null = null;
   if (result.win) {
     const now = new Date();
     const elapsedTimeMs = Math.max(0, now.getTime() - session.createdAt.getTime());
@@ -186,13 +193,15 @@ router.post('/guess', async (req: Request, res: Response) => {
     session = await gameSessionRepository.updateById(session.id, {
       status: GameStatus.WON,
       elapsedTimeMs,
+      wonAt: now,
     });
     if (!session) {
       return res.status(404).json({ err: 'cannot find game session to update status' });
     }
     gamesWon.inc();
+    winnerRank = await gameSessionRepository.findWinnerRank(session.id);
   }
-  return res.status(200).json({ result: result });
+  return res.status(200).json({ result: result, winnerRank });
 });
 
 router.use('/classic/leaderboard', leaderboardRoutes);

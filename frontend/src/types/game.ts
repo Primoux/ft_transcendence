@@ -36,6 +36,8 @@ export type GuessResult = {
 
 export type GuessResponse = {
   result: GuessResult;
+  // the player's place among the day's winners, set on a win
+  winnerRank: number | null;
 };
 
 export type SummaryEntity = {
@@ -75,4 +77,6 @@ export type CardSearchCache = {
   cards: GuessEntity[];
   session: string;
   history: GuessResult[];
+  totalWinners: number;
+  winnerRank: number | null;
 };

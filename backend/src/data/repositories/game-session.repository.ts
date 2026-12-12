@@ -184,6 +184,13 @@ export const gameSessionRepository = {
       },
     });
   },
+  // 1 = first to find the day's card
+  async findWinnerRank(sessionId: string): Promise<number> {
+    const me = await prisma.gameSession.findUniqueOrThrow({ where: { id: sessionId } });
+    return prisma.gameSession.count({
+      where: { dailyGameId: me.dailyGameId, status: 'WON', wonAt: { lte: me.wonAt! } },
+    });
+  },
   async countSince(startDate: Date) {
     return prisma.gameSession.count({
       where: { createdAt: { gte: startDate } },

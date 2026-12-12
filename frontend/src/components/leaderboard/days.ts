@@ -1,3 +1,6 @@
+import type { DailyLeaderboardEntry } from '../../types/leaderboard.ts';
+import type { Column } from './Ranking.tsx';
+
 // Days are "YYYY-MM-DD" strings in UTC, like the backend's daily games
 // (normalizeToUtcDay): a new card starts at midnight UTC, not local midnight.
 export function todayUtc() {
@@ -26,3 +29,16 @@ export function parseDay(raw: string | null) {
   }
   return raw > todayUtc() ? todayUtc() : raw;
 }
+
+export function formatDuration(ms: number) {
+  const totalSeconds = Math.round(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}
+
+// the columns of a daily ranking, on the leaderboard page and in the game page's panel
+export const dailyColumns: Column<DailyLeaderboardEntry>[] = [
+  { label: 'Guesses', value: (entry) => entry.totalGuesses },
+  { label: 'Time', value: (entry) => (entry.timeMs === null ? '–' : formatDuration(entry.timeMs)) },
+];
