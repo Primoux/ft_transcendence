@@ -34,7 +34,8 @@ server {
         proxy_set_header Connection $connection_upgrade;
 
         # PromQL looks like SQL/shell injection to the CRS, and Grafana's API uses PUT.
-        location /grafana/api/ {
+        # Grafana 13 has two API prefixes: /api/ and /apis/.
+        location ~ ^/grafana/apis?/ {
             modsecurity_rules '
                 SecRuleRemoveById 911100
                 SecRuleRemoveByTag attack-sqli
