@@ -435,7 +435,10 @@ function DlePage() {
             )}
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-3xl">{guessInput}</div>
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+            <p className="text-center font-matrix opacity-70">{mode.tagline}</p>
+            {guessInput}
+          </div>
         )}
 
         {guesses.length > 0 && (
