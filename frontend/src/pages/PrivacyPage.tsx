@@ -86,7 +86,7 @@ function PrivacyPage() {
         <li>
           <strong>Other players</strong> see your username, avatar, online status and game
           statistics. If you make your profile private, your statistics are hidden from everyone but
-          you.
+          you and your friends.
         </li>
         <li>
           <strong>Our staff</strong> (moderators and administrators) can see the list of accounts
