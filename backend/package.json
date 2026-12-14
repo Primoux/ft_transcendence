@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "dev": "tsx watch src/server.ts",
     "cards:ingest": "tsx src/scripts/ingest/ingest-cards.ts",
-    "check": "prisma generate && tsc --noEmit"
+    "check": "npm run lint && prisma generate && tsc --noEmit",
+    "lint": "oxlint src"
   },
   "keywords": [],
   "author": "",
@@ -40,6 +41,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "nodemon": "^3.1.14",
+    "oxlint": "^1.97.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

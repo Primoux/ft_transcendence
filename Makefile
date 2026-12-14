@@ -17,7 +17,7 @@ help:
 	@echo "  ingest   - Run the card ingestion pipeline in dev mode"
 	@echo "  dev	  - Build and start the application in dev mode (with hot reload)"
 	@echo "  prod	  - Build and start the application in production mode"
-	@echo "  ci       - Run the CI checks (lint + build) locally"
+	@echo "  ci       - Run the CI checks (format + lint + build) locally"
 	@echo "  restart  - Restart the application"
 	@echo "  down     - Stop the application and remove volumes (the dev database is kept)"
 	@echo "  down-dev - Stop the application and remove the dev database"
@@ -32,13 +32,15 @@ help:
 ingest:
 	$(COMPOSE) -f $(COMPOSE_FILE) -f $(COMPOSE_DEV_FILE) --profile manual-only run --rm --build card-ingestion
 
-# Runs the same checks as .github/workflows/ci.yml, in the containers.
+# Runs the format, frontend and backend checks of .github/workflows/ci.yml (not its docker job).
+# Prettier runs on the host (needs `make npm_install`), the others in the containers.
 # Each check list lives in its own package.json, so both run the same thing.
 # `--entrypoint sh` on backend skips entrypoint.sh, which would need the database.
 .PHONY: ci
 ci: .env
-	$(COMPOSE) -f $(COMPOSE_FILE) -f $(COMPOSE_DEV_FILE) run --rm --no-deps frontend npm run check
-	$(COMPOSE) -f $(COMPOSE_FILE) -f $(COMPOSE_DEV_FILE) run --rm --no-deps --entrypoint sh backend -c 'npm run check'
+	npm run format:check
+	$(COMPOSE) -f $(COMPOSE_FILE) -f $(COMPOSE_DEV_FILE) run --rm --build --no-deps frontend npm run check
+	$(COMPOSE) -f $(COMPOSE_FILE) -f $(COMPOSE_DEV_FILE) run --rm --build --no-deps --entrypoint sh backend -c 'npm run check'
 
 
 .PHONY: dev
