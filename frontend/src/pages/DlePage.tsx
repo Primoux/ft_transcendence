@@ -191,8 +191,12 @@ function DlePage() {
     if (dst === undefined) {
       dst = [];
     }
-    if (src.length === 1 && !dst.includes(src[0])) {
-      dst.push(src[0]);
+    if (src.length >= 1) {
+      for (var item of src) {
+        if (!dst.includes(item)) {
+          dst.push(item);
+        }
+      }
     }
     return dst;
   }
