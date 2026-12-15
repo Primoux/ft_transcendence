@@ -253,7 +253,11 @@ function DlePage() {
         }
         break;
       case 'colorIdentity':
-        dst.colorIdentity = updateArray(dst.comp['colorIdentity'], src.colorIdentity, dst.colorIdentity);
+        dst.colorIdentity = updateArray(
+          dst.comp['colorIdentity'],
+          src.colorIdentity,
+          dst.colorIdentity,
+        );
         break;
       case 'types':
         dst.types = updateArray(dst.comp['types'], src.types, dst.types);
