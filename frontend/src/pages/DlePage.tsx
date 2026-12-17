@@ -338,7 +338,7 @@ function DlePage() {
       }
       updatedSummary.comp[key] = guess.comp[key];
       if (key === 'legStatus' && updatedSummary.comp[key] !== 'correct') {
-        updatedSummary.legStatus = !updatedSummary.legStatus;
+        updatedSummary.legStatus = !guess.card.legStatus;
         updatedSummary.comp[key] = 'correct';
         continue;
       }
