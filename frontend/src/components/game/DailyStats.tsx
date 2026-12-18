@@ -77,7 +77,7 @@ function DailyStats({ title, foundCount }: { title: string; foundCount: number }
         <h2 className="font-beleren text-xl sm:text-2xl">Winner of the day</h2>
         <Ranking
           result={winner}
-          empty="Nobody has found it yet. It could be you!"
+          empty="No public winner yet. It could be you!"
           columns={dailyColumns}
           lone
         />

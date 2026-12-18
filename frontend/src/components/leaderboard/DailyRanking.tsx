@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Card3D, { CARD_BACK_URL } from '../Card3D.tsx';
-import { useLeaderboard } from '../hooks/useLeaderboard.tsx';
-import { useDailyCard } from '../hooks/useDailyCard.tsx';
 import type { DailyLeaderboardEntry } from '../../types/leaderboard.ts';
+import Card3D, { CARD_BACK_URL } from '../Card3D.tsx';
+import { useDailyCard } from '../hooks/useDailyCard.tsx';
+import { useLeaderboard } from '../hooks/useLeaderboard.tsx';
 import { dailyColumns, formatDay, shiftDay, todayUtc } from './days.ts';
 import Ranking, { type Scope } from './Ranking.tsx';
 
@@ -66,7 +66,7 @@ function DailyRanking({ day, scope, onDayChange }: DailyRankingProps) {
 
 function emptyDailyMessage(scope: Scope, isToday: boolean) {
   if (scope === 'global') {
-    return isToday ? "Nobody has found today's card yet." : 'Nobody found the card that day.';
+    return isToday ? 'No public winners yet.' : 'No public winners that day.';
   }
   return isToday
     ? "Neither you nor your friends have found today's card yet."

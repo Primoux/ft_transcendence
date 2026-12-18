@@ -12,7 +12,7 @@ function AllTimeRanking({ scope }: { scope: Scope }) {
       result={result}
       empty={
         scope === 'global'
-          ? 'Nobody has won a game yet.'
+          ? 'No public winners yet.'
           : 'Neither you nor your friends have won a game yet.'
       }
       columns={[
