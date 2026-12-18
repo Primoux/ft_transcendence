@@ -106,6 +106,8 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      grafana:
+        condition: service_started
     healthcheck:
       # The image's own check: curls /healthz over HTTPS.
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck"]
