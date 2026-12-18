@@ -187,11 +187,18 @@ function DlePage() {
     }
   }
 
-  function updateArray<T>(src: T[], dst?: T[]): T[] {
+  function updateArray<T>(status: AttributeStatus, src: T[], dst?: T[]): T[] {
     if (dst === undefined) {
       dst = [];
     }
-    if (src.length === 1 && !dst.includes(src[0])) {
+    if (src.length >= 1 && status === 'correct') {
+      for (var item of src) {
+        if (!dst.includes(item)) {
+          dst.push(item);
+        }
+      }
+    }
+    if (src.length == 1 && !dst.includes(src[0])) {
       dst.push(src[0]);
     }
     return dst;
@@ -246,13 +253,17 @@ function DlePage() {
         }
         break;
       case 'colorIdentity':
-        dst.colorIdentity = updateArray(src.colorIdentity, dst.colorIdentity);
+        dst.colorIdentity = updateArray(
+          dst.comp['colorIdentity'],
+          src.colorIdentity,
+          dst.colorIdentity,
+        );
         break;
       case 'types':
-        dst.types = updateArray(src.types, dst.types);
+        dst.types = updateArray(dst.comp['types'], src.types, dst.types);
         break;
       case 'subtypes':
-        dst.subtypes = updateArray(src.subtypes, dst.subtypes);
+        dst.subtypes = updateArray(dst.comp['subtypes'], src.subtypes, dst.subtypes);
         break;
       case 'power':
         if (src.power) {
@@ -327,7 +338,7 @@ function DlePage() {
       }
       updatedSummary.comp[key] = guess.comp[key];
       if (key === 'legStatus' && updatedSummary.comp[key] !== 'correct') {
-        updatedSummary.legStatus = !updatedSummary.legStatus;
+        updatedSummary.legStatus = !guess.card.legStatus;
         updatedSummary.comp[key] = 'correct';
         continue;
       }
