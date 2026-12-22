@@ -73,13 +73,11 @@ See [DEV_DOC.md](DEV_DOC.md) for the developer workflow (migrations, API, monito
 
 | Login | Name | Role(s) | Responsibilities |
 |---|---|---|---|
-| alpayet | Alexandre Payet | [TODO] | Data layer (Prisma schema, migrations, repositories), Scryfall card ingestion, data model and repositories of friendships, achievements and messages, messages API, leaderboard API |
-| cviel | Corentin Viel | [TODO] | Game logic on the backend (daily card, guesses, attribute comparison, game sessions), achievement routes and unlocks |
-| enchevri | Enzo Chevrier | [TODO] | Monitoring and alerting (Prometheus, Grafana, Discord alerts), permissions and admin page, frontend of friends, achievements, leaderboard, profile and profile settings, daily card route, CI, Prettier, dev seed |
-| kbarru | Killian Barru | [TODO] | Project setup and containers, authentication and sessions, email verification, 2FA, Discord login, avatars, GDPR, HTTPS + ModSecurity, deployment, redesign of the landing and game pages |
-| mlouis | Marylène Louis | [TODO] | Game page (search bar, hint table, summary, history), card cache in IndexedDB, Socket.IO setup, online status and notifications, messages page |
-
-Roles to assign: [TODO: PO, PM, Tech Lead, Developers… and who holds each].
+| alpayet | Alexandre Payet | Tech Lead / Architect, Developer | Data layer (Prisma schema, migrations, repositories), Scryfall card ingestion, data model and repositories of friendships, achievements and messages, messages API, leaderboard API |
+| cviel | Corentin Viel | Developer | Game logic on the backend (daily card, guesses, attribute comparison, game sessions), achievement routes and unlocks |
+| enchevri | Enzo Chevrier | Product Owner, Developer | Monitoring and alerting (Prometheus, Grafana, Discord alerts), permissions and admin page, frontend of friends, achievements, leaderboard, profile and profile settings, daily card route, CI, Prettier, dev seed |
+| kbarru | Killian Barru | Project Manager / Scrum Master, Developer | Project setup and containers, authentication and sessions, email verification, 2FA, Discord login, avatars, GDPR, HTTPS + ModSecurity, deployment, redesign of the landing and game pages |
+| mlouis | Marylène Louis | Developer | Game page (search bar, hint table, summary, history), card cache in IndexedDB, Socket.IO setup, online status and notifications, messages page |
 
 ## Project Management
 
@@ -209,10 +207,32 @@ Subject: ft_transcendence v21.2: 14 points required, up to 5 bonus points (Major
 | Monitoring with Prometheus and Grafana | Major | 2 | See the state of the server and the game, and be warned of problems | Backend metrics (HTTP traffic, logins, games, online users), Prometheus, postgres-exporter, 3 provisioned Grafana dashboards, alert rules routed to Discord by severity | enchevri |
 | Gamification | Minor | 1 | Give players a reason to come back every day | Achievements with progress, daily and all-time leaderboards | alpayet, cviel, enchevri |
 | Real-time features with WebSockets / user interaction | Major | 2 | A social game needs live presence and messages | Socket.IO rooms per user: direct messages, online status, friend request notifications; friends and profiles | mlouis, alpayet, enchevri |
+| Custom-made design system with reusable components | Minor | 1 | One consistent look across pages, and new pages built from existing pieces instead of near-duplicates | A daisyUI theme (`magicdle`) holding the colour palette as tokens, so components never use raw colours; typography with Magic's Beleren and Matrix fonts for titles, headings, navbar and footer, and the system font for body text; lucide icons throughout; 10 reusable components: Avatar, Spinner, ErrorMessage, TextField, PasswordField, SubmitButton, CodeForm, Card3D, Backdrop, Panel (plus AuthLayout, LegalPage and DiscordButton) | enchevri, kbarru |
+| Module of choice: CI/CD pipeline | Minor | 1 | See below | See below | enchevri, kbarru |
 
-**Total:** 15 points (14 required + 1 bonus).
+**Total:** 17 points (14 required + 3 bonus).
 
-Also implemented, not counted above: a custom design system (daisyUI theme, shared typography, components such as Avatar, Spinner, ErrorMessage, TextField, PasswordField, SubmitButton, CodeForm, Card3D, Backdrop, Panel; enchevri, kbarru) and a WAF (nginx + ModSecurity + OWASP Core Rule Set; kbarru). [TODO: count them as bonus modules?]
+Also implemented, not counted above: a WAF (nginx + ModSecurity + OWASP Core Rule Set; kbarru).
+
+### Module of choice: CI/CD pipeline
+
+**Why it deserves a module.** Five people push to the same `dev` branch, and the project is evaluated by running `make prod` on a clean machine the team doesn't control. A change that builds on one laptop can still break the shared branch, or only fail once containers start together. The pipeline checks every change the way the evaluation will run it, and it puts each passing change online without anyone touching the server. That is continuous integration and continuous delivery, which the subject's other modules don't cover. It took real work beyond the app itself: a test environment rebuilt from scratch on every run, health checks for every service, and a deployment that needs no open port and no secret stored on GitHub.
+
+**Continuous integration** (`.github/workflows/ci.yml`, GitHub Actions), on every pull request to `dev` or `main` and every push to `dev`:
+- in parallel: the Prettier format check, then lint (oxlint), type check and build for the frontend and for the backend;
+- then a full production run: a fresh `.env` from `make_env.sh`, `make prod`, and a wait until every container reports healthy;
+- a failure if any container stays unhealthy or exits with an error (the one-shot card ingestion job must exit with code 0);
+- smoke tests: the backend's `/health`, then the site and `/api/health` over HTTPS through nginx, checking the certificate;
+- the containers' logs printed on failure, and a cleanup in every case;
+- a newer push to the same branch cancels the run in progress.
+
+**Continuous delivery** (`deploy/`), on the server:
+- a systemd timer runs `deploy/poll.sh` every 2 minutes;
+- the script asks GitHub's public API for the newest `dev` commit whose CI run passed, and deploys it only if it's ahead of what's running: checkout, `make prod`, then a wait for `/api/health`;
+- it never goes back to an older commit, and refuses to deploy if tracked files were edited on the server;
+- each deploy, and each failure, is announced in a Discord channel;
+- GitHub never connects to the server: there is no inbound port to open and no secret to store on GitHub;
+- `deploy/install.sh` sets up a new server: it creates `.env`, starts the app and installs the timer.
 
 ## Individual Contributions
 
@@ -256,7 +276,10 @@ Also implemented, not counted above: a custom design system (daisyUI theme, shar
   - GDPR: data export, account deletion, minimal logs, no IP or user agent stored, Privacy Policy and Terms pages, periodic cleanup of expired data.
   - Infrastructure: HTTPS and ModSecurity in front of the app (Vault was tried, then dropped for `.env`), pull-based deployment of `dev` with Discord notifications.
   - Design: redesign of the landing page, game page and navbar, shared Panel and ErrorMessage components, illustrations.
-- **Challenges:** [TODO: e.g. moving from C/C++ to async web development, the CSS-only dropdowns and responsive navbar, designing a deploy with no secret stored on GitHub]
+- **Challenges:**
+  - Switching from imperative to asynchronous development: promises, `async`/`await`, and code that waits on the network or the database instead of running line by line.
+  - Finding a balance between security and tedium: HashiCorp Vault was set up for secrets, then dropped for a `.env` readable by its owner only, as it made every setup and deploy heavier than the project needed.
+  - Enabling good coding practices through containerization and dev environments: one command to start the whole stack, hot reload in dev, a separate dev database, and the same images in CI and in production.
 
 ### mlouis
 - **Work:**
