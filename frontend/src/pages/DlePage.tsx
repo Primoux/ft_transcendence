@@ -19,6 +19,7 @@ import Panel from '../components/Panel.tsx';
 import Card3D, { CARD_BACK_URL } from '../components/Card3D.tsx';
 import DailyStats from '../components/game/DailyStats.tsx';
 import { getGameMode } from '../gameModes.ts';
+import { useAuth } from '../useAuth.ts';
 
 const mode = getGameMode('classic');
 
@@ -48,6 +49,7 @@ const setTileStatus = (comp: Record<string, AttributeStatus>) =>
   comp['releaseYear'] === 'correct' ? comp['releaseSet'] : comp['releaseYear'];
 
 function DlePage() {
+  const auth = useAuth();
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [gameInfo, setGameInfo] = useState<CardSearchCache>({
@@ -86,11 +88,13 @@ function DlePage() {
         const info = await getGuessEntities();
         setGameInfo(info);
         setGuesses(info.history);
-        let currSummary = getSummaryEntity();
-        if (info.history.length > 0 && isDefaultSummary(currSummary)) {
-          currSummary = recreateSummary(info.history);
+        if (auth.authState.user?.id) {
+          let currSummary = getSummaryEntity(auth.authState.user.id);
+          if (info.history.length > 0 && isDefaultSummary(currSummary)) {
+            currSummary = recreateSummary(info.history);
+          }
+          setSummary(currSummary);
         }
-        setSummary(currSummary);
         setInit(true);
         setShowWin(info.history.some((guess: GuessResult) => guess.win));
         setSuggestions(info.cards);
@@ -104,10 +108,10 @@ function DlePage() {
   }, []);
 
   useEffect(() => {
-    if (!init){
-      return ;
+    if (!init || !auth.authState.user?.id) {
+      return;
     }
-    setSummaryEntity(summary);
+    setSummaryEntity(summary, auth.authState.user.id);
   }, [summary, init]);
 
   useEffect(() => {
@@ -454,8 +458,18 @@ function DlePage() {
             <p className="text-center font-matrix opacity-70">{mode.tagline}</p>
             {guessInput}
             <div className="flex items-baseline justify-end gap-1">
-              <input id="summaryToggle" type="checkbox" checked={summary.show} className="toggle toggle-xs toggle-info" onChange={(e) => {setSummary(prev => ({...prev, show: e.target.checked})) }}/>
-              <label htmlFor="summaryToggle" className="text-sm text-info cursor-pointer">Show summary</label>
+              <input
+                id="summaryToggle"
+                type="checkbox"
+                checked={summary.show}
+                className="toggle toggle-xs toggle-info"
+                onChange={(e) => {
+                  setSummary((prev) => ({ ...prev, show: e.target.checked }));
+                }}
+              />
+              <label htmlFor="summaryToggle" className="text-sm text-info cursor-pointer">
+                Show summary
+              </label>
             </div>
           </div>
         )}
@@ -550,35 +564,38 @@ function DlePage() {
 
             {/* Mobile layout */}
             <div className="flex flex-col divide-y divide-base-300 md:hidden">
-               {!showWin && summary.show && (
-                  <div className="grid grid-cols-[4rem_1rem_repeat(3,4rem)] grid-rows-3 justify-center gap-x-0.5 gap-y-1 py-4">
-                    <div className="col-start-1 row-start-1 row-span-3 flex items-center justify-center">
-                      <span className="pr-3 font-beleren-sc text-sm">Summary</span>
-                    </div>
-                    {summaryCells.map((cell, i) => {
-                      const positions = [
-                        'col-start-3 row-start-1',
-                        'col-start-4 row-start-1',
-                        'col-start-5 row-start-1',
-                        'col-start-3 row-start-2',
-                        'col-start-4 row-start-2',
-                        'col-start-5 row-start-2',
-                        'col-start-3 row-start-3',
-                        'col-start-4 row-start-3',
-                        'col-start-5 row-start-3',
-                      ];
-
-                      return (
-                        <div key={categories[i]} className={`${positions[i]} flex flex-col items-center`}>
-                          <span className="mb-0 text-center text-[10px] leading-none font-beleren-sc opacity-70">
-                            {categories[i]}
-                          </span>
-                          <AttributeCell {...cell} delay={400 * i} />
-                        </div>
-                      );
-                    })}
+              {!showWin && summary.show && (
+                <div className="grid grid-cols-[4rem_1rem_repeat(3,4rem)] grid-rows-3 justify-center gap-x-0.5 gap-y-1 py-4">
+                  <div className="col-start-1 row-start-1 row-span-3 flex items-center justify-center">
+                    <span className="pr-3 font-beleren-sc text-sm">Summary</span>
                   </div>
-                )}
+                  {summaryCells.map((cell, i) => {
+                    const positions = [
+                      'col-start-3 row-start-1',
+                      'col-start-4 row-start-1',
+                      'col-start-5 row-start-1',
+                      'col-start-3 row-start-2',
+                      'col-start-4 row-start-2',
+                      'col-start-5 row-start-2',
+                      'col-start-3 row-start-3',
+                      'col-start-4 row-start-3',
+                      'col-start-5 row-start-3',
+                    ];
+
+                    return (
+                      <div
+                        key={categories[i]}
+                        className={`${positions[i]} flex flex-col items-center`}
+                      >
+                        <span className="mb-0 text-center text-[10px] leading-none font-beleren-sc opacity-70">
+                          {categories[i]}
+                        </span>
+                        <AttributeCell {...cell} delay={400 * i} />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {guesses.toReversed().map((guess, index) => {
                 const isLastGuess = index === 0;
 

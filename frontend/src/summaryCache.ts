@@ -33,8 +33,8 @@ function checkDate(dateString: string): boolean {
   );
 }
 
-export function getSummaryEntity(): SummaryEntity {
-  const summary = localStorage.getItem('summary');
+export function getSummaryEntity(userId: string): SummaryEntity {
+  const summary = localStorage.getItem(`summary_${userId}`);
   if (!summary) {
     return defaultSummary;
   }
@@ -51,10 +51,10 @@ export function getSummaryEntity(): SummaryEntity {
   }
 }
 
-export function setSummaryEntity(summary: SummaryEntity) {
+export function setSummaryEntity(summary: SummaryEntity, userId: string) {
   const cache: SummaryCache = {
     version: new Date().toISOString(),
     summary,
   };
-  localStorage.setItem('summary', JSON.stringify(cache));
+  localStorage.setItem(`summary_${userId}`, JSON.stringify(cache));
 }
