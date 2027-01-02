@@ -72,13 +72,13 @@ function DlePage() {
       releaseSet: 'incorrect',
       releaseYear: 'incorrect',
     },
+    show: true,
   });
+  const [init, setInit] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [guesses, setGuesses] = useState<GuessResult[]>([]);
   const [suggestions, setSuggestions] = useState<GuessEntity[]>([]);
   const [showWin, setShowWin] = useState(false);
-  // TODO: delay for "gg" message
-  // TODO: load history
 
   useEffect(() => {
     async function initialize() {
@@ -91,6 +91,7 @@ function DlePage() {
           currSummary = recreateSummary(info.history);
         }
         setSummary(currSummary);
+        setInit(true);
         setShowWin(info.history.some((guess: GuessResult) => guess.win));
         setSuggestions(info.cards);
       } catch (err) {
@@ -103,8 +104,11 @@ function DlePage() {
   }, []);
 
   useEffect(() => {
+    if (!init){
+      return ;
+    }
     setSummaryEntity(summary);
-  }, [summary]);
+  }, [summary, init]);
 
   useEffect(() => {
     if (!guesses.some((guess: GuessResult) => guess.win)) {
@@ -449,70 +453,153 @@ function DlePage() {
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
             <p className="text-center font-matrix opacity-70">{mode.tagline}</p>
             {guessInput}
+            <div className="flex items-baseline justify-end gap-1">
+              <input id="summaryToggle" type="checkbox" checked={summary.show} className="toggle toggle-xs toggle-info" onChange={(e) => {setSummary(prev => ({...prev, show: e.target.checked})) }}/>
+              <label htmlFor="summaryToggle" className="text-sm text-info cursor-pointer">Show summary</label>
+            </div>
           </div>
         )}
 
         {guesses.length > 0 && (
           // the 9 categories don't fit narrow screens: scroll sideways instead of squashing.
           // contain-paint: without it the flipping (3D) cells still widen the whole page
-          <div className="overflow-x-auto contain-paint">
-            <table className="mx-auto border-separate border-spacing-y-2">
-              <thead>
-                <tr>
-                  <th />
-                  {categories.map((category) => (
-                    <th
-                      key={category}
-                      className="px-1 font-beleren-sc text-sm font-normal opacity-70"
-                    >
-                      {category}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              {/* key re-mounts the row after each guess so its reveal animation replays */}
-              {!showWin && (
-                <tbody key={refreshKey}>
+          <>
+            <div className="hidden overflow-x-auto contain-paint md:block">
+              <table className="mx-auto border-separate border-spacing-y-2">
+                <thead>
                   <tr>
-                    <td className="pr-3 font-beleren-sc text-sm">Summary</td>
-                    {summaryCells.map((cell, i) => (
-                      <td key={categories[i]} className={cellClass(i)}>
-                        <AttributeCell {...cell} delay={400 * i} />
-                      </td>
+                    <th />
+                    {categories.map((category) => (
+                      <th
+                        key={category}
+                        className="px-1 font-beleren-sc text-sm font-normal opacity-70"
+                      >
+                        {category}
+                      </th>
                     ))}
                   </tr>
-                </tbody>
-              )}
-              <tbody>
-                {guesses.toReversed().map((guess, index) => {
-                  const isLastGuess = index === 0;
-                  const card = {
-                    manaValue: guess.card.manaValue,
-                    colorIdentity: guess.card.colorIdentity,
-                    types: guess.card.types,
-                    subtypes: guess.card.subtypes,
-                    power: guess.card.power,
-                    toughness: guess.card.toughness,
-                    legStatus: guess.card.legStatus,
-                    rarity: guess.card.rarity,
-                    releaseSet: guess.card.releaseSet,
-                  };
+                </thead>
+                {/* key re-mounts the row after each guess so its reveal animation replays */}
+                {!showWin && (
+                  <tbody key={refreshKey}>
+                    <tr>
+                      <td className="pr-3 font-beleren-sc text-sm">Summary</td>
+                      {summaryCells.map((cell, i) => (
+                        <td key={categories[i]} className={cellClass(i)}>
+                          <AttributeCell {...cell} delay={400 * i} />
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                )}
+                <tbody>
+                  {guesses.toReversed().map((guess, index) => {
+                    const isLastGuess = index === 0;
+                    const card = {
+                      manaValue: guess.card.manaValue,
+                      colorIdentity: guess.card.colorIdentity,
+                      types: guess.card.types,
+                      subtypes: guess.card.subtypes,
+                      power: guess.card.power,
+                      toughness: guess.card.toughness,
+                      legStatus: guess.card.legStatus,
+                      rarity: guess.card.rarity,
+                      releaseSet: guess.card.releaseSet,
+                    };
 
-                  return (
-                    <tr key={guess.card.name}>
-                      <td className="pr-3">
-                        {/* tooltip on the right: the scrolling table wrapper would clip
+                    return (
+                      <tr key={guess.card.name}>
+                        <td className="pr-3">
+                          {/* tooltip on the right: the scrolling table wrapper would clip
                             one shown above the first row */}
-                        <div className="tooltip tooltip-right" data-tip={guess.card.name}>
-                          <img
-                            className="h-14 max-w-19 rounded-lg object-cover"
-                            src={guess.card.artUrl}
-                            alt={guess.card.name}
-                          />
-                        </div>
-                      </td>
-                      {Object.entries(card).map(([name, value], i) => (
-                        <td key={name} className={cellClass(i)}>
+                          <div className="tooltip tooltip-right" data-tip={guess.card.name}>
+                            <img
+                              className="h-14 max-w-19 rounded-lg object-cover"
+                              src={guess.card.artUrl}
+                              alt={guess.card.name}
+                            />
+                          </div>
+                        </td>
+                        {Object.entries(card).map(([name, value], i) => (
+                          <td key={name} className={cellClass(i)}>
+                            {name === 'releaseSet' ? (
+                              <AttributeCell
+                                value={guess.card.releaseYear}
+                                value3={guess.card.releaseSet}
+                                setName={guess.card.releaseSetName}
+                                comp={setTileStatus(guess.comp)}
+                                lastGuess={isLastGuess}
+                                delay={400 * i}
+                              />
+                            ) : (
+                              <AttributeCell
+                                value={value}
+                                comp={guess.comp[name]}
+                                lastGuess={isLastGuess}
+                                delay={400 * i}
+                              />
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile layout */}
+            <div className="flex flex-col divide-y divide-base-300 md:hidden">
+              {guesses.toReversed().map((guess, index) => {
+                const isLastGuess = index === 0;
+
+                const card = {
+                  manaValue: guess.card.manaValue,
+                  colorIdentity: guess.card.colorIdentity,
+                  types: guess.card.types,
+                  subtypes: guess.card.subtypes,
+                  power: guess.card.power,
+                  toughness: guess.card.toughness,
+                  legStatus: guess.card.legStatus,
+                  rarity: guess.card.rarity,
+                  releaseSet: guess.card.releaseSet,
+                };
+
+                return (
+                  <div
+                    key={guess.card.name}
+                    className="grid grid-cols-[4rem_1rem_repeat(3,4rem)] grid-rows-3 justify-center gap-x-0.5 gap-y-1 py-4 first:pt-0 last:pb-0"
+                  >
+                    {/* Image: first column, spanning all 3 rows */}
+                    <div className="col-start-1 row-start-1 row-span-3 flex items-center justify-center">
+                      <div className="tooltip tooltip-right" data-tip={guess.card.name}>
+                        <img
+                          className="h-16 w-16 rounded-lg object-cover"
+                          src={guess.card.artUrl}
+                          alt={guess.card.name}
+                        />
+                      </div>
+                    </div>
+
+                    {Object.entries(card).map(([name, value], i) => {
+                      const positions = [
+                        'col-start-3 row-start-1',
+                        'col-start-4 row-start-1',
+                        'col-start-5 row-start-1',
+                        'col-start-3 row-start-2',
+                        'col-start-4 row-start-2',
+                        'col-start-5 row-start-2',
+                        'col-start-3 row-start-3',
+                        'col-start-4 row-start-3',
+                        'col-start-5 row-start-3',
+                      ];
+
+                      return (
+                        <div key={name} className={`${positions[i]} flex flex-col items-center`}>
+                          <span className="mb-0 text-center text-[10px] leading-none font-beleren-sc opacity-70">
+                            {categories[i]}
+                          </span>
+
                           {name === 'releaseSet' ? (
                             <AttributeCell
                               value={guess.card.releaseYear}
@@ -525,19 +612,19 @@ function DlePage() {
                           ) : (
                             <AttributeCell
                               value={value}
-                              comp={guess.comp[name]}
+                              comp={guess.comp[name as keyof typeof guess.comp]}
                               lastGuess={isLastGuess}
                               delay={400 * i}
                             />
                           )}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </Panel>
     </main>

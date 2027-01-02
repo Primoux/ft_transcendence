@@ -14,6 +14,7 @@ export const defaultSummary: SummaryEntity = {
     releaseSet: 'incorrect',
     releaseYear: 'incorrect',
   },
+  show: true,
 };
 
 type SummaryCache = {
