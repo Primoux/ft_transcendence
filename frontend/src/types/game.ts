@@ -57,6 +57,7 @@ export type SummaryEntity = {
   releaseYearHigh?: number;
   releaseYearLow?: number;
   comp: Record<string, AttributeStatus>;
+  show: boolean;
 };
 
 /** for caching */

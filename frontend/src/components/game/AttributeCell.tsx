@@ -17,7 +17,7 @@ interface IAttributeCell {
 // the flip never resizes anything. 7rem fits the longest single word ("Enchantment")
 // and 5rem fits 4 lines of text, enough for long type/subtype lists.
 const tileClass =
-  'flex h-20 w-28 flex-col items-center justify-center overflow-hidden rounded-md p-2 text-center text-sm leading-4 break-words';
+  'flex h-16 w-16 md:h-20 md:w-28 flex-col items-center justify-center overflow-hidden rounded-md p-1 md:p-2 text-center text-xs md:text-sm leading-4 break-words';
 
 // numbers (mana value, power, toughness, ranges, years) stand out from text values
 const numberClass = 'text-xl leading-6 font-semibold';
