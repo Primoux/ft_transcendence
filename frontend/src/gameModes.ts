@@ -24,7 +24,7 @@ export const gameModes: (GameMode & { order: string })[] = [
     wallpaper: '/classic-illustration.webp',
     title: 'Classic',
     // same number as CLASSIC_PLAYABLE_CARDS_LIMIT in the backend
-    tagline: "Guess today's card among the 500 most played creatures (EDHREC rank).",
+    tagline: "Guess today's card from the 500 most played (EDHREC rank).",
     tint: 'from-warning/25 to-warning/5',
     flavor: classicPlaceholderFlavor,
     halo: 'hover:shadow-warning/40',
