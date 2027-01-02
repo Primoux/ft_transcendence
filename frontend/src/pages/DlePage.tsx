@@ -480,7 +480,7 @@ function DlePage() {
                   </tr>
                 </thead>
                 {/* key re-mounts the row after each guess so its reveal animation replays */}
-                {!showWin && (
+                {!showWin && summary.show && (
                   <tbody key={refreshKey}>
                     <tr>
                       <td className="pr-3 font-beleren-sc text-sm">Summary</td>
@@ -550,6 +550,35 @@ function DlePage() {
 
             {/* Mobile layout */}
             <div className="flex flex-col divide-y divide-base-300 md:hidden">
+               {!showWin && summary.show && (
+                  <div className="grid grid-cols-[4rem_1rem_repeat(3,4rem)] grid-rows-3 justify-center gap-x-0.5 gap-y-1 py-4">
+                    <div className="col-start-1 row-start-1 row-span-3 flex items-center justify-center">
+                      <span className="pr-3 font-beleren-sc text-sm">Summary</span>
+                    </div>
+                    {summaryCells.map((cell, i) => {
+                      const positions = [
+                        'col-start-3 row-start-1',
+                        'col-start-4 row-start-1',
+                        'col-start-5 row-start-1',
+                        'col-start-3 row-start-2',
+                        'col-start-4 row-start-2',
+                        'col-start-5 row-start-2',
+                        'col-start-3 row-start-3',
+                        'col-start-4 row-start-3',
+                        'col-start-5 row-start-3',
+                      ];
+
+                      return (
+                        <div key={categories[i]} className={`${positions[i]} flex flex-col items-center`}>
+                          <span className="mb-0 text-center text-[10px] leading-none font-beleren-sc opacity-70">
+                            {categories[i]}
+                          </span>
+                          <AttributeCell {...cell} delay={400 * i} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               {guesses.toReversed().map((guess, index) => {
                 const isLastGuess = index === 0;
 
